@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>迪迪0011 多账号同页控评与同步控制台 v5</title>
+<title>迪迪0011 多账号同页控评与同步控制台 v7</title>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -313,7 +313,7 @@
 
 <script>
 (function () {
-  const STORAGE_KEY = "douyin_multi_tabs_console_v5";
+  const STORAGE_KEY = "douyin_multi_tabs_console_v7";
   const $ = (id) => document.getElementById(id);
 
   const DEFAULT_LIB_TXT = `@氛围1
@@ -1112,6 +1112,8 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
     try {
       const raw = JSON.parse(
         localStorage.getItem(STORAGE_KEY) ||
+        localStorage.getItem("douyin_multi_tabs_console_v6") ||
+        localStorage.getItem("douyin_multi_tabs_console_v5") ||
         localStorage.getItem("douyin_multi_tabs_console_v4") ||
         localStorage.getItem("douyin_multi_tabs_console_v3") ||
         "null"
@@ -1170,6 +1172,80 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
     return Array.from(new Set([...extra, ...out]));
   }
 
+  async function sendCloudCommand(acc, payload) {
+    const body = Object.assign({ accountId: acc.accountId }, payload);
+    try {
+      return await apiReq("/api/command", "POST", body);
+    } catch (e) {
+      if (!String(e.message || "").includes("INVALID_COMMAND")) throw e;
+      // 兼容旧版 Worker 严格白名单：回退为 /api/account/config 状态同步或 quick_add 通道
+      const act = String(payload.act || "");
+      if (act === "start" || act === "run") {
+        acc.enabled = true;
+        return await apiReq("/api/account/config", "POST", {
+          accountId: acc.accountId,
+          label: acc.label,
+          enabled: true,
+          running: true,
+          sendMode: acc.sendMode,
+          rateCapPerMin: acc.rateCapPerMin,
+          giftThanksEnabled: acc.giftThanksEnabled,
+          globalR1: acc.cfg.manualMin,
+          globalR2: acc.cfg.manualMax,
+          phrases: getActivePhrases(acc)
+        });
+      }
+      if (act === "stop" || act === "pause") {
+        acc.enabled = false;
+        return await apiReq("/api/account/config", "POST", {
+          accountId: acc.accountId,
+          label: acc.label,
+          enabled: false,
+          running: false,
+          sendMode: acc.sendMode,
+          rateCapPerMin: acc.rateCapPerMin,
+          giftThanksEnabled: acc.giftThanksEnabled,
+          globalR1: acc.cfg.manualMin,
+          globalR2: acc.cfg.manualMax,
+          phrases: getActivePhrases(acc)
+        });
+      }
+      if (act === "send_mode") {
+        return await apiReq("/api/account/config", "POST", {
+          accountId: acc.accountId,
+          label: acc.label,
+          enabled: acc.enabled,
+          sendMode: payload.mode || acc.sendMode,
+          rateCapPerMin: acc.rateCapPerMin,
+          giftThanksEnabled: acc.giftThanksEnabled,
+          globalR1: acc.cfg.manualMin,
+          globalR2: acc.cfg.manualMax,
+          phrases: getActivePhrases(acc)
+        });
+      }
+      if (act === "quick_add" || act === "preset" || act === "speed") {
+        const extraList = Array.isArray(payload.phrases)
+          ? payload.phrases
+          : String(payload.text || "").split(/\r?\n|\s*[|｜/]\s*/).map(s => s.trim()).filter(Boolean);
+        const mergedPhrases = Array.from(new Set([...extraList, ...getActivePhrases(acc)]));
+        return await apiReq("/api/account/config", "POST", {
+          accountId: acc.accountId,
+          label: acc.label,
+          enabled: true,
+          running: true,
+          sendMode: acc.sendMode,
+          rateCapPerMin: acc.rateCapPerMin,
+          giftThanksEnabled: acc.giftThanksEnabled,
+          globalR1: Number(payload.r1 || acc.cfg.manualMin),
+          globalR2: Number(payload.r2 || payload.r1 || acc.cfg.manualMax),
+          phrases: mergedPhrases,
+          quickText: payload.text || ""
+        });
+      }
+      throw e;
+    }
+  }
+
   async function syncAccountToCloud(acc, sourceAccForPlan = null) {
     const src = sourceAccForPlan || acc;
     const phrases = getActivePhrases(src);
@@ -1184,17 +1260,6 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
       globalR2: src.cfg.manualMax,
       phrases
     });
-    // 兼容油猴端轮询：只下发 Worker 白名单支持的指令，避免触发 INVALID_COMMAND
-    try {
-      await apiReq("/api/command", "POST", {
-        accountId: acc.accountId,
-        act: "send_mode",
-        mode: acc.sendMode
-      });
-    } catch (e) {
-      // 若 Worker 仅依赖 /api/account/config 拉取配置，忽略次要指令兼容差异
-      if (!String(e.message || "").includes("INVALID_COMMAND")) throw e;
-    }
   }
 
   // 渲染顶部批量控制区 + Tabs 栏
@@ -1650,23 +1715,45 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
     };
     $("w-btn-start").onclick = $("tm-run").onclick = async () => {
       try {
-        await apiReq("/api/command", "POST", { accountId: acc.accountId, act: "start" });
-        log(`已向 [${acc.accountId}] 下发启动指令`, "t-ok");
+        await sendCloudCommand(acc, { act: "start" });
+        log(`已向 [${acc.label}] 下发启动指令`, "t-ok");
       } catch (e) { log(`下发失败：${e.message}`, "t-err"); }
     };
     $("w-btn-stop").onclick = async () => {
       try {
-        await apiReq("/api/command", "POST", { accountId: acc.accountId, act: "stop" });
-        log(`已向 [${acc.accountId}] 下发停止指令`, "t-ok");
+        await sendCloudCommand(acc, { act: "stop" });
+        log(`已向 [${acc.label}] 下发停止指令`, "t-ok");
       } catch (e) { log(`下发失败：${e.message}`, "t-err"); }
+    };
+    $("tm-fill").onclick = async () => {
+      const pool = (acc.cats[acc.cur] && acc.cats[acc.cur].phrases) || getActivePhrases(acc);
+      if (!pool.length) return log(`当前栏目「${acc.cur}」暂无短语可测试`, "t-warn");
+      const sample = pool[Math.floor(Math.random() * pool.length)];
+      try {
+        acc.sendMode = "dry";
+        $("w-acc-mode").value = "dry";
+        saveState();
+        await sendCloudCommand(acc, { act: "send_mode", mode: "dry" });
+        await sendCloudCommand(acc, { act: "quick_add", text: sample });
+        log(`已切换 [${acc.label}] 为「仅填入(测试)」并下发测试短语：${sample}`, "t-ok");
+      } catch (e) { log(`测试填入下发失败：${e.message}`, "t-err"); }
+    };
+    $("tm-once").onclick = async () => {
+      const pool = (acc.cats[acc.cur] && acc.cats[acc.cur].phrases) || getActivePhrases(acc);
+      if (!pool.length) return log(`当前栏目「${acc.cur}」暂无短语可发送`, "t-warn");
+      const sample = pool[Math.floor(Math.random() * pool.length)];
+      try {
+        await sendCloudCommand(acc, { act: "quick_add", text: sample });
+        log(`已向 [${acc.label}] 下发「发一条(测试)」短语：${sample}`, "t-ok");
+      } catch (e) { log(`发一条(测试)下发失败：${e.message}`, "t-err"); }
     };
     $("w-btn-quick").onclick = async () => {
       const txt = ($("w-quick-txt").value || "").trim();
       if (!txt) return log("请先输入速加短语内容", "t-warn");
       try {
-        await apiReq("/api/command", "POST", { accountId: acc.accountId, act: "quick_add", text: txt });
+        await sendCloudCommand(acc, { act: "quick_add", text: txt });
         $("w-quick-txt").value = "";
-        log(`已向 [${acc.accountId}] 下发速加：${txt}`, "t-ok");
+        log(`已向 [${acc.label}] 下发速加：${txt}`, "t-ok");
       } catch (e) { log(`下发速加失败：${e.message}`, "t-err"); }
     };
 
@@ -1702,7 +1789,7 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
         saveState(); renderWorkspace();
         try {
           await syncAccountToCloud(acc);
-          await apiReq("/api/command", "POST", { accountId: acc.accountId, act: "start" });
+          await sendCloudCommand(acc, { act: "start" });
           log(`已切换至方案「${pre.name}」并同步启动 [${acc.accountId}]`, "t-ok");
         } catch (e) { log(`切换方案同步失败：${e.message}`, "t-err"); }
       };
@@ -2003,19 +2090,19 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
 
   $("btn-batch-start").onclick = () => runBatch("一键全开", async (acc) => {
     acc.enabled = true;
-    await apiReq("/api/command", "POST", { accountId: acc.accountId, act: "start" });
+    await sendCloudCommand(acc, { act: "start" });
   });
   $("btn-batch-stop").onclick = () => runBatch("一键全关", async (acc) => {
     acc.enabled = false;
-    await apiReq("/api/command", "POST", { accountId: acc.accountId, act: "stop" });
+    await sendCloudCommand(acc, { act: "stop" });
   });
   $("btn-batch-real").onclick = () => runBatch("批量切真实发送", async (acc) => {
     acc.sendMode = "real";
-    await apiReq("/api/command", "POST", { accountId: acc.accountId, act: "send_mode", mode: "real" });
+    await sendCloudCommand(acc, { act: "send_mode", mode: "real" });
   });
   $("btn-batch-dry").onclick = () => runBatch("批量切仅填入测试", async (acc) => {
     acc.sendMode = "dry";
-    await apiReq("/api/command", "POST", { accountId: acc.accountId, act: "send_mode", mode: "dry" });
+    await sendCloudCommand(acc, { act: "send_mode", mode: "dry" });
   });
   $("btn-batch-sync-plan").onclick = () => {
     const srcAcc = getAcc();

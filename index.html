@@ -130,9 +130,19 @@
     border: 1px solid #35394f;
     border-radius: 10px;
     padding: 14px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+  }
+  .ws-col {
     display: flex;
     flex-direction: column;
     gap: 10px;
+    min-width: 0;
+  }
+  @media (max-width: 900px) {
+    .acc-workspace { grid-template-columns: minmax(0, 1fr); }
   }
 
   .acc-top-card {
@@ -233,7 +243,7 @@
     border: 1px solid #282d40;
     border-radius: 8px;
     padding: 8px 10px;
-    height: 160px;
+    height: 80px;
     overflow: auto;
     font-size: 12px;
     line-height: 1.55;
@@ -282,16 +292,17 @@
     </div>
   </div>
 
-  <div id="tabs-bar" class="tabs-bar"></div>
-  <div id="active-workspace" class="acc-workspace"></div>
-
-  <div class="panel">
-    <div class="row" style="justify-content:space-between;margin-bottom:6px">
-      <b>控制台操作、远程指令下发与脚本执行回执日志</b>
+  <details class="panel log-sec">
+    <summary style="cursor:pointer;user-select:none;font-weight:bold">控制台操作、远程指令下发与脚本执行回执日志</summary>
+    <div class="row" style="justify-content:flex-end;margin:8px 0 6px">
       <button id="btn-clear-log">清空日志</button>
     </div>
     <div id="console-log" class="log-box"></div>
-  </div>
+  </details>
+
+  <div id="tabs-bar" class="tabs-bar"></div>
+  <div id="active-workspace" class="acc-workspace"></div>
+
 </div>
 
 <script>
@@ -1290,6 +1301,10 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
     });
   }
 
+  // 展开状态只存在内存里：每次打开/刷新网页，全部栏目默认收起；之后你点开哪个，重绘时就保持哪个
+  const secOpen = {};
+  const KEEP_SCROLL_IDS = ["tm-sccats", "tm-prcats", "tm-plsegs", "tm-detail-box", "tm-ov-box", "tm-edit"];
+
   function renderWorkspace() {
     const acc = getAcc();
     const rt = app.runtimeMap[acc.accountId] || {};
@@ -1390,7 +1405,12 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
       : (curCatObj.phrases || []).join("\n");
 
     const ws = $("active-workspace");
+    // 重绘前记住各滚动框和整页的滚动位置
+    const keepScroll = {};
+    KEEP_SCROLL_IDS.forEach(id => { const el = $(id); if (el) keepScroll[id] = el.scrollTop; });
+    const keepWinX = window.scrollX, keepWinY = window.scrollY;
     ws.innerHTML = `
+      <div class="ws-col">
       <div class="acc-top-card">
         <div class="acc-top-head">
           <div class="row">
@@ -1441,7 +1461,7 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
         </div>
       </div>
 
-      <details open class="tm-sec" style="border-top:none;padding-top:0">
+      <details class="tm-sec" data-sec="lib" style="border-top:none;padding-top:0">
         <summary>📚 短语库栏目（点这里收起 / 展开 · 共 ${acc.groupOrder.length} 大类 / ${catNames.length} 小类 / ${totalPhrases} 条）</summary>
         <div class="tm-grps" id="tm-groups">${grpHtml}</div>
         <div class="tm-cats" id="tm-cats">${catHtml}</div>
@@ -1454,7 +1474,7 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
         <label style="margin-left:8px"><input type="checkbox" id="tm-resume" ${acc.cfg.autoResume ? "checked" : ""}> 页面被刷新后自动恢复运行</label>
       </div>
 
-      <details open class="tm-sec">
+      <details class="tm-sec" data-sec="pbtn">
         <summary>方案按钮（点一下就按它运行并同步到该账号）</summary>
         <div class="tm-grps" id="tm-pbg">
           ${acc.preGroups.map(g => `<button class="tm-grp ${g === acc.curPreGroup ? "on" : ""}" data-pg="${esc(g)}">${esc(g)}</button>`).join("")}
@@ -1464,7 +1484,7 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
         </div>
       </details>
 
-      <details class="tm-sec">
+      <details class="tm-sec" data-sec="pset">
         <summary>方案设置</summary>
         <div class="row">
           大方案 <select id="tm-pgsel">${acc.preGroups.map(g => `<option value="${esc(g)}" ${g === acc.curPreGroup ? "selected" : ""}>${esc(g)}</option>`).join("")}</select>
@@ -1500,7 +1520,7 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
         </div>
       </details>
 
-      <details open class="tm-sec">
+      <details class="tm-sec" data-sec="gap">
         <summary>间隔设置</summary>
         <div class="row">
           当前栏目间隔 <input type="number" id="tm-min" value="${curCatObj.min}" min="2" step="0.1"> ~ <input type="number" id="tm-max" value="${curCatObj.max}" min="2" step="0.1"> 秒
@@ -1521,7 +1541,51 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
         </div>
       </details>
 
-      <details open class="tm-sec">
+      <details class="tm-sec" data-sec="detail">
+        <summary>栏目详情</summary>
+        <div style="font-size:12px;color:#fc9;margin-bottom:6px">栏目「${esc(acc.cur)}」· 大栏目：${esc(curCatObj.group || "未分组")} · ${curCatObj.phrases.length} 条 · 间隔 ${curCatObj.min}~${curCatObj.max} 秒</div>
+        <div class="row"><input type="text" id="tm-q" value="${esc(acc.searchQuery || "")}" style="width:100%" placeholder="在当前栏目里搜索短语"></div>
+        <div class="tm-sc" id="tm-detail-box" style="margin-top:6px">${detailRows}</div>
+        <details data-sec="ov">
+          <summary style="cursor:pointer;font-size:12px;color:#cbd5e1">全部栏目一览（点一行切换栏目）</summary>
+          <div class="tm-sc" id="tm-ov-box"><table class="tm-tbl"><tr><th>栏目（共 ${catNames.length} 个）</th><th>短语</th><th>间隔</th></tr>${ovRows}</table></div>
+        </details>
+      </details>
+
+      <details class="tm-sec" data-sec="grp">
+        <summary>大栏目 / 栏目管理（含改名）</summary>
+        <div class="row">
+          <button id="tm-gadd">新建大栏目</button>
+          <button id="tm-gdel">删除当前大栏目</button>
+          <span>把栏目「<b>${esc(acc.cur)}</b>」移入</span>
+          <select id="tm-mvsel">
+            <option value="" ${!(curCatObj.group) ? "selected" : ""}>未分组</option>
+            ${acc.groupOrder.map(g => `<option value="${esc(g)}" ${curCatObj.group === g ? "selected" : ""}>${esc(g)}</option>`).join("")}
+          </select>
+          <button class="go" id="tm-mv">移入</button>
+        </div>
+      </details>
+
+      <details class="tm-sec" data-sec="edit">
+        <summary>短语编辑 / 导入导出（支持 .txt / .js，导入时可选合并或覆盖）</summary>
+        <textarea id="tm-edit" rows="6">${esc(editAreaValue)}</textarea>
+        <div class="row" style="margin-top:6px">
+          <button class="go" id="tm-save">保存</button>
+          <button id="tm-switch">${acc.editAllMode ? "回到单栏目" : "批量编辑全部"}</button>
+          <button id="tm-add">新增栏目</button>
+          <button id="tm-cren">改名</button>
+          <button id="tm-del">删除本栏目</button>
+        </div>
+        <div class="row" style="margin-top:6px">
+          <input type="file" id="tm-file" accept=".txt,.js" style="display:none" />
+          <button class="go" id="tm-import">📂 导入短语库 (.txt / .js)</button>
+          <button id="tm-export">导出全部短语库 (.txt)</button>
+          <button id="tm-lib">恢复默认短语库</button>
+        </div>
+      </details>
+      </div>
+      <div class="ws-col">
+      <details class="tm-sec" data-sec="speed" style="border-top:none;padding-top:0">
         <summary>目标与速度</summary>
         <div class="row">
           月目标 <input type="number" id="tm-target" value="${acc.cfg.target || ""}" min="0" step="100" style="width:80px"> 条
@@ -1570,7 +1634,7 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
         <div class="tm-box" style="margin-top:6px">当前有效发词池：共 <b>${getActivePhrases(acc).length}</b> 条 · 速度区间 <b>${acc.cfg.manualMin}~${acc.cfg.manualMax}</b> 条/分 · 点击顶部「保存并同步到该号」即可下发到对应浏览器执行。</div>
       </details>
 
-      <details open class="tm-sec">
+      <details class="tm-sec" data-sec="plan">
         <summary>整场安排</summary>
         <div class="row"><label><input type="checkbox" id="tm-plon" ${acc.cfg.plan.on ? "checked" : ""}> 启用整场安排</label></div>
         <div class="row" style="margin-top:6px">
@@ -1589,52 +1653,21 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
           </select>
         </div>
       </details>
-
-      <details open class="tm-sec">
-        <summary>栏目详情</summary>
-        <div style="font-size:12px;color:#fc9;margin-bottom:6px">栏目「${esc(acc.cur)}」· 大栏目：${esc(curCatObj.group || "未分组")} · ${curCatObj.phrases.length} 条 · 间隔 ${curCatObj.min}~${curCatObj.max} 秒</div>
-        <div class="row"><input type="text" id="tm-q" value="${esc(acc.searchQuery || "")}" style="width:100%" placeholder="在当前栏目里搜索短语"></div>
-        <div class="tm-sc" style="margin-top:6px">${detailRows}</div>
-        <details>
-          <summary style="cursor:pointer;font-size:12px;color:#cbd5e1">全部栏目一览（点一行切换栏目）</summary>
-          <div class="tm-sc"><table class="tm-tbl"><tr><th>栏目（共 ${catNames.length} 个）</th><th>短语</th><th>间隔</th></tr>${ovRows}</table></div>
-        </details>
-      </details>
-
-      <details class="tm-sec">
-        <summary>大栏目 / 栏目管理（含改名）</summary>
-        <div class="row">
-          <button id="tm-gadd">新建大栏目</button>
-          <button id="tm-gdel">删除当前大栏目</button>
-          <span>把栏目「<b>${esc(acc.cur)}</b>」移入</span>
-          <select id="tm-mvsel">
-            <option value="" ${!(curCatObj.group) ? "selected" : ""}>未分组</option>
-            ${acc.groupOrder.map(g => `<option value="${esc(g)}" ${curCatObj.group === g ? "selected" : ""}>${esc(g)}</option>`).join("")}
-          </select>
-          <button class="go" id="tm-mv">移入</button>
-        </div>
-      </details>
-
-      <details open class="tm-sec">
-        <summary>短语编辑 / 导入导出（支持 .txt / .js，导入时可选合并或覆盖）</summary>
-        <textarea id="tm-edit" rows="6">${esc(editAreaValue)}</textarea>
-        <div class="row" style="margin-top:6px">
-          <button class="go" id="tm-save">保存</button>
-          <button id="tm-switch">${acc.editAllMode ? "回到单栏目" : "批量编辑全部"}</button>
-          <button id="tm-add">新增栏目</button>
-          <button id="tm-cren">改名</button>
-          <button id="tm-del">删除本栏目</button>
-        </div>
-        <div class="row" style="margin-top:6px">
-          <input type="file" id="tm-file" accept=".txt,.js" style="display:none" />
-          <button class="go" id="tm-import">📂 导入短语库 (.txt / .js)</button>
-          <button id="tm-export">导出全部短语库 (.txt)</button>
-          <button id="tm-lib">恢复默认短语库</button>
-        </div>
-      </details>
+      </div>
     `;
 
     bindWorkspaceEvents(acc);
+
+    // 重绘后恢复：栏目展开状态 → 各滚动框位置 → 整页位置
+    ws.querySelectorAll("details[data-sec]").forEach(d => {
+      d.open = !!secOpen[d.dataset.sec];
+      d.addEventListener("toggle", () => { secOpen[d.dataset.sec] = d.open; });
+    });
+    KEEP_SCROLL_IDS.forEach(id => {
+      const el = $(id);
+      if (el && keepScroll[id] != null) el.scrollTop = keepScroll[id];
+    });
+    window.scrollTo(keepWinX, keepWinY);
   }
 
   function bindWorkspaceEvents(acc) {

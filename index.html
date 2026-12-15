@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>迪迪0011 多账号同页控评与同步控制台 v7.6</title>
+<title>迪迪0011 多账号同页控评与同步控制台 v7.8</title>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -130,49 +130,9 @@
     border: 1px solid #35394f;
     border-radius: 10px;
     padding: 14px;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 14px;
-    align-items: start;
-  }
-  .ws-col {
     display: flex;
     flex-direction: column;
     gap: 10px;
-    min-width: 0;
-  }
-  /* 平板/手机：保持左右两栏排版不变，只按屏幕宽度自动缩小字号、间距和控件尺寸 */
-  .acc-workspace input[type="text"], .acc-workspace select, .acc-workspace textarea { max-width: 100%; }
-  @media (max-width: 1100px) {
-    body { padding: 10px; font-size: 12px; }
-    .acc-workspace { padding: 10px; gap: 10px; }
-    .acc-top-card { padding: 10px; }
-    input[type="text"], input[type="password"], input[type="number"], select, textarea { font-size: 12px; padding: 4px 6px; }
-    button { font-size: 11px; padding: 4px 8px; }
-    input[type="number"] { width: 56px; }
-    .acc-workspace input[style*="min-width"] { min-width: 0 !important; flex: 1 1 100% !important; }
-    .acc-workspace span[style*="min-width:120px"] { min-width: 0 !important; }
-  }
-  @media (max-width: 700px) {
-    body { padding: 6px; font-size: 11px; line-height: 1.4; }
-    .wrap { gap: 8px; }
-    .panel, .batch-box, .rule-banner, .log-sec { padding: 7px 9px; }
-    .rule-banner { font-size: 11px; line-height: 1.5; }
-    .acc-workspace { padding: 6px; gap: 6px; }
-    .ws-col { gap: 6px; }
-    .acc-top-card { padding: 7px; gap: 6px; }
-    .status-mini { font-size: 11px; padding: 5px 7px; }
-    input[type="text"], input[type="password"], input[type="number"], select, textarea { font-size: 11px; padding: 3px 5px; }
-    button { font-size: 10.5px; padding: 3px 6px; }
-    input[type="number"] { width: 44px; }
-    .acc-workspace input[type="text"][style*="width:6"] { width: 52px !important; }
-    #api-url, #sync-key { max-width: 100%; }
-    .tab-btn { padding: 5px 8px; font-size: 11px; gap: 4px; }
-    .tm-grp, .tm-cat { padding: 3px 7px; }
-    details.tm-sec > summary { font-size: 12px; }
-    .tm-sc { padding: 6px 7px; }
-    .tm-sc label { margin-right: 8px; }
-    .badge { font-size: 10px; padding: 1px 6px; }
   }
 
   .acc-top-card {
@@ -273,7 +233,7 @@
     border: 1px solid #282d40;
     border-radius: 8px;
     padding: 8px 10px;
-    height: 80px;
+    height: 160px;
     overflow: auto;
     font-size: 12px;
     line-height: 1.55;
@@ -287,7 +247,7 @@
 <body>
 <div class="wrap">
   <div class="rule-banner">
-    <b>账号绑定与规则说明</b>：在各抖音直播间油猴面板右上角点 <b>ID</b>，依次填入 Worker 网址、密钥、本机账号ID（如 <code>acc_1</code>、<code>acc_2</code>，需与下方 Tabs 标签一致）。多窗口同开时自动启用串行发评防抢焦点锁，避免评论框焦点冲突；大消（连击 <b>≥ 5 个</b> 且 <b>&gt; 20000 钻</b>）定位<b>最高优先级</b>，冷却 <b>3~5 秒</b>，1 分钟内总发送条数<b>严格不超过设置上限</b>。
+    <b>账号绑定与规则说明</b>：在各抖音直播间油猴面板右上角点 <b>ID</b>，依次填入 Worker 网址、密钥、本机账号ID（如 <code>acc_1</code>、<code>acc_2</code>，需与下方 Tabs 标签一致）。多窗口同开时自动启用串行发评防抢焦点锁，避免评论框焦点冲突；送礼感谢已全面升级<b>无 @（名字=抖音账号）</b>、<b>字数上限防超长跳过</b>与<b>小礼物连击（&gt;9 且 &lt;500 钻）</b>；大消（连击 <b>≥ 5 个</b> 且 <b>&gt; 20000 钻</b>）定位<b>最高优先级</b>，冷却 <b>3~5 秒</b>，1 分钟内总发送条数<b>严格不超过设置上限</b>。
   </div>
 
   <div class="panel row">
@@ -319,25 +279,26 @@
       <button class="go" id="btn-batch-sync-plan">🔄 批量同步当前Tab的方案、控速范围与节奏到已选账号</button>
       <button class="go" id="btn-batch-gift-on">🎁 批量开启「参与送礼感谢」</button>
       <button id="btn-batch-gift-off">🚫 批量关闭「参与送礼感谢」</button>
+      <button class="go" id="btn-batch-small-on">🍭 批量开启「小礼物连击」</button>
+      <button id="btn-batch-small-off">🚫 批量关闭「小礼物连击」</button>
     </div>
   </div>
-
-  <details class="panel log-sec">
-    <summary style="cursor:pointer;user-select:none;font-weight:bold">控制台操作、远程指令下发与脚本执行回执日志</summary>
-    <div class="row" style="justify-content:flex-end;margin:8px 0 6px">
-      <button id="btn-clear-log">清空日志</button>
-    </div>
-    <div id="console-log" class="log-box"></div>
-  </details>
 
   <div id="tabs-bar" class="tabs-bar"></div>
   <div id="active-workspace" class="acc-workspace"></div>
 
+  <div class="panel">
+    <div class="row" style="justify-content:space-between;margin-bottom:6px">
+      <b>控制台操作、远程指令下发与脚本执行回执日志</b>
+      <button id="btn-clear-log">清空日志</button>
+    </div>
+    <div id="console-log" class="log-box"></div>
+  </div>
 </div>
 
 <script>
 (function () {
-  const STORAGE_KEY = "douyin_multi_tabs_console_v7_6";
+  const STORAGE_KEY = "douyin_multi_tabs_console_v7_8";
   const $ = (id) => document.getElementById(id);
 
   const DEFAULT_LIB_TXT = `@氛围1
@@ -952,7 +913,73 @@ PK进入白热化，大家都别走开，精彩马上来！！
 这次差一点点，但我们一起努力了了！谢谢哥姐们，下次一起拿下！！
 PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一起打回来！！
 感谢所有助力的哥姐们，你们的每一票每一份礼物迪迪都记在心里，下次打回来！
-迪迪有你们真的很幸福，这次虽然没赢，但我们一起努力过，下次干回来！`;
+迪迪有你们真的很幸福，这次虽然没赢，但我们一起努力过，下次干回来！
+
+@氛围2
+#神豪云集
+听说迪士尼直播间天天神豪云集，我专门来见识见识！！
+这里的哥姐实力太强了，个个都是天花板级别！
+神豪哥姐一出手，排面直接拉满，太震撼了！
+今天直播间牌面太足了，全是实力哥姐在撑场！
+
+#开播
+迪迪开播啦！刚进来的宝宝们先点点关注不迷路❤️
+欢迎各位哥姐来到迪迪直播间，今天一起开心聊天玩起来！
+刚开播人气走一波，喜欢的宝贝点亮小心心支持一下迪迪✨
+
+@关注补充
+#关注无属性
+喜欢主播的宝宝们点个免费关注，下次开播不迷路呀❤️
+路过的哥姐顺手点点关注，每天都有快乐陪伴✨
+点关注不迷路，欢迎大家加入我们这个温暖的大家庭！
+
+@打榜补充
+#榜40
+榜40  哥姐们再补一补，还有没有哥姐出手顶榜帮帮迪迪 (✪ω✪)
+比榜40 还没有哥姐搭把手，方便的哥姐可以直接顶榜❗
+榜40 还缺人‼️ 时间不多了，来一位哥姐带头占榜！
+
+#榜70
+榜70  哥姐们再补一补，还有没有哥姐出手顶榜帮帮迪迪 (✪ω✪)
+比榜70 还没有哥姐搭把手，方便的哥姐可以直接顶榜❗
+榜70 还缺人‼️ 时间不多了，来一位哥姐带头占榜！
+
+#榜80
+榜80  哥姐们再补一补，还有没有哥姐出手顶榜帮帮迪迪 (✪ω✪)
+比榜80 还没有哥姐搭把手，方便的哥姐可以直接顶榜❗
+榜80 还缺人‼️ 时间不多了，来一位哥姐带头占榜！
+
+#10+100+总榜
+10+100+总榜 哥姐们再补一补，还有没有哥姐出手顶榜帮帮迪迪 (✪ω✪)
+比榜10+榜100+总榜 还没有哥姐搭把手，方便的哥姐可以直接顶榜❗
+榜10+100+总榜 还缺人‼️ 全体按迪迪说的补票，急需一位哥姐带头！
+
+#10W榜
+10W榜 哥姐们一起冲一冲，还有没有哥姐搭把手帮帮迪迪 (✪ω✪)
+比10W榜还差一点点，方便的哥姐可以直接出手顶一波❗
+10W榜冲刺中‼️ 有大件小件一起推一推，拿下这一把！
+
+@拉票补充
+#守塔
+守守守‼️对面有可能最后几秒会偷塔‼️ 一起守塔不要被偷啦‼️‼️
+最后40秒关键守塔‼️ 全员警戒，有票的一起打上去别被反超🔥🔥
+稳住稳住‼️ 盯紧倒计时守好塔，别让到手的胜利飞走了‼️
+
+@比分数
+#更接近10万分赢
+这把比更接近10万分赢！大家看准分数控好节奏，千万别超太多也别差太多！
+更接近10万分赢，精准控分时刻到了，哥姐们看迪迪口令出手！
+比更接近10万分赢，稳住分差就是胜利，大家一起盯紧屏幕！
+
+#更接近20万分赢
+这把比更接近20万分赢！大家看准分数控好节奏，精准卡点拿下！
+更接近20万分赢，关键时刻看控分，哥姐们跟着迪迪节奏来！
+比更接近20万分赢，稳稳卡住20万分线，胜利就在眼前！
+
+#更接近30万分赢
+这把比更接近30万分赢！大场面精准控分，哥姐们一起稳住节奏！
+更接近30万分赢，大家盯紧总分线，听迪迪指挥精准补票！
+比更接近30万分赢，稳扎稳打卡准分数，这把必须拿下！`;
 
   function esc(s) {
     return String(s || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -987,6 +1014,108 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
     return { cats, order };
   }
 
+  const PK_SCHEME_RULES = [
+    // 【常规场】
+    {
+      id: "p_busy_fallback", group: "常规场", name: "忙时模式 / 无人值守兜底",
+      pkType: "日常兜底", mode: "range", r1: 11, r2: 14, dur: 0,
+      cats: ["夸主播", "无属性", "太嗨了", "关注迪", "关注无属性"],
+      forbiddenCats: ["510总", "1020总", "榜20", "榜30", "榜40", "榜50", "榜70", "榜80", "榜100", "榜200", "10+100+总榜", "10W榜"],
+      stages: {
+        start: "@氛围#夸主播/@氛围#无属性/@氛围#太嗨了/@关注#关注迪/@关注#关注无属性（11~14条/分，每5~10分钟随机换目标）"
+      }
+    },
+    {
+      id: "p_open_live", group: "常规场", name: "开播暖场(3分钟转兜底)",
+      pkType: "开播", mode: "range", r1: 12, r2: 16, dur: 3,
+      cats: ["开播", "夸主播", "关注迪"],
+      stages: {
+        start: "@氛围#开播（运行3分钟后自动切入忙时模式/无人值守兜底）"
+      }
+    },
+
+    // 【PK场·打榜】
+    ...[
+      { id: "p_510z",   name: "榜5+榜10+总榜",  cat: "510总",       atTop: "前榜10" },
+      { id: "p_1020z",  name: "榜10+榜20+总榜", cat: "1020总",      atTop: "" },
+      { id: "p_b20",    name: "榜20",           cat: "榜20",        atTop: "" },
+      { id: "p_b30",    name: "榜30",           cat: "榜30",        atTop: "" },
+      { id: "p_b40",    name: "榜40",           cat: "榜40",        atTop: "" },
+      { id: "p_b50",    name: "榜50",           cat: "榜50",        atTop: "" },
+      { id: "p_b70",    name: "榜70",           cat: "榜70",        atTop: "" },
+      { id: "p_b80",    name: "榜80",           cat: "榜80",        atTop: "" },
+      { id: "p_b100",   name: "榜100",          cat: "榜100",       atTop: "" },
+      { id: "p_b200",   name: "榜200",          cat: "榜200",       atTop: "" },
+      { id: "p_10100z", name: "10+100+总榜",    cat: "10+100+总榜", atTop: "" }
+    ].map(item => ({
+      id: item.id,
+      group: "PK场·打榜",
+      name: item.name,
+      pkType: item.name,
+      mode: "range",
+      r1: 15,
+      r2: 20,
+      dur: 15,
+      cats: [item.cat, "PK刺激", "🚗缺榜", "✈️榜", "🚢榜", "🚀榜", "飞艇榜", "嘉年华榜", "无属性·感谢1", "关注"],
+      stages: {
+        pre: `${item.name}+@预定#相应礼物` + (item.id === "p_510z" ? "/@商务#广告/@商务#祝福视频/@商务#连小主" : ""),
+        start: `${item.name}+还缺人！+@拉礼物榜#自动识别礼物/@打榜#${item.cat}/@感谢#无属性·感谢/@关注#关注`,
+        ending: `@打榜#${item.cat}`,
+        after: (item.atTop ? `先艾特感谢${item.atTop}+` : "") + "@关注#关注/@感谢#无属性·感谢"
+      }
+    })),
+    {
+      id: "p_100w", group: "PK场·打榜", name: "100W+榜",
+      pkType: "100W+榜", mode: "range", r1: 15, r2: 20, dur: 15,
+      cats: ["10+100+总榜", "PK刺激", "无属性·感谢1", "关注"],
+      stages: {
+        start: "@打榜#10+100+总榜/@感谢#无属性·感谢/@关注#关注",
+        ending: "@打榜#10+100+总榜",
+        after: "@关注#关注/@感谢#无属性·感谢"
+      }
+    },
+    {
+      id: "p_10w", group: "PK场·打榜", name: "10W榜",
+      pkType: "10W榜", mode: "range", r1: 15, r2: 20, dur: 15,
+      cats: ["10W榜", "PK刺激", "无属性·感谢1", "关注"],
+      stages: {
+        start: "@打榜#10W榜/@感谢#无属性·感谢/@关注#关注",
+        ending: "@打榜#10W榜",
+        after: "@关注#关注/@感谢#无属性·感谢"
+      }
+    },
+
+    // 【PK场·总榜】
+    {
+      id: "p_zongbang", group: "PK场·总榜", name: "总榜",
+      pkType: "总榜", mode: "range", r1: 15, r2: 20, dur: 15,
+      cats: ["总榜", "领先", "落后", "守塔", "PK刺激", "无属性·感谢1", "关注"],
+      forbiddenCats: ["510总", "1020总", "榜20", "榜30", "榜40", "榜50", "榜70", "榜80", "榜100", "榜200", "10+100+总榜", "10W榜"],
+      stages: {
+        start: "@拉票#总榜/总榜+@拉票礼物（自动识别）/@感谢#无属性·感谢/@关注#关注",
+        ending: "快结束40秒：@拉票#守塔",
+        after: "结束后3分钟：先艾特感谢前榜5+@关注#关注/@感谢#无属性·感谢"
+      }
+    },
+
+    // 【PK场·比分数】
+    ...[10, 20, 30].map(w => ({
+      id: `p_score_${w}w`,
+      group: "PK场·比分数",
+      name: `更接近${w}万分赢`,
+      pkType: `更接近${w}万分赢`,
+      mode: "range",
+      r1: 14,
+      r2: 18,
+      dur: 15,
+      cats: [`更接近${w}万分赢`, "无属性·感谢1", "关注"],
+      stages: {
+        start: `@比分数#更接近${w}万分赢`,
+        after: "@关注#关注/@感谢#无属性·感谢"
+      }
+    }))
+  ];
+
   function createDefaultAccountData(accountId, label) {
     const parsed = parseTxtLib(DEFAULT_LIB_TXT);
     const catNames = Object.keys(parsed.cats);
@@ -998,6 +1127,8 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
       sendMode: "real",
       rateCapPerMin: 18,
       giftThanksEnabled: true,
+      giftSmallComboEnabled: true,
+      giftMaxLen: 50,
       giftCustomLib: "",
       extraPhrases: "",
       curGroup: "*",
@@ -1005,13 +1136,10 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
       cur: parsed.cats["PK刺激"] ? "PK刺激" : (catNames[0] || "夸主播"),
       mode: "random",
       cats: parsed.cats,
-      preGroups: ["常规场", "PK场"],
-      curPreGroup: "常规场",
-      presets: [
-        { id: "p_def1", group: "常规场", name: "常规暖场", mode: "range", r1: 12, r2: 18, dur: 0, cats: ["夸主播", "无属性", "关注迪"] },
-        { id: "p_def2", group: "PK场", name: "PK冲刺拉票", mode: "range", r1: 15, r2: 20, dur: 5, cats: ["PK刺激", "总榜", "领先", "落后"] }
-      ],
-      editPreId: "p_def1",
+      preGroups: ["PK场·打榜", "PK场·总榜", "PK场·比分数", "常规场"],
+      curPreGroup: "PK场·打榜",
+      presets: JSON.parse(JSON.stringify(PK_SCHEME_RULES)),
+      editPreId: "p_510z",
       batchPreScope: "all",
       batchPreR1: 12,
       batchPreR2: 18,
@@ -1036,12 +1164,12 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
         amE: "15:00",
         pmS: "18:50",
         pmE: "00:30",
-        scope: { type: "cats", group: "", cats: ["夸主播", "关注迪", "总榜"], preset: "p_def1" },
+        scope: { type: "cats", group: "", cats: ["夸主播", "关注迪", "总榜"], preset: "p_510z" },
         plan: {
           on: false,
           cur: 0,
           list: [
-            { name: "晚场标准安排", after: "stop", segs: [{ s: "p_def1", mode: "range", r1: 12, r2: 16, m: 15, end: false }, { s: "p_def2", mode: "range", r1: 15, r2: 20, m: 5, end: true }] }
+            { name: "晚场标准安排", after: "stop", segs: [{ s: "p_busy_fallback", mode: "range", r1: 12, r2: 16, m: 15, end: false }, { s: "p_510z", mode: "range", r1: 15, r2: 20, m: 5, end: true }] }
           ]
         }
       },
@@ -1089,6 +1217,7 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
     try {
       const raw = JSON.parse(
         localStorage.getItem(STORAGE_KEY) ||
+        localStorage.getItem("douyin_multi_tabs_console_v7_7") ||
         localStorage.getItem("douyin_multi_tabs_console_v7_3") ||
         localStorage.getItem("douyin_multi_tabs_console_v7") ||
         localStorage.getItem("douyin_multi_tabs_console_v6") ||
@@ -1100,6 +1229,8 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
         app.activeTabIdx = Math.min(raw.accounts.length - 1, Math.max(0, Number(raw.activeTabIdx) || 0));
         app.accounts = raw.accounts.map(a => {
           if (typeof a.giftThanksEnabled !== "boolean") a.giftThanksEnabled = true;
+          if (typeof a.giftSmallComboEnabled !== "boolean") a.giftSmallComboEnabled = true;
+          if (!Number(a.giftMaxLen) || Number(a.giftMaxLen) < 12) a.giftMaxLen = 50;
           if (typeof a.giftCustomLib !== "string") a.giftCustomLib = "";
           return a;
         });
@@ -1164,6 +1295,9 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
       sendMode: acc.sendMode,
       rateCapPerMin: acc.rateCapPerMin,
       giftThanksEnabled: acc.giftThanksEnabled !== false,
+      giftSmallComboEnabled: acc.giftSmallComboEnabled !== false,
+      giftMaxLen: Math.max(12, Math.min(100, Number(acc.giftMaxLen) || 50)),
+      giftAtMode: "none",
       giftCustomLib: acc.giftCustomLib || "",
       globalR1: s.cfg.manualMin,
       globalR2: s.cfg.manualMax,
@@ -1172,6 +1306,10 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
       scope: s.cfg.scope,
       presetName: activePreset ? activePreset.name : "",
       presetId: activePreset ? activePreset.id : "",
+      pkType: activePreset ? (activePreset.pkType || activePreset.name) : "",
+      presetDur: activePreset ? (activePreset.dur || 0) : 0,
+      presetStages: activePreset ? (activePreset.stages || {}) : {},
+      forbiddenCats: activePreset ? (activePreset.forbiddenCats || []) : [],
       curCat: s.cur,
       phrases
     };
@@ -1202,6 +1340,11 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
       accountId: acc.accountId,
       ts: Date.now(),
       sendMode: acc.sendMode,
+      giftThanksEnabled: acc.giftThanksEnabled !== false,
+      giftSmallComboEnabled: acc.giftSmallComboEnabled !== false,
+      giftMaxLen: Math.max(12, Math.min(100, Number(acc.giftMaxLen) || 50)),
+      giftAtMode: "none",
+      giftCustomLib: acc.giftCustomLib || "",
       globalR1: acc.cfg.manualMin,
       globalR2: acc.cfg.manualMax,
       phrases: getActivePhrases(acc)
@@ -1331,10 +1474,6 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
     });
   }
 
-  // 展开状态只存在内存里：每次打开/刷新网页，全部栏目默认收起；之后你点开哪个，重绘时就保持哪个
-  const secOpen = {};
-  const KEEP_SCROLL_IDS = ["tm-sccats", "tm-prcats", "tm-plsegs", "tm-detail-box", "tm-ov-box", "tm-edit"];
-
   function renderWorkspace() {
     const acc = getAcc();
     const rt = app.runtimeMap[acc.accountId] || {};
@@ -1435,12 +1574,7 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
       : (curCatObj.phrases || []).join("\n");
 
     const ws = $("active-workspace");
-    // 重绘前记住各滚动框和整页的滚动位置
-    const keepScroll = {};
-    KEEP_SCROLL_IDS.forEach(id => { const el = $(id); if (el) keepScroll[id] = el.scrollTop; });
-    const keepWinX = window.scrollX, keepWinY = window.scrollY;
     ws.innerHTML = `
-      <div class="ws-col">
       <div class="acc-top-card">
         <div class="acc-top-head">
           <div class="row">
@@ -1463,7 +1597,10 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
           <input type="number" id="w-acc-cap" value="${acc.rateCapPerMin}" min="1" max="60" />
           <label><input type="checkbox" id="w-acc-en" ${acc.enabled ? "checked" : ""} /> 启用该号</label>
           <label><input type="checkbox" id="w-acc-gift" ${acc.giftThanksEnabled ? "checked" : ""} /> 参与送礼感谢</label>
-          <span class="badge vip">大消3~5s·最高优先</span>
+          <label title="单价>9钻且<500钻的礼物连击才感谢"><input type="checkbox" id="w-acc-giftsmall" ${acc.giftSmallComboEnabled !== false ? "checked" : ""} /> 小礼物连击</label>
+          <span>感谢字数上限:</span>
+          <input type="number" id="w-acc-giftmaxlen" value="${acc.giftMaxLen || 50}" min="12" max="100" style="width:58px" />
+          <span class="badge vip">无@·大消3~5s·最高优先</span>
         </div>
 
         <div class="row">
@@ -1491,7 +1628,7 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
         </div>
       </div>
 
-      <details class="tm-sec" data-sec="lib" style="border-top:none;padding-top:0">
+      <details open class="tm-sec" style="border-top:none;padding-top:0">
         <summary>📚 短语库栏目（点这里收起 / 展开 · 共 ${acc.groupOrder.length} 大类 / ${catNames.length} 小类 / ${totalPhrases} 条）</summary>
         <div class="tm-grps" id="tm-groups">${grpHtml}</div>
         <div class="tm-cats" id="tm-cats">${catHtml}</div>
@@ -1504,17 +1641,33 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
         <label style="margin-left:8px"><input type="checkbox" id="tm-resume" ${acc.cfg.autoResume ? "checked" : ""}> 页面被刷新后自动恢复运行</label>
       </div>
 
-      <details class="tm-sec" data-sec="pbtn">
+      <details open class="tm-sec">
         <summary>方案按钮（点一下就按它运行并同步到该账号）</summary>
         <div class="tm-grps" id="tm-pbg">
           ${acc.preGroups.map(g => `<button class="tm-grp ${g === acc.curPreGroup ? "on" : ""}" data-pg="${esc(g)}">${esc(g)}</button>`).join("")}
         </div>
         <div class="tm-cats" id="tm-pbs">
-          ${preInGrp.map(p => `<button class="tm-cat" data-runpre="${esc(p.id)}">${esc(p.name)}</button>`).join("") || `<span class="tm-tip">还没有方案，到下面「方案设置」里添加。</span>`}
+          ${preInGrp.map(p => `<button class="tm-cat ${acc.cfg.scope && acc.cfg.scope.type === "preset" && acc.cfg.scope.preset === p.id ? "on" : ""}" data-runpre="${esc(p.id)}">${esc(p.name)}</button>`).join("") || `<span class="tm-tip">还没有方案，到下面「方案设置」里添加。</span>`}
         </div>
+        ${(() => {
+          const activePre = (acc.presets || []).find(p => acc.cfg.scope && acc.cfg.scope.type === "preset" && acc.cfg.scope.preset === p.id);
+          if (!activePre || !activePre.stages) return "";
+          const st = activePre.stages;
+          const lines = [];
+          if (st.pre) lines.push(`<b>【PK前】</b>${esc(st.pre)}`);
+          if (st.start) lines.push(`<b>【PK开始/运行】</b>${esc(st.start)}`);
+          if (st.ending) lines.push(`<b>【PK快结束】</b>${esc(st.ending)}`);
+          if (st.after) lines.push(`<b>【结束缓冲(30s~3m)】</b>${esc(st.after)}`);
+          if (activePre.forbiddenCats && activePre.forbiddenCats.length) {
+            lines.push(`<span style="color:#ffbe55"><b>【安全禁发护栏】</b>自动屏蔽：${esc(activePre.forbiddenCats.join("、"))}</span>`);
+          }
+          return `<div class="tm-box" style="margin-top:4px">当前生效方案：<b>${esc(activePre.name)}</b>（${activePre.r1}~${activePre.r2}条/分${activePre.dur ? ` · 时长${activePre.dur}分钟` : " · 持续运行"}）
+${lines.join("
+")}</div>`;
+        })()}
       </details>
 
-      <details class="tm-sec" data-sec="pset">
+      <details class="tm-sec">
         <summary>方案设置</summary>
         <div class="row">
           大方案 <select id="tm-pgsel">${acc.preGroups.map(g => `<option value="${esc(g)}" ${g === acc.curPreGroup ? "selected" : ""}>${esc(g)}</option>`).join("")}</select>
@@ -1550,7 +1703,7 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
         </div>
       </details>
 
-      <details class="tm-sec" data-sec="gap">
+      <details open class="tm-sec">
         <summary>间隔设置</summary>
         <div class="row">
           当前栏目间隔 <input type="number" id="tm-min" value="${curCatObj.min}" min="2" step="0.1"> ~ <input type="number" id="tm-max" value="${curCatObj.max}" min="2" step="0.1"> 秒
@@ -1571,51 +1724,7 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
         </div>
       </details>
 
-      <details class="tm-sec" data-sec="detail">
-        <summary>栏目详情</summary>
-        <div style="font-size:12px;color:#fc9;margin-bottom:6px">栏目「${esc(acc.cur)}」· 大栏目：${esc(curCatObj.group || "未分组")} · ${curCatObj.phrases.length} 条 · 间隔 ${curCatObj.min}~${curCatObj.max} 秒</div>
-        <div class="row"><input type="text" id="tm-q" value="${esc(acc.searchQuery || "")}" style="width:100%" placeholder="在当前栏目里搜索短语"></div>
-        <div class="tm-sc" id="tm-detail-box" style="margin-top:6px">${detailRows}</div>
-        <details data-sec="ov">
-          <summary style="cursor:pointer;font-size:12px;color:#cbd5e1">全部栏目一览（点一行切换栏目）</summary>
-          <div class="tm-sc" id="tm-ov-box"><table class="tm-tbl"><tr><th>栏目（共 ${catNames.length} 个）</th><th>短语</th><th>间隔</th></tr>${ovRows}</table></div>
-        </details>
-      </details>
-
-      <details class="tm-sec" data-sec="grp">
-        <summary>大栏目 / 栏目管理（含改名）</summary>
-        <div class="row">
-          <button id="tm-gadd">新建大栏目</button>
-          <button id="tm-gdel">删除当前大栏目</button>
-          <span>把栏目「<b>${esc(acc.cur)}</b>」移入</span>
-          <select id="tm-mvsel">
-            <option value="" ${!(curCatObj.group) ? "selected" : ""}>未分组</option>
-            ${acc.groupOrder.map(g => `<option value="${esc(g)}" ${curCatObj.group === g ? "selected" : ""}>${esc(g)}</option>`).join("")}
-          </select>
-          <button class="go" id="tm-mv">移入</button>
-        </div>
-      </details>
-
-      <details class="tm-sec" data-sec="edit">
-        <summary>短语编辑 / 导入导出（支持 .txt / .js，导入时可选合并或覆盖）</summary>
-        <textarea id="tm-edit" rows="6">${esc(editAreaValue)}</textarea>
-        <div class="row" style="margin-top:6px">
-          <button class="go" id="tm-save">保存</button>
-          <button id="tm-switch">${acc.editAllMode ? "回到单栏目" : "批量编辑全部"}</button>
-          <button id="tm-add">新增栏目</button>
-          <button id="tm-cren">改名</button>
-          <button id="tm-del">删除本栏目</button>
-        </div>
-        <div class="row" style="margin-top:6px">
-          <input type="file" id="tm-file" accept=".txt,.js" style="display:none" />
-          <button class="go" id="tm-import">📂 导入短语库 (.txt / .js)</button>
-          <button id="tm-export">导出全部短语库 (.txt)</button>
-          <button id="tm-lib">恢复默认短语库</button>
-        </div>
-      </details>
-      </div>
-      <div class="ws-col">
-      <details class="tm-sec" data-sec="speed" style="border-top:none;padding-top:0">
+      <details open class="tm-sec">
         <summary>目标与速度</summary>
         <div class="row">
           月目标 <input type="number" id="tm-target" value="${acc.cfg.target || ""}" min="0" step="100" style="width:80px"> 条
@@ -1664,7 +1773,7 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
         <div class="tm-box" style="margin-top:6px">当前有效发词池：共 <b>${getActivePhrases(acc).length}</b> 条 · 速度区间 <b>${acc.cfg.manualMin}~${acc.cfg.manualMax}</b> 条/分 · 点击顶部「保存并同步到该号」即可下发到对应浏览器执行。</div>
       </details>
 
-      <details class="tm-sec" data-sec="plan">
+      <details open class="tm-sec">
         <summary>整场安排</summary>
         <div class="row"><label><input type="checkbox" id="tm-plon" ${acc.cfg.plan.on ? "checked" : ""}> 启用整场安排</label></div>
         <div class="row" style="margin-top:6px">
@@ -1683,21 +1792,52 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
           </select>
         </div>
       </details>
-      </div>
+
+      <details open class="tm-sec">
+        <summary>栏目详情</summary>
+        <div style="font-size:12px;color:#fc9;margin-bottom:6px">栏目「${esc(acc.cur)}」· 大栏目：${esc(curCatObj.group || "未分组")} · ${curCatObj.phrases.length} 条 · 间隔 ${curCatObj.min}~${curCatObj.max} 秒</div>
+        <div class="row"><input type="text" id="tm-q" value="${esc(acc.searchQuery || "")}" style="width:100%" placeholder="在当前栏目里搜索短语"></div>
+        <div class="tm-sc" style="margin-top:6px">${detailRows}</div>
+        <details>
+          <summary style="cursor:pointer;font-size:12px;color:#cbd5e1">全部栏目一览（点一行切换栏目）</summary>
+          <div class="tm-sc"><table class="tm-tbl"><tr><th>栏目（共 ${catNames.length} 个）</th><th>短语</th><th>间隔</th></tr>${ovRows}</table></div>
+        </details>
+      </details>
+
+      <details class="tm-sec">
+        <summary>大栏目 / 栏目管理（含改名）</summary>
+        <div class="row">
+          <button id="tm-gadd">新建大栏目</button>
+          <button id="tm-gdel">删除当前大栏目</button>
+          <span>把栏目「<b>${esc(acc.cur)}</b>」移入</span>
+          <select id="tm-mvsel">
+            <option value="" ${!(curCatObj.group) ? "selected" : ""}>未分组</option>
+            ${acc.groupOrder.map(g => `<option value="${esc(g)}" ${curCatObj.group === g ? "selected" : ""}>${esc(g)}</option>`).join("")}
+          </select>
+          <button class="go" id="tm-mv">移入</button>
+        </div>
+      </details>
+
+      <details open class="tm-sec">
+        <summary>短语编辑 / 导入导出（支持 .txt / .js，导入时可选合并或覆盖）</summary>
+        <textarea id="tm-edit" rows="6">${esc(editAreaValue)}</textarea>
+        <div class="row" style="margin-top:6px">
+          <button class="go" id="tm-save">保存</button>
+          <button id="tm-switch">${acc.editAllMode ? "回到单栏目" : "批量编辑全部"}</button>
+          <button id="tm-add">新增栏目</button>
+          <button id="tm-cren">改名</button>
+          <button id="tm-del">删除本栏目</button>
+        </div>
+        <div class="row" style="margin-top:6px">
+          <input type="file" id="tm-file" accept=".txt,.js" style="display:none" />
+          <button class="go" id="tm-import">📂 导入短语库 (.txt / .js)</button>
+          <button id="tm-export">导出全部短语库 (.txt)</button>
+          <button id="tm-lib">恢复默认短语库</button>
+        </div>
+      </details>
     `;
 
     bindWorkspaceEvents(acc);
-
-    // 重绘后恢复：栏目展开状态 → 各滚动框位置 → 整页位置
-    ws.querySelectorAll("details[data-sec]").forEach(d => {
-      d.open = !!secOpen[d.dataset.sec];
-      d.addEventListener("toggle", () => { secOpen[d.dataset.sec] = d.open; });
-    });
-    KEEP_SCROLL_IDS.forEach(id => {
-      const el = $(id);
-      if (el && keepScroll[id] != null) el.scrollTop = keepScroll[id];
-    });
-    window.scrollTo(keepWinX, keepWinY);
   }
 
   function bindWorkspaceEvents(acc) {
@@ -1713,6 +1853,16 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
     $("w-acc-cap").onchange = () => { acc.rateCapPerMin = Number($("w-acc-cap").value || 18); saveState(); };
     $("w-acc-en").onchange = () => { acc.enabled = $("w-acc-en").checked; saveState(); };
     $("w-acc-gift").onchange = () => { acc.giftThanksEnabled = $("w-acc-gift").checked; saveState(); };
+    if ($("w-acc-giftsmall")) {
+      $("w-acc-giftsmall").onchange = () => { acc.giftSmallComboEnabled = $("w-acc-giftsmall").checked; saveState(); };
+    }
+    if ($("w-acc-giftmaxlen")) {
+      $("w-acc-giftmaxlen").onchange = () => {
+        acc.giftMaxLen = Math.max(12, Math.min(100, Number($("w-acc-giftmaxlen").value) || 50));
+        $("w-acc-giftmaxlen").value = acc.giftMaxLen;
+        saveState();
+      };
+    }
     $("w-acc-extra").onchange = () => { acc.extraPhrases = $("w-acc-extra").value; saveState(); renderWorkspace(); };
     if ($("w-acc-giftlib")) {
       $("w-acc-giftlib").onchange = () => {
@@ -1723,12 +1873,14 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
     if ($("w-btn-gift-sync")) {
       $("w-btn-gift-sync").onclick = async () => {
         acc.giftThanksEnabled = $("w-acc-gift").checked;
+        if ($("w-acc-giftsmall")) acc.giftSmallComboEnabled = $("w-acc-giftsmall").checked;
+        if ($("w-acc-giftmaxlen")) acc.giftMaxLen = Math.max(12, Math.min(100, Number($("w-acc-giftmaxlen").value) || 50));
         acc.giftCustomLib = ($("w-acc-giftlib").value || "").split("|").map(s => s.trim()).filter(Boolean).join("\n");
         saveState();
         try {
-          await apiReq("/api/config", "POST", { accountId: acc.accountId, config: buildFullConfigPayload(acc) });
-          await apiReq("/api/cmd", "POST", { accountId: acc.accountId, cmd: { act: "gift_thanks_toggle", enabled: acc.giftThanksEnabled, ts: Date.now() } });
-          log(`已同步 [${acc.label}] 送礼感谢开关(${acc.giftThanksEnabled ? "开启" : "关闭"})与自定义礼物库`, "t-ok");
+          await syncAccountToCloud(acc);
+          await sendCloudCommand(acc, { act: "gift_thanks_toggle", enabled: acc.giftThanksEnabled });
+          log(`已同步 [${acc.label}] 送礼感谢设置（开关=${acc.giftThanksEnabled ? "开启" : "关闭"}，小礼物连击=${acc.giftSmallComboEnabled ? "开启" : "关闭"}，上限=${acc.giftMaxLen}字，无@）`, "t-ok");
         } catch (e) {
           log(`同步送礼感谢设置失败: ${e.message}`, "t-err");
         }
@@ -1826,12 +1978,16 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
           await sendCloudCommand(acc, {
             act: "preset",
             name: pre.name,
+            pkType: pre.pkType || pre.name,
             presetId: pre.id,
+            dur: pre.dur || 0,
+            stages: pre.stages || {},
+            forbiddenCats: pre.forbiddenCats || [],
             r1: acc.cfg.manualMin,
             r2: acc.cfg.manualMax
           });
           await sendCloudCommand(acc, { act: "start" });
-          log(`已切换至方案「${pre.name}」并同步启动 [${acc.accountId}]`, "t-ok");
+          log(`已切换至方案「${pre.name}」(${pre.group}) 并同步启动 [${acc.accountId}]`, "t-ok");
         } catch (e) { log(`切换方案同步失败：${e.message}`, "t-err"); }
       };
     });
@@ -2127,32 +2283,30 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
 
   $("btn-acc-sel-all").onclick = () => { app.accounts.forEach(a => a.selected = true); saveState(); renderTopBar(); renderWorkspace(); };
   if ($("btn-batch-gift-on")) {
-    $("btn-batch-gift-on").onclick = async () => {
-      const targets = app.accounts.filter(a => a.selected);
-      if (!targets.length) return log("请先勾选至少一个账号", "t-warn");
-      for (const a of targets) {
-        a.giftThanksEnabled = true;
-        try {
-          await apiReq("/api/cmd", "POST", { accountId: a.accountId, cmd: { act: "gift_thanks_toggle", enabled: true, ts: Date.now() } });
-        } catch (e) {}
-      }
-      saveState(); renderWorkspace();
-      log(`已批量开启 ${targets.length} 个账号的「参与送礼感谢」并下发同步`, "t-ok");
-    };
+    $("btn-batch-gift-on").onclick = () => runBatch("批量开启参与送礼感谢", async (a) => {
+      a.giftThanksEnabled = true;
+      await syncAccountToCloud(a);
+      await sendCloudCommand(a, { act: "gift_thanks_toggle", enabled: true });
+    });
   }
   if ($("btn-batch-gift-off")) {
-    $("btn-batch-gift-off").onclick = async () => {
-      const targets = app.accounts.filter(a => a.selected);
-      if (!targets.length) return log("请先勾选至少一个账号", "t-warn");
-      for (const a of targets) {
-        a.giftThanksEnabled = false;
-        try {
-          await apiReq("/api/cmd", "POST", { accountId: a.accountId, cmd: { act: "gift_thanks_toggle", enabled: false, ts: Date.now() } });
-        } catch (e) {}
-      }
-      saveState(); renderWorkspace();
-      log(`已批量关闭 ${targets.length} 个账号的「参与送礼感谢」并下发同步`, "t-ok");
-    };
+    $("btn-batch-gift-off").onclick = () => runBatch("批量关闭参与送礼感谢", async (a) => {
+      a.giftThanksEnabled = false;
+      await syncAccountToCloud(a);
+      await sendCloudCommand(a, { act: "gift_thanks_toggle", enabled: false });
+    });
+  }
+  if ($("btn-batch-small-on")) {
+    $("btn-batch-small-on").onclick = () => runBatch("批量开启小礼物连击", async (a) => {
+      a.giftSmallComboEnabled = true;
+      await syncAccountToCloud(a);
+    });
+  }
+  if ($("btn-batch-small-off")) {
+    $("btn-batch-small-off").onclick = () => runBatch("批量关闭小礼物连击", async (a) => {
+      a.giftSmallComboEnabled = false;
+      await syncAccountToCloud(a);
+    });
   }
   $("btn-acc-sel-none").onclick = () => { app.accounts.forEach(a => a.selected = false); saveState(); renderTopBar(); renderWorkspace(); };
 
@@ -2192,6 +2346,10 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
       targetAcc.groupOrder = srcAcc.groupOrder.slice();
       targetAcc.sendMode = srcAcc.sendMode;
       targetAcc.rateCapPerMin = srcAcc.rateCapPerMin;
+      targetAcc.giftThanksEnabled = srcAcc.giftThanksEnabled !== false;
+      targetAcc.giftSmallComboEnabled = srcAcc.giftSmallComboEnabled !== false;
+      targetAcc.giftMaxLen = Math.max(12, Math.min(100, Number(srcAcc.giftMaxLen) || 50));
+      targetAcc.giftCustomLib = srcAcc.giftCustomLib || "";
       await syncAccountToCloud(targetAcc, srcAcc);
     });
   };

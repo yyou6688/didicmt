@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>迪迪0011 多账号同页控评与同步控制台 v7.3</title>
+<title>迪迪0011 多账号同页控评与同步控制台 v7.6</title>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -277,6 +277,8 @@
       <button class="warn" id="btn-batch-real">🔥 批量切「真实发送」</button>
       <button id="btn-batch-dry">🧪 批量切「仅填入测试」</button>
       <button class="go" id="btn-batch-sync-plan">🔄 批量同步当前Tab的方案、控速范围与节奏到已选账号</button>
+      <button class="go" id="btn-batch-gift-on">🎁 批量开启「参与送礼感谢」</button>
+      <button id="btn-batch-gift-off">🚫 批量关闭「参与送礼感谢」</button>
     </div>
   </div>
 
@@ -294,7 +296,7 @@
 
 <script>
 (function () {
-  const STORAGE_KEY = "douyin_multi_tabs_console_v7_3";
+  const STORAGE_KEY = "douyin_multi_tabs_console_v7_6";
   const $ = (id) => document.getElementById(id);
 
   const DEFAULT_LIB_TXT = `@氛围1
@@ -955,6 +957,7 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
       sendMode: "real",
       rateCapPerMin: 18,
       giftThanksEnabled: true,
+      giftCustomLib: "",
       extraPhrases: "",
       curGroup: "*",
       groupOrder: parsed.order,
@@ -1045,6 +1048,7 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
     try {
       const raw = JSON.parse(
         localStorage.getItem(STORAGE_KEY) ||
+        localStorage.getItem("douyin_multi_tabs_console_v7_3") ||
         localStorage.getItem("douyin_multi_tabs_console_v7") ||
         localStorage.getItem("douyin_multi_tabs_console_v6") ||
         "null"
@@ -1053,7 +1057,11 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
         app.apiUrl = raw.apiUrl || app.apiUrl;
         app.syncKey = raw.syncKey || "";
         app.activeTabIdx = Math.min(raw.accounts.length - 1, Math.max(0, Number(raw.activeTabIdx) || 0));
-        app.accounts = raw.accounts;
+        app.accounts = raw.accounts.map(a => {
+          if (typeof a.giftThanksEnabled !== "boolean") a.giftThanksEnabled = true;
+          if (typeof a.giftCustomLib !== "string") a.giftCustomLib = "";
+          return a;
+        });
       }
     } catch (e) {}
     $("api-url").value = app.apiUrl;
@@ -1114,7 +1122,8 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
       running: acc.enabled,
       sendMode: acc.sendMode,
       rateCapPerMin: acc.rateCapPerMin,
-      giftThanksEnabled: acc.giftThanksEnabled,
+      giftThanksEnabled: acc.giftThanksEnabled !== false,
+      giftCustomLib: acc.giftCustomLib || "",
       globalR1: s.cfg.manualMin,
       globalR2: s.cfg.manualMax,
       auto: s.cfg.auto,
@@ -1413,6 +1422,12 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
         </div>
 
         <div class="row">
+          <span style="min-width:120px">🎁自定义礼物库:</span>
+          <input type="text" id="w-acc-giftlib" value="${esc(acc.giftCustomLib || "")}" placeholder="更新/新增礼物钻石值，格式：礼物名=钻石值（多个用 | 分隔，未收录默认按4档算）" style="flex:1;min-width:200px" />
+          <button class="go" id="w-btn-gift-sync">同步感谢设置</button>
+        </div>
+
+        <div class="row">
           <button class="go" id="w-btn-sync">保存并同步到该号</button>
           <button class="main" id="w-btn-start">▶ 启动</button>
           <button id="w-btn-stop">⏹ 停止</button>
@@ -1636,6 +1651,26 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
     $("w-acc-en").onchange = () => { acc.enabled = $("w-acc-en").checked; saveState(); };
     $("w-acc-gift").onchange = () => { acc.giftThanksEnabled = $("w-acc-gift").checked; saveState(); };
     $("w-acc-extra").onchange = () => { acc.extraPhrases = $("w-acc-extra").value; saveState(); renderWorkspace(); };
+    if ($("w-acc-giftlib")) {
+      $("w-acc-giftlib").onchange = () => {
+        acc.giftCustomLib = $("w-acc-giftlib").value.split("|").map(s => s.trim()).filter(Boolean).join("\n");
+        saveState();
+      };
+    }
+    if ($("w-btn-gift-sync")) {
+      $("w-btn-gift-sync").onclick = async () => {
+        acc.giftThanksEnabled = $("w-acc-gift").checked;
+        acc.giftCustomLib = ($("w-acc-giftlib").value || "").split("|").map(s => s.trim()).filter(Boolean).join("\n");
+        saveState();
+        try {
+          await apiReq("/api/config", "POST", { accountId: acc.accountId, config: buildFullConfigPayload(acc) });
+          await apiReq("/api/cmd", "POST", { accountId: acc.accountId, cmd: { act: "gift_thanks_toggle", enabled: acc.giftThanksEnabled, ts: Date.now() } });
+          log(`已同步 [${acc.label}] 送礼感谢开关(${acc.giftThanksEnabled ? "开启" : "关闭"})与自定义礼物库`, "t-ok");
+        } catch (e) {
+          log(`同步送礼感谢设置失败: ${e.message}`, "t-err");
+        }
+      };
+    }
 
     $("w-btn-sync").onclick = async () => {
       try {
@@ -2028,6 +2063,34 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
   }
 
   $("btn-acc-sel-all").onclick = () => { app.accounts.forEach(a => a.selected = true); saveState(); renderTopBar(); renderWorkspace(); };
+  if ($("btn-batch-gift-on")) {
+    $("btn-batch-gift-on").onclick = async () => {
+      const targets = app.accounts.filter(a => a.selected);
+      if (!targets.length) return log("请先勾选至少一个账号", "t-warn");
+      for (const a of targets) {
+        a.giftThanksEnabled = true;
+        try {
+          await apiReq("/api/cmd", "POST", { accountId: a.accountId, cmd: { act: "gift_thanks_toggle", enabled: true, ts: Date.now() } });
+        } catch (e) {}
+      }
+      saveState(); renderWorkspace();
+      log(`已批量开启 ${targets.length} 个账号的「参与送礼感谢」并下发同步`, "t-ok");
+    };
+  }
+  if ($("btn-batch-gift-off")) {
+    $("btn-batch-gift-off").onclick = async () => {
+      const targets = app.accounts.filter(a => a.selected);
+      if (!targets.length) return log("请先勾选至少一个账号", "t-warn");
+      for (const a of targets) {
+        a.giftThanksEnabled = false;
+        try {
+          await apiReq("/api/cmd", "POST", { accountId: a.accountId, cmd: { act: "gift_thanks_toggle", enabled: false, ts: Date.now() } });
+        } catch (e) {}
+      }
+      saveState(); renderWorkspace();
+      log(`已批量关闭 ${targets.length} 个账号的「参与送礼感谢」并下发同步`, "t-ok");
+    };
+  }
   $("btn-acc-sel-none").onclick = () => { app.accounts.forEach(a => a.selected = false); saveState(); renderTopBar(); renderWorkspace(); };
 
   async function runBatch(name, fn) {

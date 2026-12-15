@@ -1127,7 +1127,27 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
     };
   }
 
+  function makeCleanLastCmd(act, extra) {
+    const e = extra || {};
+    const cmd = {
+      act: String(act || "sync_config"),
+      ts: Number(e.ts) || Date.now()
+    };
+    if (e.mode !== undefined) cmd.mode = String(e.mode);
+    if (e.r1 !== undefined) cmd.r1 = Number(e.r1);
+    if (e.r2 !== undefined) cmd.r2 = Number(e.r2);
+    if (e.name !== undefined) cmd.name = String(e.name);
+    if (e.presetId !== undefined) cmd.presetId = String(e.presetId);
+    if (e.text !== undefined) cmd.text = String(e.text);
+    if (Array.isArray(e.phrases)) cmd.phrases = e.phrases.slice(0, 300);
+    return cmd;
+  }
+
   async function sendCloudCommand(acc, payload) {
+    const cleanPayload = {};
+    Object.keys(payload || {}).forEach(k => {
+      if (k !== "payload" && k !== "lastCmd") cleanPayload[k] = payload[k];
+    });
     const body = Object.assign({
       accountId: acc.accountId,
       ts: Date.now(),
@@ -1135,7 +1155,7 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
       globalR1: acc.cfg.manualMin,
       globalR2: acc.cfg.manualMax,
       phrases: getActivePhrases(acc)
-    }, payload);
+    }, cleanPayload);
 
     log(`[下发 -> ${acc.accountId}] act=${body.act || "sync"} mode=${body.sendMode} 速度=${body.globalR1}~${body.globalR2} 词数=${(body.phrases || []).length}`);
     try {
@@ -1144,28 +1164,30 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
       return resp;
     } catch (e) {
       log(`[降级同步 -> ${acc.accountId}] /api/command 不可用(${e.message})，改用 /api/account/config 写入配置与状态`, "t-warn");
-      const act = String(payload.act || "");
+      const act = String(cleanPayload.act || "");
       const cfgPayload = buildFullConfigPayload(acc);
       if (act === "start" || act === "run") {
         acc.enabled = true;
         cfgPayload.enabled = true;
         cfgPayload.running = true;
-        cfgPayload.lastCmd = { act: "start", ts: Date.now() };
+        cfgPayload.lastCmd = makeCleanLastCmd("start", { ts: body.ts });
       } else if (act === "stop" || act === "pause") {
         acc.enabled = false;
         cfgPayload.enabled = false;
         cfgPayload.running = false;
-        cfgPayload.lastCmd = { act: "stop", ts: Date.now() };
+        cfgPayload.lastCmd = makeCleanLastCmd("stop", { ts: body.ts });
       } else if (act === "send_mode") {
-        cfgPayload.sendMode = payload.mode || acc.sendMode;
-        cfgPayload.lastCmd = { act: "send_mode", mode: cfgPayload.sendMode, ts: Date.now() };
+        cfgPayload.sendMode = cleanPayload.mode || acc.sendMode;
+        cfgPayload.lastCmd = makeCleanLastCmd("send_mode", { mode: cfgPayload.sendMode, ts: body.ts });
       } else if (act === "quick_add" || act === "preset" || act === "speed") {
-        const extraList = Array.isArray(payload.phrases)
-          ? payload.phrases
-          : String(payload.text || "").split(/\r?\n|\s*[|｜/]\s*/).map(s => s.trim()).filter(Boolean);
+        const extraList = Array.isArray(cleanPayload.phrases)
+          ? cleanPayload.phrases
+          : String(cleanPayload.text || "").split(/\r?\n|\s*[|｜/]\s*/).map(s => s.trim()).filter(Boolean);
         cfgPayload.phrases = Array.from(new Set([...extraList, ...getActivePhrases(acc)]));
-        cfgPayload.quickText = payload.text || "";
-        cfgPayload.lastCmd = Object.assign({}, payload, { phrases: cfgPayload.phrases, ts: Date.now() });
+        cfgPayload.quickText = cleanPayload.text || "";
+        cfgPayload.lastCmd = makeCleanLastCmd(act, Object.assign({}, cleanPayload, { phrases: cfgPayload.phrases, ts: body.ts }));
+      } else {
+        cfgPayload.lastCmd = makeCleanLastCmd(act || "sync_config", { ts: body.ts });
       }
       return await apiReq("/api/account/config", "POST", cfgPayload);
     }
@@ -1174,11 +1196,13 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
   async function syncAccountToCloud(acc, sourceAccForPlan = null) {
     const src = sourceAccForPlan || acc;
     const cfgPayload = buildFullConfigPayload(acc, src);
-    cfgPayload.lastCmd = {
-      act: "sync_config",
-      payload: cfgPayload,
+    cfgPayload.lastCmd = makeCleanLastCmd("sync_config", {
+      r1: cfgPayload.globalR1,
+      r2: cfgPayload.globalR2,
+      presetId: cfgPayload.presetId,
+      name: cfgPayload.presetName,
       ts: Date.now()
-    };
+    });
     log(`[配置同步 -> ${acc.accountId}] 同步方案/速度(${cfgPayload.globalR1}~${cfgPayload.globalR2})与发词池(${cfgPayload.phrases.length}条)...`);
     await apiReq("/api/account/config", "POST", cfgPayload);
     log(`[配置同步完成 <- ${acc.accountId}] 云端配置已更新`, "t-ok");

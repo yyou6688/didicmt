@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>迪迪0011 多账号同页控评与同步控制台 v7.8</title>
+<title>迪迪0011 多账号同页控评与同步控制台 v7.8.3</title>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -15,7 +15,7 @@
     font-size: 13px;
     line-height: 1.5;
   }
-  .wrap { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+  .wrap { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
   .panel { background: #1c1f2c; border: 1px solid #31364c; border-radius: 10px; padding: 12px 14px; }
   .rule-banner {
     background: #261838;
@@ -130,10 +130,15 @@
     border: 1px solid #35394f;
     border-radius: 10px;
     padding: 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 14px;
+    align-items: start;
   }
+  @media (max-width: 900px) {
+    .acc-workspace { grid-template-columns: 1fr; }
+  }
+  .ws-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 
   .acc-top-card {
     background: #161923;
@@ -233,7 +238,7 @@
     border: 1px solid #282d40;
     border-radius: 8px;
     padding: 8px 10px;
-    height: 160px;
+    height: 120px;
     overflow: auto;
     font-size: 12px;
     line-height: 1.55;
@@ -247,7 +252,7 @@
 <body>
 <div class="wrap">
   <div class="rule-banner">
-    <b>账号绑定与规则说明</b>：在各抖音直播间油猴面板右上角点 <b>ID</b>，依次填入 Worker 网址、密钥、本机账号ID（如 <code>acc_1</code>、<code>acc_2</code>，需与下方 Tabs 标签一致）。多窗口同开时自动启用串行发评防抢焦点锁，避免评论框焦点冲突；送礼感谢已全面升级<b>无 @（名字=抖音账号）</b>、<b>字数上限防超长跳过</b>与<b>小礼物连击（&gt;9 且 &lt;500 钻）</b>；大消（连击 <b>≥ 5 个</b> 且 <b>&gt; 20000 钻</b>）定位<b>最高优先级</b>，冷却 <b>3~5 秒</b>，1 分钟内总发送条数<b>严格不超过设置上限</b>。
+    <b>账号绑定与规则说明</b>：在各抖音直播间油猴面板右上角点 <b>ID</b>，依次填入 Worker 网址、密钥、本机账号ID（如 <code>acc_1</code>、<code>acc_2</code>，需与下方 Tabs 标签一致）。多窗口同开时自动启用串行发评防抢焦点锁，避免评论框焦点冲突；大消（连击 <b>≥ 5 个</b> 且 <b>&gt; 20000 钻</b>）定位<b>最高优先级</b>，冷却 <b>3~5 秒</b>，1 分钟内总发送条数<b>严格不超过设置上限</b>。
   </div>
 
   <div class="panel row">
@@ -277,23 +282,23 @@
       <button class="warn" id="btn-batch-real">🔥 批量切「真实发送」</button>
       <button id="btn-batch-dry">🧪 批量切「仅填入测试」</button>
       <button class="go" id="btn-batch-sync-plan">🔄 批量同步当前Tab的方案、控速范围与节奏到已选账号</button>
+    </div>
+    <div class="row">
       <button class="go" id="btn-batch-gift-on">🎁 批量开启「参与送礼感谢」</button>
       <button id="btn-batch-gift-off">🚫 批量关闭「参与送礼感谢」</button>
-      <button class="go" id="btn-batch-small-on">🍭 批量开启「小礼物连击」</button>
-      <button id="btn-batch-small-off">🚫 批量关闭「小礼物连击」</button>
     </div>
   </div>
 
-  <div id="tabs-bar" class="tabs-bar"></div>
-  <div id="active-workspace" class="acc-workspace"></div>
-
-  <div class="panel">
-    <div class="row" style="justify-content:space-between;margin-bottom:6px">
-      <b>控制台操作、远程指令下发与脚本执行回执日志</b>
+  <details class="panel">
+    <summary style="cursor:pointer;font-weight:bold;font-size:13px;color:#f1f5f9;user-select:none">控制台操作、远程指令下发与脚本执行回执日志</summary>
+    <div class="row" style="justify-content:flex-end;margin:6px 0">
       <button id="btn-clear-log">清空日志</button>
     </div>
     <div id="console-log" class="log-box"></div>
-  </div>
+  </details>
+
+  <div id="tabs-bar" class="tabs-bar"></div>
+  <div id="active-workspace" class="acc-workspace"></div>
 </div>
 
 <script>
@@ -736,7 +741,7 @@ PK进入白热化，大家都别走开，精彩马上来！！
 很急很急！有没有哥姐能出手嘉年华顶一下！
 没占齐榜就输了，急需一位哥姐嘉年华出手帮迪迪带头！
 时间越来越少了，来一位哥姐嘉年华出手带头，有哥姐带头其他哥姐占榜会很快的！
-时间不多了，给出手嘉年华的哥姐们点关注，大号小号一起点点！
+时间不多了，给出手嘉年华的哥姐们点关注，大号小号一起点！
 谁上嘉年华就给谁点关注，姐妹们大号小号一起点
 榜快占齐了，就差一点点，再来一位哥姐出手嘉年华搭把手！
 
@@ -1015,7 +1020,6 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
   }
 
   const PK_SCHEME_RULES = [
-    // 【常规场】
     {
       id: "p_busy_fallback", group: "常规场", name: "忙时模式 / 无人值守兜底",
       pkType: "日常兜底", mode: "range", r1: 11, r2: 14, dur: 0,
@@ -1033,8 +1037,6 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
         start: "@氛围#开播（运行3分钟后自动切入忙时模式/无人值守兜底）"
       }
     },
-
-    // 【PK场·打榜】
     ...[
       { id: "p_510z",   name: "榜5+榜10+总榜",  cat: "510总",       atTop: "前榜10" },
       { id: "p_1020z",  name: "榜10+榜20+总榜", cat: "1020总",      atTop: "" },
@@ -1084,8 +1086,6 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
         after: "@关注#关注/@感谢#无属性·感谢"
       }
     },
-
-    // 【PK场·总榜】
     {
       id: "p_zongbang", group: "PK场·总榜", name: "总榜",
       pkType: "总榜", mode: "range", r1: 15, r2: 20, dur: 15,
@@ -1097,8 +1097,6 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
         after: "结束后3分钟：先艾特感谢前榜5+@关注#关注/@感谢#无属性·感谢"
       }
     },
-
-    // 【PK场·比分数】
     ...[10, 20, 30].map(w => ({
       id: `p_score_${w}w`,
       group: "PK场·比分数",
@@ -1184,9 +1182,9 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
     syncKey: "",
     activeTabIdx: 0,
     accounts: [
-      createDefaultAccountData("acc_1", "1号·主控氛围"),
-      createDefaultAccountData("acc_2", "2号·PK打气"),
-      createDefaultAccountData("acc_3", "3号·送礼感谢")
+      createDefaultAccountData("acc_1", "朋友圈"),
+      createDefaultAccountData("acc_2", "H宝宝"),
+      createDefaultAccountData("acc_3", "炸弹")
     ],
     runtimeMap: {}
   };
@@ -1573,268 +1571,270 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
         })()
       : (curCatObj.phrases || []).join("\n");
 
+    const activePre = (acc.presets || []).find(p => acc.cfg.scope && acc.cfg.scope.type === "preset" && acc.cfg.scope.preset === p.id);
+    let activePreHtml = "";
+    if (activePre && activePre.stages) {
+      const st = activePre.stages;
+      const lines = [];
+      if (st.pre) lines.push(`<b>【PK前】</b>${esc(st.pre)}`);
+      if (st.start) lines.push(`<b>【PK开始/运行】</b>${esc(st.start)}`);
+      if (st.ending) lines.push(`<b>【PK快结束】</b>${esc(st.ending)}`);
+      if (st.after) lines.push(`<b>【结束缓冲(30s~3m)】</b>${esc(st.after)}`);
+      if (activePre.forbiddenCats && activePre.forbiddenCats.length) {
+        lines.push(`<span style="color:#ffbe55"><b>【安全禁发护栏】</b>自动屏蔽：${esc(activePre.forbiddenCats.join("、"))}</span>`);
+      }
+      activePreHtml = `<div class="tm-box" style="margin-top:4px">当前生效方案：<b>${esc(activePre.name)}</b>（${activePre.r1}~${activePre.r2}条/分${activePre.dur ? ` · 时长${activePre.dur}分钟` : " · 持续运行"}）\n${lines.join("\n")}</div>`;
+    }
+
     const ws = $("active-workspace");
     ws.innerHTML = `
-      <div class="acc-top-card">
-        <div class="acc-top-head">
-          <div class="row">
-            <input type="checkbox" id="w-acc-sel" ${acc.selected ? "checked" : ""} title="勾选纳入上方批量控制" style="width:16px;height:16px;accent-color:#3b82f6" />
-            <b style="font-size:15px;color:#ffd27d">${esc(acc.label)}</b>
-            <span class="badge">${esc(acc.accountId)}</span>
+      <div class="ws-col">
+        <div class="acc-top-card">
+          <div class="acc-top-head">
+            <div class="row">
+              <input type="checkbox" id="w-acc-sel" ${acc.selected ? "checked" : ""} title="勾选纳入上方批量控制" style="width:16px;height:16px;accent-color:#3b82f6" />
+              <b style="font-size:15px;color:#ffd27d">${esc(acc.label)}</b>
+              <span class="badge">${esc(acc.accountId)}</span>
+            </div>
+            <span class="badge ${alive ? "ok" : ""}">${alive ? "执行端在线" : "待绑定/离线"}</span>
           </div>
-          <span class="badge ${alive ? "ok" : ""}">${alive ? "执行端在线" : "待绑定/离线"}</span>
-        </div>
 
-        <div class="row">
-          <span>账号名字(可改):</span>
-          <input type="text" id="w-acc-label" value="${esc(acc.label)}" placeholder="输入易记名字" style="width:145px;border-color:#e8a33c" />
-          <span>发送模式:</span>
-          <select id="w-acc-mode">
-            <option value="real" ${acc.sendMode === "real" ? "selected" : ""}>真实发送</option>
-            <option value="dry" ${acc.sendMode === "dry" ? "selected" : ""}>仅填入(测试)</option>
-          </select>
-          <span>1分上限:</span>
-          <input type="number" id="w-acc-cap" value="${acc.rateCapPerMin}" min="1" max="60" />
-          <label><input type="checkbox" id="w-acc-en" ${acc.enabled ? "checked" : ""} /> 启用该号</label>
-          <label><input type="checkbox" id="w-acc-gift" ${acc.giftThanksEnabled ? "checked" : ""} /> 参与送礼感谢</label>
-          <label title="单价>9钻且<500钻的礼物连击才感谢"><input type="checkbox" id="w-acc-giftsmall" ${acc.giftSmallComboEnabled !== false ? "checked" : ""} /> 小礼物连击</label>
-          <span>感谢字数上限:</span>
-          <input type="number" id="w-acc-giftmaxlen" value="${acc.giftMaxLen || 50}" min="12" max="100" style="width:58px" />
-          <span class="badge vip">无@·大消3~5s·最高优先</span>
-        </div>
-
-        <div class="row">
-          <span style="min-width:120px">专属补充短语:</span>
-          <input type="text" id="w-acc-extra" value="${esc(acc.extraPhrases || "")}" placeholder="可选，多个短语用 | 分隔，同步时会自动合并进发词池" style="flex:1;min-width:200px" />
-        </div>
-
-        <div class="row">
-          <span style="min-width:120px">🎁自定义礼物库:</span>
-          <input type="text" id="w-acc-giftlib" value="${esc(acc.giftCustomLib || "")}" placeholder="更新/新增礼物钻石值，格式：礼物名=钻石值（多个用 | 分隔，未收录默认按4档算）" style="flex:1;min-width:200px" />
-          <button class="go" id="w-btn-gift-sync">同步感谢设置</button>
-        </div>
-
-        <div class="row">
-          <button class="go" id="w-btn-sync">保存并同步到该号</button>
-          <button class="main" id="w-btn-start">▶ 启动</button>
-          <button id="w-btn-stop">⏹ 停止</button>
-          <input type="text" id="w-quick-txt" placeholder="输入速加短语，立刻插队发给 ${esc(acc.accountId)}..." style="flex:1;min-width:160px" />
-          <button class="main" id="w-btn-quick">下发速加</button>
-        </div>
-
-        <div class="status-mini">
-          <div>近1分已发: <b>${rt.sent1m ?? 0}</b> 条 | 累计: <b>${rt.sentTotal ?? 0}</b> 条 | 状态: <b>${esc(rt.status || "未上报")}</b></div>
-          <div>最近动态: ${esc(rt.lastText || "暂无")}</div>
-        </div>
-      </div>
-
-      <details open class="tm-sec" style="border-top:none;padding-top:0">
-        <summary>📚 短语库栏目（点这里收起 / 展开 · 共 ${acc.groupOrder.length} 大类 / ${catNames.length} 小类 / ${totalPhrases} 条）</summary>
-        <div class="tm-grps" id="tm-groups">${grpHtml}</div>
-        <div class="tm-cats" id="tm-cats">${catHtml}</div>
-      </details>
-
-      <div class="row">
-        <button class="main" id="tm-run">开始</button>
-        <button id="tm-fill">仅填入(测试)</button>
-        <button id="tm-once">发一条(测试)</button>
-        <label style="margin-left:8px"><input type="checkbox" id="tm-resume" ${acc.cfg.autoResume ? "checked" : ""}> 页面被刷新后自动恢复运行</label>
-      </div>
-
-      <details open class="tm-sec">
-        <summary>方案按钮（点一下就按它运行并同步到该账号）</summary>
-        <div class="tm-grps" id="tm-pbg">
-          ${acc.preGroups.map(g => `<button class="tm-grp ${g === acc.curPreGroup ? "on" : ""}" data-pg="${esc(g)}">${esc(g)}</button>`).join("")}
-        </div>
-        <div class="tm-cats" id="tm-pbs">
-          ${preInGrp.map(p => `<button class="tm-cat ${acc.cfg.scope && acc.cfg.scope.type === "preset" && acc.cfg.scope.preset === p.id ? "on" : ""}" data-runpre="${esc(p.id)}">${esc(p.name)}</button>`).join("") || `<span class="tm-tip">还没有方案，到下面「方案设置」里添加。</span>`}
-        </div>
-        ${(() => {
-          const activePre = (acc.presets || []).find(p => acc.cfg.scope && acc.cfg.scope.type === "preset" && acc.cfg.scope.preset === p.id);
-          if (!activePre || !activePre.stages) return "";
-          const st = activePre.stages;
-          const lines = [];
-          if (st.pre) lines.push(`<b>【PK前】</b>${esc(st.pre)}`);
-          if (st.start) lines.push(`<b>【PK开始/运行】</b>${esc(st.start)}`);
-          if (st.ending) lines.push(`<b>【PK快结束】</b>${esc(st.ending)}`);
-          if (st.after) lines.push(`<b>【结束缓冲(30s~3m)】</b>${esc(st.after)}`);
-          if (activePre.forbiddenCats && activePre.forbiddenCats.length) {
-            lines.push(`<span style="color:#ffbe55"><b>【安全禁发护栏】</b>自动屏蔽：${esc(activePre.forbiddenCats.join("、"))}</span>`);
-          }
-          return `<div class="tm-box" style="margin-top:4px">当前生效方案：<b>${esc(activePre.name)}</b>（${activePre.r1}~${activePre.r2}条/分${activePre.dur ? ` · 时长${activePre.dur}分钟` : " · 持续运行"}）
-${lines.join("
-")}</div>`;
-        })()}
-      </details>
-
-      <details class="tm-sec">
-        <summary>方案设置</summary>
-        <div class="row">
-          大方案 <select id="tm-pgsel">${acc.preGroups.map(g => `<option value="${esc(g)}" ${g === acc.curPreGroup ? "selected" : ""}>${esc(g)}</option>`).join("")}</select>
-          <button class="go" id="tm-pgnew">添加</button>
-          <button id="tm-pgren">改名</button>
-          <button id="tm-pgdel">删除</button>
-        </div>
-        <div class="row" style="margin-top:6px">
-          小方案 <select id="tm-prsel">${preInGrp.map(p => `<option value="${esc(p.id)}" ${p.id === acc.editPreId ? "selected" : ""}>${esc(p.name)}</option>`).join("")}</select>
-          <button class="go" id="tm-prnew">添加</button>
-          <button id="tm-prcopy">复制</button>
-          <button id="tm-prren">改名</button>
-          <button id="tm-prdel">删除</button>
-        </div>
-        ${curPre ? `
-        <div style="margin-top:8px">
           <div class="row">
-            速度 <select id="tm-prmode">
-              <option value="range" ${curPre.mode === "range" ? "selected" : ""}>区间速度</option>
-              <option value="target" ${curPre.mode === "target" ? "selected" : ""}>按目标控速</option>
+            <span>账号名字(可改):</span>
+            <input type="text" id="w-acc-label" value="${esc(acc.label)}" placeholder="输入易记名字" style="width:135px;border-color:#e8a33c" />
+            <span>发送模式:</span>
+            <select id="w-acc-mode">
+              <option value="real" ${acc.sendMode === "real" ? "selected" : ""}>真实发送</option>
+              <option value="dry" ${acc.sendMode === "dry" ? "selected" : ""}>仅填入(测试)</option>
             </select>
-            <span style="${curPre.mode === "range" ? "" : "display:none"}">
-              <input type="number" id="tm-pr1" value="${curPre.r1 || 12}" min="0.5" step="1"> ~ <input type="number" id="tm-pr2" value="${curPre.r2 || 18}" min="0.5" step="1"> 条/分
-            </span>
-            发送时长 <input type="number" id="tm-prdur" value="${curPre.dur || ""}" min="1" step="1"> 分钟（留空 = 一直到下播）
+            <span>1分上限:</span>
+            <input type="number" id="w-acc-cap" value="${acc.rateCapPerMin}" min="1" max="60" />
+            <label><input type="checkbox" id="w-acc-en" ${acc.enabled ? "checked" : ""} /> 启用该号</label>
+            <label><input type="checkbox" id="w-acc-gift" ${acc.giftThanksEnabled ? "checked" : ""} /> 参与送礼感谢</label>
+            <label title="单价>9钻且<500钻的礼物连击才感谢"><input type="checkbox" id="w-acc-giftsmall" ${acc.giftSmallComboEnabled !== false ? "checked" : ""} /> 小礼物连击</label>
+            <span class="badge vip">大消3~5s·最高优先</span>
           </div>
-          <div class="tm-sc" id="tm-prcats" style="margin-top:6px">${preCatsHtml}</div>
-        </div>` : ""}
-        <div class="row" style="border-top:1px solid #333;padding-top:6px;margin-top:6px"><b>批量调整方案速度</b></div>
-        <div class="row" style="margin-top:4px">
-          速度 <input type="number" id="tm-bp1" value="${acc.batchPreR1}" min="0.5" step="1"> ~ <input type="number" id="tm-bp2" value="${acc.batchPreR2}" min="0.5" step="1"> 条/分
-          <button class="go" id="tm-bpapply">应用到全部区间方案</button>
-        </div>
-      </details>
 
-      <details open class="tm-sec">
-        <summary>间隔设置</summary>
-        <div class="row">
-          当前栏目间隔 <input type="number" id="tm-min" value="${curCatObj.min}" min="2" step="0.1"> ~ <input type="number" id="tm-max" value="${curCatObj.max}" min="2" step="0.1"> 秒
-          <select id="tm-mode">
-            <option value="random" ${acc.mode === "random" ? "selected" : ""}>随机取词</option>
-            <option value="seq" ${acc.mode === "seq" ? "selected" : ""}>顺序取词</option>
-          </select>
-        </div>
-        <div class="row" style="margin-top:6px">
-          批量调整：
-          <select id="tm-bscope">
-            <option value="all">全部栏目</option>
-            <option value="grp">当前大栏目</option>
-            <option value="cat">当前栏目</option>
-          </select>
-          <input type="number" id="tm-bmin" value="${acc.batchCatMin}" min="2" step="0.1"> ~ <input type="number" id="tm-bmax" value="${acc.batchCatMax}" min="2" step="0.1"> 秒
-          <button class="go" id="tm-bapply">应用</button>
-        </div>
-      </details>
+          <div class="row">
+            <span style="min-width:110px">专属补充短语:</span>
+            <input type="text" id="w-acc-extra" value="${esc(acc.extraPhrases || "")}" placeholder="可选，多个短语用 | 分隔，同步时会自动合并进发词池" style="flex:1;min-width:180px" />
+          </div>
 
-      <details open class="tm-sec">
-        <summary>目标与速度</summary>
-        <div class="row">
-          月目标 <input type="number" id="tm-target" value="${acc.cfg.target || ""}" min="0" step="100" style="width:80px"> 条
-          每分钟上限 <input type="number" id="tm-cap" value="${acc.cfg.cap}" min="1" max="60"> 条
-        </div>
-        <div class="row" style="margin-top:6px"><label><input type="checkbox" id="tm-auto" ${acc.cfg.auto ? "checked" : ""}> 按目标自动控速（只在直播时段发送）</label></div>
-        <div class="row" style="margin-top:6px">
-          <label><input type="checkbox" id="tm-manual" ${acc.cfg.manualOn ? "checked" : ""}> 手动指定速度</label>
-          每分钟 <input type="number" id="tm-mr1" value="${acc.cfg.manualMin}" min="0.5" max="60" step="1"> ~ <input type="number" id="tm-mr2" value="${acc.cfg.manualMax}" min="0.5" max="60" step="1"> 条
-        </div>
-        <div class="row" style="margin-top:6px">
-          每 <input type="number" id="tm-ev1" value="${acc.cfg.everyMin}" min="1" step="1"> ~ <input type="number" id="tm-ev2" value="${acc.cfg.everyMax}" min="1" step="1"> 分钟内随机换一次目标
-        </div>
-        <div class="row" style="margin-top:6px"><label><input type="checkbox" id="tm-over" ${acc.cfg.overtime ? "checked" : ""}> 超过直播时间继续运行（直到直播间关闭）</label></div>
-        <div class="row" style="margin-top:6px"><label><input type="checkbox" id="tm-manlive" ${acc.cfg.manualLive ? "checked" : ""}> 手动速度只在直播时段发送</label></div>
-        <div class="row" style="margin-top:6px"><label><input type="checkbox" id="tm-rot" ${acc.cfg.rotOn ? "checked" : ""}> 随机轮换间隔（每5~10分钟，全部栏目，3~7秒）</label></div>
+          <div class="row">
+            <span style="min-width:110px">🎁自定义礼物库:</span>
+            <input type="text" id="w-acc-giftlib" value="${esc(acc.giftCustomLib || "")}" placeholder="更新/新增礼物钻石值，格式：礼物名=钻石值" style="flex:1;min-width:180px" />
+            <button class="go" id="w-btn-gift-sync">同步感谢设置</button>
+          </div>
 
-        <div class="row" style="margin-top:8px">
-          控速范围
-          <select id="tm-sctype">
-            <option value="cur" ${acc.cfg.scope.type === "cur" ? "selected" : ""}>当前栏目</option>
-            <option value="group" ${acc.cfg.scope.type === "group" ? "selected" : ""}>某个大栏目</option>
-            <option value="cats" ${acc.cfg.scope.type === "cats" ? "selected" : ""}>自选小栏目</option>
-            <option value="preset" ${acc.cfg.scope.type === "preset" ? "selected" : ""}>栏目方案</option>
-          </select>
-          <select id="tm-scgrp" style="${acc.cfg.scope.type === "group" ? "" : "display:none"}">
-            ${acc.groupOrder.map(g => `<option value="${esc(g)}" ${acc.cfg.scope.group === g ? "selected" : ""}>${esc(g)}</option>`).join("")}
-            <option value="" ${!acc.cfg.scope.group ? "selected" : ""}>未分组</option>
-          </select>
-          <select id="tm-scpre" style="${acc.cfg.scope.type === "preset" ? "" : "display:none"}">
-            ${(acc.presets || []).map(p => `<option value="${esc(p.id)}" ${acc.cfg.scope.preset === p.id ? "selected" : ""}>${esc(p.name)}</option>`).join("")}
-          </select>
-        </div>
-        <div class="tm-sc" id="tm-sccats" style="${acc.cfg.scope.type === "cats" ? "margin-top:6px" : "display:none"}">${scopeCatsHtml}</div>
-        <div class="row" id="tm-scbtns" style="${acc.cfg.scope.type === "cats" ? "" : "display:none"}">
-          <button id="tm-scall">全选</button>
-          <button id="tm-scnone">清空</button>
-        </div>
-        <div class="tm-tip">控速范围只在"按目标自动控速"开启时生效：范围内的栏目轮流发送（空栏目会跳过）；选"当前栏目"和以前一样。</div>
+          <div class="row">
+            <button class="go" id="w-btn-sync">保存并同步到该号</button>
+            <button class="main" id="w-btn-start">▶ 启动</button>
+            <button id="w-btn-stop">⏹ 停止</button>
+            <input type="text" id="w-quick-txt" placeholder="输入速加短语，立刻插队发给 ${esc(acc.accountId)}..." style="flex:1;min-width:150px" />
+            <button class="main" id="w-btn-quick">下发速加</button>
+          </div>
 
-        <div class="row" style="margin-top:6px">
-          时间按 <select id="tm-tz"><option value="local" ${acc.cfg.tz === "local" ? "selected" : ""}>设备本地时间</option><option value="bj" ${acc.cfg.tz === "bj" ? "selected" : ""}>北京时间</option></select>
-          午场 <input type="text" id="tm-amS" value="${esc(acc.cfg.amS)}" style="width:65px"> ~ <input type="text" id="tm-amE" value="${esc(acc.cfg.amE)}" style="width:65px">
-          晚场 <input type="text" id="tm-pmS" value="${esc(acc.cfg.pmS)}" style="width:65px"> ~ <input type="text" id="tm-pmE" value="${esc(acc.cfg.pmE)}" style="width:65px">
+          <div class="status-mini">
+            <div>近1分已发: <b>${rt.sent1m ?? 0}</b> 条 | 累计: <b>${rt.sentTotal ?? 0}</b> 条 | 状态: <b>${esc(rt.status || "未上报")}</b></div>
+            <div>最近动态: ${esc(rt.lastText || "暂无")}</div>
+          </div>
         </div>
-        <div class="tm-box" style="margin-top:6px">当前有效发词池：共 <b>${getActivePhrases(acc).length}</b> 条 · 速度区间 <b>${acc.cfg.manualMin}~${acc.cfg.manualMax}</b> 条/分 · 点击顶部「保存并同步到该号」即可下发到对应浏览器执行。</div>
-      </details>
 
-      <details open class="tm-sec">
-        <summary>整场安排</summary>
-        <div class="row"><label><input type="checkbox" id="tm-plon" ${acc.cfg.plan.on ? "checked" : ""}> 启用整场安排</label></div>
-        <div class="row" style="margin-top:6px">
-          安排 <select id="tm-plsel">${acc.cfg.plan.list.map((x, i) => `<option value="${i}" ${i === acc.cfg.plan.cur ? "selected" : ""}>${esc(x.name)}（${x.segs.length}段）</option>`).join("")}</select>
-          <button id="tm-plnew">新建</button>
-          <button id="tm-pldel">删除</button>
-        </div>
-        <div class="tm-sc" id="tm-plsegs" style="margin-top:6px">${segsHtml}</div>
-        <div class="row">
-          <button class="go" id="tm-pladd">＋添加一段</button>
-          <button id="tm-plrest">＋休息一段</button>
-          跑完后 <select id="tm-plafter">
-            <option value="stop" ${planCur.after === "stop" ? "selected" : ""}>自动停止</option>
-            <option value="loop" ${planCur.after === "loop" ? "selected" : ""}>从头循环</option>
-            <option value="hold" ${planCur.after === "hold" ? "selected" : ""}>保持最后一段</option>
-          </select>
-        </div>
-      </details>
-
-      <details open class="tm-sec">
-        <summary>栏目详情</summary>
-        <div style="font-size:12px;color:#fc9;margin-bottom:6px">栏目「${esc(acc.cur)}」· 大栏目：${esc(curCatObj.group || "未分组")} · ${curCatObj.phrases.length} 条 · 间隔 ${curCatObj.min}~${curCatObj.max} 秒</div>
-        <div class="row"><input type="text" id="tm-q" value="${esc(acc.searchQuery || "")}" style="width:100%" placeholder="在当前栏目里搜索短语"></div>
-        <div class="tm-sc" style="margin-top:6px">${detailRows}</div>
-        <details>
-          <summary style="cursor:pointer;font-size:12px;color:#cbd5e1">全部栏目一览（点一行切换栏目）</summary>
-          <div class="tm-sc"><table class="tm-tbl"><tr><th>栏目（共 ${catNames.length} 个）</th><th>短语</th><th>间隔</th></tr>${ovRows}</table></div>
+        <details class="tm-sec" style="border-top:none;padding-top:0">
+          <summary>📚 短语库栏目（点这里收起 / 展开 · 共 ${acc.groupOrder.length} 大类 / ${catNames.length} 小类 / ${totalPhrases} 条）</summary>
+          <div class="tm-grps" id="tm-groups">${grpHtml}</div>
+          <div class="tm-cats" id="tm-cats">${catHtml}</div>
         </details>
-      </details>
 
-      <details class="tm-sec">
-        <summary>大栏目 / 栏目管理（含改名）</summary>
         <div class="row">
-          <button id="tm-gadd">新建大栏目</button>
-          <button id="tm-gdel">删除当前大栏目</button>
-          <span>把栏目「<b>${esc(acc.cur)}</b>」移入</span>
-          <select id="tm-mvsel">
-            <option value="" ${!(curCatObj.group) ? "selected" : ""}>未分组</option>
-            ${acc.groupOrder.map(g => `<option value="${esc(g)}" ${curCatObj.group === g ? "selected" : ""}>${esc(g)}</option>`).join("")}
-          </select>
-          <button class="go" id="tm-mv">移入</button>
+          <button class="main" id="tm-run">开始</button>
+          <button id="tm-fill">仅填入(测试)</button>
+          <button id="tm-once">发一条(测试)</button>
+          <label style="margin-left:8px"><input type="checkbox" id="tm-resume" ${acc.cfg.autoResume ? "checked" : ""}> 页面被刷新后自动恢复运行</label>
         </div>
-      </details>
 
-      <details open class="tm-sec">
-        <summary>短语编辑 / 导入导出（支持 .txt / .js，导入时可选合并或覆盖）</summary>
-        <textarea id="tm-edit" rows="6">${esc(editAreaValue)}</textarea>
-        <div class="row" style="margin-top:6px">
-          <button class="go" id="tm-save">保存</button>
-          <button id="tm-switch">${acc.editAllMode ? "回到单栏目" : "批量编辑全部"}</button>
-          <button id="tm-add">新增栏目</button>
-          <button id="tm-cren">改名</button>
-          <button id="tm-del">删除本栏目</button>
-        </div>
-        <div class="row" style="margin-top:6px">
-          <input type="file" id="tm-file" accept=".txt,.js" style="display:none" />
-          <button class="go" id="tm-import">📂 导入短语库 (.txt / .js)</button>
-          <button id="tm-export">导出全部短语库 (.txt)</button>
-          <button id="tm-lib">恢复默认短语库</button>
-        </div>
-      </details>
+        <details class="tm-sec">
+          <summary>方案按钮（点一下就按它运行并同步到该账号）</summary>
+          <div class="tm-grps" id="tm-pbg">
+            ${acc.preGroups.map(g => `<button class="tm-grp ${g === acc.curPreGroup ? "on" : ""}" data-pg="${esc(g)}">${esc(g)}</button>`).join("")}
+          </div>
+          <div class="tm-cats" id="tm-pbs">
+            ${preInGrp.map(p => `<button class="tm-cat ${acc.cfg.scope && acc.cfg.scope.type === "preset" && acc.cfg.scope.preset === p.id ? "on" : ""}" data-runpre="${esc(p.id)}">${esc(p.name)}</button>`).join("") || `<span class="tm-tip">还没有方案，到下面「方案设置」里添加。</span>`}
+          </div>
+          ${activePreHtml}
+        </details>
+
+        <details class="tm-sec">
+          <summary>方案设置</summary>
+          <div class="row">
+            大方案 <select id="tm-pgsel">${acc.preGroups.map(g => `<option value="${esc(g)}" ${g === acc.curPreGroup ? "selected" : ""}>${esc(g)}</option>`).join("")}</select>
+            <button class="go" id="tm-pgnew">添加</button>
+            <button id="tm-pgren">改名</button>
+            <button id="tm-pgdel">删除</button>
+          </div>
+          <div class="row" style="margin-top:6px">
+            小方案 <select id="tm-prsel">${preInGrp.map(p => `<option value="${esc(p.id)}" ${p.id === acc.editPreId ? "selected" : ""}>${esc(p.name)}</option>`).join("")}</select>
+            <button class="go" id="tm-prnew">添加</button>
+            <button id="tm-prcopy">复制</button>
+            <button id="tm-prren">改名</button>
+            <button id="tm-prdel">删除</button>
+          </div>
+          ${curPre ? `
+          <div style="margin-top:8px">
+            <div class="row">
+              速度 <select id="tm-prmode">
+                <option value="range" ${curPre.mode === "range" ? "selected" : ""}>区间速度</option>
+                <option value="target" ${curPre.mode === "target" ? "selected" : ""}>按目标控速</option>
+              </select>
+              <span style="${curPre.mode === "range" ? "" : "display:none"}">
+                <input type="number" id="tm-pr1" value="${curPre.r1 || 12}" min="0.5" step="1"> ~ <input type="number" id="tm-pr2" value="${curPre.r2 || 18}" min="0.5" step="1"> 条/分
+              </span>
+              发送时长 <input type="number" id="tm-prdur" value="${curPre.dur || ""}" min="1" step="1"> 分钟（留空 = 一直到下播）
+            </div>
+            <div class="tm-sc" id="tm-prcats" style="margin-top:6px">${preCatsHtml}</div>
+          </div>` : ""}
+          <div class="row" style="border-top:1px solid #333;padding-top:6px;margin-top:6px"><b>批量调整方案速度</b></div>
+          <div class="row" style="margin-top:4px">
+            速度 <input type="number" id="tm-bp1" value="${acc.batchPreR1}" min="0.5" step="1"> ~ <input type="number" id="tm-bp2" value="${acc.batchPreR2}" min="0.5" step="1"> 条/分
+            <button class="go" id="tm-bpapply">应用到全部区间方案</button>
+          </div>
+        </details>
+
+        <details class="tm-sec">
+          <summary>间隔设置</summary>
+          <div class="row">
+            当前栏目间隔 <input type="number" id="tm-min" value="${curCatObj.min}" min="2" step="0.1"> ~ <input type="number" id="tm-max" value="${curCatObj.max}" min="2" step="0.1"> 秒
+            <select id="tm-mode">
+              <option value="random" ${acc.mode === "random" ? "selected" : ""}>随机取词</option>
+              <option value="seq" ${acc.mode === "seq" ? "selected" : ""}>顺序取词</option>
+            </select>
+          </div>
+          <div class="row" style="margin-top:6px">
+            批量调整：
+            <select id="tm-bscope">
+              <option value="all">全部栏目</option>
+              <option value="grp">当前大栏目</option>
+              <option value="cat">当前栏目</option>
+            </select>
+            <input type="number" id="tm-bmin" value="${acc.batchCatMin}" min="2" step="0.1"> ~ <input type="number" id="tm-bmax" value="${acc.batchCatMax}" min="2" step="0.1"> 秒
+            <button class="go" id="tm-bapply">应用</button>
+          </div>
+        </details>
+
+        <details class="tm-sec">
+          <summary>栏目详情</summary>
+          <div style="font-size:12px;color:#fc9;margin-bottom:6px">栏目「${esc(acc.cur)}」· 大栏目：${esc(curCatObj.group || "未分组")} · ${curCatObj.phrases.length} 条 · 间隔 ${curCatObj.min}~${curCatObj.max} 秒</div>
+          <div class="row"><input type="text" id="tm-q" value="${esc(acc.searchQuery || "")}" style="width:100%" placeholder="在当前栏目里搜索短语"></div>
+          <div class="tm-sc" style="margin-top:6px">${detailRows}</div>
+          <details>
+            <summary style="cursor:pointer;font-size:12px;color:#cbd5e1">全部栏目一览（点一行切换栏目）</summary>
+            <div class="tm-sc"><table class="tm-tbl"><tr><th>栏目（共 ${catNames.length} 个）</th><th>短语</th><th>间隔</th></tr>${ovRows}</table></div>
+          </details>
+        </details>
+
+        <details class="tm-sec">
+          <summary>大栏目 / 栏目管理（含改名）</summary>
+          <div class="row">
+            <button id="tm-gadd">新建大栏目</button>
+            <button id="tm-gdel">删除当前大栏目</button>
+            <span>把栏目「<b>${esc(acc.cur)}</b>」移入</span>
+            <select id="tm-mvsel">
+              <option value="" ${!(curCatObj.group) ? "selected" : ""}>未分组</option>
+              ${acc.groupOrder.map(g => `<option value="${esc(g)}" ${curCatObj.group === g ? "selected" : ""}>${esc(g)}</option>`).join("")}
+            </select>
+            <button class="go" id="tm-mv">移入</button>
+          </div>
+        </details>
+
+        <details class="tm-sec">
+          <summary>短语编辑 / 导入导出（支持 .txt / .js，导入时可选合并或覆盖）</summary>
+          <textarea id="tm-edit" rows="6">${esc(editAreaValue)}</textarea>
+          <div class="row" style="margin-top:6px">
+            <button class="go" id="tm-save">保存</button>
+            <button id="tm-switch">${acc.editAllMode ? "回到单栏目" : "批量编辑全部"}</button>
+            <button id="tm-add">新增栏目</button>
+            <button id="tm-cren">改名</button>
+            <button id="tm-del">删除本栏目</button>
+          </div>
+          <div class="row" style="margin-top:6px">
+            <input type="file" id="tm-file" accept=".txt,.js" style="display:none" />
+            <button class="go" id="tm-import">📂 导入短语库 (.txt / .js)</button>
+            <button id="tm-export">导出全部短语库 (.txt)</button>
+            <button id="tm-lib">恢复默认短语库</button>
+          </div>
+        </details>
+      </div>
+
+      <div class="ws-col">
+        <details class="tm-sec" style="border-top:none;padding-top:0">
+          <summary>目标与速度</summary>
+          <div class="row">
+            月目标 <input type="number" id="tm-target" value="${acc.cfg.target || ""}" min="0" step="100" style="width:80px"> 条
+            每分钟上限 <input type="number" id="tm-cap" value="${acc.cfg.cap}" min="1" max="60"> 条
+          </div>
+          <div class="row" style="margin-top:6px"><label><input type="checkbox" id="tm-auto" ${acc.cfg.auto ? "checked" : ""}> 按目标自动控速（只在直播时段发送）</label></div>
+          <div class="row" style="margin-top:6px">
+            <label><input type="checkbox" id="tm-manual" ${acc.cfg.manualOn ? "checked" : ""}> 手动指定速度</label>
+            每分钟 <input type="number" id="tm-mr1" value="${acc.cfg.manualMin}" min="0.5" max="60" step="1"> ~ <input type="number" id="tm-mr2" value="${acc.cfg.manualMax}" min="0.5" max="60" step="1"> 条
+          </div>
+          <div class="row" style="margin-top:6px">
+            每 <input type="number" id="tm-ev1" value="${acc.cfg.everyMin}" min="1" step="1"> ~ <input type="number" id="tm-ev2" value="${acc.cfg.everyMax}" min="1" step="1"> 分钟内随机换一次目标
+          </div>
+          <div class="row" style="margin-top:6px"><label><input type="checkbox" id="tm-over" ${acc.cfg.overtime ? "checked" : ""}> 超过直播时间继续运行（直到直播间关闭）</label></div>
+          <div class="row" style="margin-top:6px"><label><input type="checkbox" id="tm-manlive" ${acc.cfg.manualLive ? "checked" : ""}> 手动速度只在直播时段发送</label></div>
+          <div class="row" style="margin-top:6px"><label><input type="checkbox" id="tm-rot" ${acc.cfg.rotOn ? "checked" : ""}> 随机轮换间隔（每5~10分钟，全部栏目，3~7秒）</label></div>
+
+          <div class="row" style="margin-top:8px">
+            控速范围
+            <select id="tm-sctype">
+              <option value="cur" ${acc.cfg.scope.type === "cur" ? "selected" : ""}>当前栏目</option>
+              <option value="group" ${acc.cfg.scope.type === "group" ? "selected" : ""}>某个大栏目</option>
+              <option value="cats" ${acc.cfg.scope.type === "cats" ? "selected" : ""}>自选小栏目</option>
+              <option value="preset" ${acc.cfg.scope.type === "preset" ? "selected" : ""}>栏目方案</option>
+            </select>
+            <select id="tm-scgrp" style="${acc.cfg.scope.type === "group" ? "" : "display:none"}">
+              ${acc.groupOrder.map(g => `<option value="${esc(g)}" ${acc.cfg.scope.group === g ? "selected" : ""}>${esc(g)}</option>`).join("")}
+              <option value="" ${!acc.cfg.scope.group ? "selected" : ""}>未分组</option>
+            </select>
+            <select id="tm-scpre" style="${acc.cfg.scope.type === "preset" ? "" : "display:none"}">
+              ${(acc.presets || []).map(p => `<option value="${esc(p.id)}" ${acc.cfg.scope.preset === p.id ? "selected" : ""}>${esc(p.name)}</option>`).join("")}
+            </select>
+          </div>
+          <div class="tm-sc" id="tm-sccats" style="${acc.cfg.scope.type === "cats" ? "margin-top:6px" : "display:none"}">${scopeCatsHtml}</div>
+          <div class="row" id="tm-scbtns" style="${acc.cfg.scope.type === "cats" ? "" : "display:none"}">
+            <button id="tm-scall">全选</button>
+            <button id="tm-scnone">清空</button>
+          </div>
+          <div class="tm-tip">控速范围只在"按目标自动控速"开启时生效：范围内的栏目轮流发送（空栏目会跳过）；选"当前栏目"和以前一样。</div>
+
+          <div class="row" style="margin-top:6px">
+            时间按 <select id="tm-tz"><option value="local" ${acc.cfg.tz === "local" ? "selected" : ""}>设备本地时间</option><option value="bj" ${acc.cfg.tz === "bj" ? "selected" : ""}>北京时间</option></select>
+            午场 <input type="text" id="tm-amS" value="${esc(acc.cfg.amS)}" style="width:65px"> ~ <input type="text" id="tm-amE" value="${esc(acc.cfg.amE)}" style="width:65px">
+            晚场 <input type="text" id="tm-pmS" value="${esc(acc.cfg.pmS)}" style="width:65px"> ~ <input type="text" id="tm-pmE" value="${esc(acc.cfg.pmE)}" style="width:65px">
+          </div>
+          <div class="tm-box" style="margin-top:6px">当前有效发词池：共 <b>${getActivePhrases(acc).length}</b> 条 · 速度区间 <b>${acc.cfg.manualMin}~${acc.cfg.manualMax}</b> 条/分 · 点击顶部「保存并同步到该号」即可下发到对应浏览器执行。</div>
+        </details>
+
+        <details class="tm-sec">
+          <summary>整场安排</summary>
+          <div class="row"><label><input type="checkbox" id="tm-plon" ${acc.cfg.plan.on ? "checked" : ""}> 启用整场安排</label></div>
+          <div class="row" style="margin-top:6px">
+            安排 <select id="tm-plsel">${acc.cfg.plan.list.map((x, i) => `<option value="${i}" ${i === acc.cfg.plan.cur ? "selected" : ""}>${esc(x.name)}（${x.segs.length}段）</option>`).join("")}</select>
+            <button id="tm-plnew">新建</button>
+            <button id="tm-pldel">删除</button>
+          </div>
+          <div class="tm-sc" id="tm-plsegs" style="margin-top:6px">${segsHtml}</div>
+          <div class="row">
+            <button class="go" id="tm-pladd">＋添加一段</button>
+            <button id="tm-plrest">＋休息一段</button>
+            跑完后 <select id="tm-plafter">
+              <option value="stop" ${planCur.after === "stop" ? "selected" : ""}>自动停止</option>
+              <option value="loop" ${planCur.after === "loop" ? "selected" : ""}>从头循环</option>
+              <option value="hold" ${planCur.after === "hold" ? "selected" : ""}>保持最后一段</option>
+            </select>
+          </div>
+        </details>
+      </div>
     `;
 
     bindWorkspaceEvents(acc);
@@ -1856,13 +1856,6 @@ ${lines.join("
     if ($("w-acc-giftsmall")) {
       $("w-acc-giftsmall").onchange = () => { acc.giftSmallComboEnabled = $("w-acc-giftsmall").checked; saveState(); };
     }
-    if ($("w-acc-giftmaxlen")) {
-      $("w-acc-giftmaxlen").onchange = () => {
-        acc.giftMaxLen = Math.max(12, Math.min(100, Number($("w-acc-giftmaxlen").value) || 50));
-        $("w-acc-giftmaxlen").value = acc.giftMaxLen;
-        saveState();
-      };
-    }
     $("w-acc-extra").onchange = () => { acc.extraPhrases = $("w-acc-extra").value; saveState(); renderWorkspace(); };
     if ($("w-acc-giftlib")) {
       $("w-acc-giftlib").onchange = () => {
@@ -1874,13 +1867,12 @@ ${lines.join("
       $("w-btn-gift-sync").onclick = async () => {
         acc.giftThanksEnabled = $("w-acc-gift").checked;
         if ($("w-acc-giftsmall")) acc.giftSmallComboEnabled = $("w-acc-giftsmall").checked;
-        if ($("w-acc-giftmaxlen")) acc.giftMaxLen = Math.max(12, Math.min(100, Number($("w-acc-giftmaxlen").value) || 50));
         acc.giftCustomLib = ($("w-acc-giftlib").value || "").split("|").map(s => s.trim()).filter(Boolean).join("\n");
         saveState();
         try {
           await syncAccountToCloud(acc);
           await sendCloudCommand(acc, { act: "gift_thanks_toggle", enabled: acc.giftThanksEnabled });
-          log(`已同步 [${acc.label}] 送礼感谢设置（开关=${acc.giftThanksEnabled ? "开启" : "关闭"}，小礼物连击=${acc.giftSmallComboEnabled ? "开启" : "关闭"}，上限=${acc.giftMaxLen}字，无@）`, "t-ok");
+          log(`已同步 [${acc.label}] 送礼感谢设置（开关=${acc.giftThanksEnabled ? "开启" : "关闭"}，小礼物连击=${acc.giftSmallComboEnabled ? "开启" : "关闭"}）`, "t-ok");
         } catch (e) {
           log(`同步送礼感谢设置失败: ${e.message}`, "t-err");
         }
@@ -1944,6 +1936,7 @@ ${lines.join("
         log(`已向 [${acc.label}] 下发速加：${txt}`, "t-ok");
       } catch (e) { log(`下发速加失败：${e.message}`, "t-err"); }
     };
+    $("tm-resume").onchange = () => { acc.cfg.autoResume = $("tm-resume").checked; saveState(); };
 
     document.querySelectorAll("#tm-groups button[data-grp]").forEach(b => {
       b.onclick = () => {
@@ -2294,18 +2287,6 @@ ${lines.join("
       a.giftThanksEnabled = false;
       await syncAccountToCloud(a);
       await sendCloudCommand(a, { act: "gift_thanks_toggle", enabled: false });
-    });
-  }
-  if ($("btn-batch-small-on")) {
-    $("btn-batch-small-on").onclick = () => runBatch("批量开启小礼物连击", async (a) => {
-      a.giftSmallComboEnabled = true;
-      await syncAccountToCloud(a);
-    });
-  }
-  if ($("btn-batch-small-off")) {
-    $("btn-batch-small-off").onclick = () => runBatch("批量关闭小礼物连击", async (a) => {
-      a.giftSmallComboEnabled = false;
-      await syncAccountToCloud(a);
     });
   }
   $("btn-acc-sel-none").onclick = () => { app.accounts.forEach(a => a.selected = false); saveState(); renderTopBar(); renderWorkspace(); };

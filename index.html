@@ -141,8 +141,38 @@
     gap: 10px;
     min-width: 0;
   }
-  @media (max-width: 900px) {
-    .acc-workspace { grid-template-columns: minmax(0, 1fr); }
+  /* 平板/手机：保持左右两栏排版不变，只按屏幕宽度自动缩小字号、间距和控件尺寸 */
+  .acc-workspace input[type="text"], .acc-workspace select, .acc-workspace textarea { max-width: 100%; }
+  @media (max-width: 1100px) {
+    body { padding: 10px; font-size: 12px; }
+    .acc-workspace { padding: 10px; gap: 10px; }
+    .acc-top-card { padding: 10px; }
+    input[type="text"], input[type="password"], input[type="number"], select, textarea { font-size: 12px; padding: 4px 6px; }
+    button { font-size: 11px; padding: 4px 8px; }
+    input[type="number"] { width: 56px; }
+    .acc-workspace input[style*="min-width"] { min-width: 0 !important; flex: 1 1 100% !important; }
+    .acc-workspace span[style*="min-width:120px"] { min-width: 0 !important; }
+  }
+  @media (max-width: 700px) {
+    body { padding: 6px; font-size: 11px; line-height: 1.4; }
+    .wrap { gap: 8px; }
+    .panel, .batch-box, .rule-banner, .log-sec { padding: 7px 9px; }
+    .rule-banner { font-size: 11px; line-height: 1.5; }
+    .acc-workspace { padding: 6px; gap: 6px; }
+    .ws-col { gap: 6px; }
+    .acc-top-card { padding: 7px; gap: 6px; }
+    .status-mini { font-size: 11px; padding: 5px 7px; }
+    input[type="text"], input[type="password"], input[type="number"], select, textarea { font-size: 11px; padding: 3px 5px; }
+    button { font-size: 10.5px; padding: 3px 6px; }
+    input[type="number"] { width: 44px; }
+    .acc-workspace input[type="text"][style*="width:6"] { width: 52px !important; }
+    #api-url, #sync-key { max-width: 100%; }
+    .tab-btn { padding: 5px 8px; font-size: 11px; gap: 4px; }
+    .tm-grp, .tm-cat { padding: 3px 7px; }
+    details.tm-sec > summary { font-size: 12px; }
+    .tm-sc { padding: 6px 7px; }
+    .tm-sc label { margin-right: 8px; }
+    .badge { font-size: 10px; padding: 1px 6px; }
   }
 
   .acc-top-card {

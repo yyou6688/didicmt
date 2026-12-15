@@ -1862,6 +1862,23 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
       saveState(); renderWorkspace();
     };
     $("tm-plafter").onchange = () => { acc.cfg.plan.list[acc.cfg.plan.cur].after = $("tm-plafter").value; saveState(); };
+    document.querySelectorAll("#tm-plsegs .tm-seg").forEach(row => {
+      const idx = Number(row.dataset.segi);
+      const sg = acc.cfg.plan.list[acc.cfg.plan.cur].segs[idx];
+      if (!sg) return;
+      const selS = row.querySelector(".sg-s");
+      const selM = row.querySelector(".sg-mode");
+      const inpR1 = row.querySelector(".sg-r1");
+      const inpR2 = row.querySelector(".sg-r2");
+      const inpM = row.querySelector(".sg-m");
+      const chkEnd = row.querySelector(".sg-end");
+      if (selS) selS.onchange = () => { sg.s = selS.value; saveState(); };
+      if (selM) selM.onchange = () => { sg.mode = selM.value; saveState(); renderWorkspace(); };
+      if (inpR1) inpR1.onchange = () => { sg.r1 = Number(inpR1.value || 12); saveState(); };
+      if (inpR2) inpR2.onchange = () => { sg.r2 = Number(inpR2.value || 18); saveState(); };
+      if (inpM) inpM.onchange = () => { sg.m = Number(inpM.value || 5); saveState(); };
+      if (chkEnd) chkEnd.onchange = () => { sg.end = chkEnd.checked; saveState(); renderWorkspace(); };
+    });
     document.querySelectorAll("#tm-plsegs button[data-segact='del']").forEach(b => {
       b.onclick = () => {
         acc.cfg.plan.list[acc.cfg.plan.cur].segs.splice(Number(b.dataset.segi), 1);

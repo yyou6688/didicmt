@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>迪迪0011 多账号同页控评与同步控制台 v7</title>
+<title>迪迪0011 多账号同页控评与同步控制台 v7.3</title>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -54,7 +54,6 @@
   .badge.ok { background: #193b2a; color: #67e69f; border: 1px solid #2b6e4c; }
   .badge.vip { background: #361e4f; color: #e8beff; border: 1px solid #8b47cf; }
 
-  /* 板块2：多账号存储与批量控制区（位于云端接口下面） */
   .batch-box {
     background: #181c29;
     border: 1px solid #3c4668;
@@ -97,7 +96,6 @@
   }
   .acc-chk-chip input { accent-color: #3b82f6; cursor: pointer; }
 
-  /* Tabs 标签栏 */
   .tabs-bar {
     display: flex;
     flex-wrap: wrap;
@@ -127,7 +125,6 @@
   .dot { width: 8px; height: 8px; border-radius: 50%; background: #64748b; display: inline-block; }
   .dot.on { background: #22c55e; box-shadow: 0 0 6px #22c55e; }
 
-  /* 单个账号面板（完全复刻油猴脚本结构 + 顶部保留图3账号控制卡） */
   .acc-workspace {
     background: #1f1f28;
     border: 1px solid #35394f;
@@ -138,7 +135,6 @@
     gap: 10px;
   }
 
-  /* 保留图3：放在每tabs的图1上面 */
   .acc-top-card {
     background: #161923;
     border: 1px solid #333b54;
@@ -165,7 +161,6 @@
     line-height: 1.55;
   }
 
-  /* 油猴脚本同款模块样式 */
   details.tm-sec {
     border-top: 1px solid #333;
     padding-top: 8px;
@@ -208,14 +203,6 @@
     margin-bottom: 6px;
     line-height: 1.55;
   }
-  .tm-stats {
-    font-size: 12px;
-    color: #cde;
-    background: #171720;
-    border-radius: 6px;
-    padding: 8px;
-    margin-bottom: 6px;
-  }
   .tm-sc {
     max-height: 210px;
     overflow-y: auto;
@@ -239,14 +226,14 @@
   .tm-pr { padding: 3px 0; border-bottom: 1px solid #2a2a36; word-break: break-all; }
   .tm-pr i { color: #777; font-style: normal; margin-right: 6px; display: inline-block; min-width: 24px; }
   table.tm-tbl { border-collapse: collapse; width: 100%; margin-top: 4px; }
-  table.tm-tbl td, table.tm-tbl th { padding: 3px 6px; text-align: right; border-bottom: 1px solid #2c2c3a; font-weight: normal; }
+  table.tm-tbl td, table.tm-tbl th { padding: 3px 6px; text-align: right; border-bottom: 1px solid #2c3042; font-weight: normal; }
   table.tm-tbl td:first-child, table.tm-tbl th:first-child { text-align: left; }
   .log-box {
     background: #101218;
     border: 1px solid #282d40;
     border-radius: 8px;
     padding: 8px 10px;
-    height: 130px;
+    height: 160px;
     overflow: auto;
     font-size: 12px;
     line-height: 1.55;
@@ -260,10 +247,9 @@
 <body>
 <div class="wrap">
   <div class="rule-banner">
-    <b>账号绑定与规则说明</b>：在各抖音直播间油猴面板右上角点 <b>ID</b>，依次填入 Worker 网址、密钥、本机账号ID（如 <code>acc_1</code>、<code>acc_2</code>，需与下方 Tabs 标签一致）。大消（连击 <b>≥ 5 个</b> 且 <b>&gt; 20000 钻</b>）定位<b>最高优先级</b>，冷却 <b>3~5 秒</b>，1 分钟内总发送条数<b>严格不超过设置上限</b>。
+    <b>账号绑定与规则说明</b>：在各抖音直播间油猴面板右上角点 <b>ID</b>，依次填入 Worker 网址、密钥、本机账号ID（如 <code>acc_1</code>、<code>acc_2</code>，需与下方 Tabs 标签一致）。多窗口同开时自动启用串行发评防抢焦点锁，避免评论框焦点冲突；大消（连击 <b>≥ 5 个</b> 且 <b>&gt; 20000 钻</b>）定位<b>最高优先级</b>，冷却 <b>3~5 秒</b>，1 分钟内总发送条数<b>严格不超过设置上限</b>。
   </div>
 
-  <!-- 1. 最顶部：云端接口连接栏 -->
   <div class="panel row">
     <span><b>云端接口:</b></span>
     <input id="api-url" type="text" style="width:290px" value="https://multi-account-sync.giftlabbyu.workers.dev" />
@@ -275,7 +261,6 @@
     <span id="conn-badge" class="badge">未连接</span>
   </div>
 
-  <!-- 2. 图2放到最上面（云端接口下面）：多账号存储与批量控制区 -->
   <div class="batch-box">
     <div class="batch-title">
       <span>⚡ 多账号存储与批量控制区（支持一键全开/全关、批量切真实发送、批量同步当前账号的方案与节奏）</span>
@@ -295,16 +280,12 @@
     </div>
   </div>
 
-  <!-- 3. Tabs 标签切换栏（1 Tab = 1 个账号的控制板） -->
   <div id="tabs-bar" class="tabs-bar"></div>
-
-  <!-- 4. 当前选中账号的完整控制面板（顶部图3 + 下方完全复刻油猴脚本布局） -->
   <div id="active-workspace" class="acc-workspace"></div>
 
-  <!-- 5. 底部同步日志 -->
   <div class="panel">
     <div class="row" style="justify-content:space-between;margin-bottom:6px">
-      <b>控制台操作与云端同步日志</b>
+      <b>控制台操作、远程指令下发与脚本执行回执日志</b>
       <button id="btn-clear-log">清空日志</button>
     </div>
     <div id="console-log" class="log-box"></div>
@@ -313,7 +294,7 @@
 
 <script>
 (function () {
-  const STORAGE_KEY = "douyin_multi_tabs_console_v7";
+  const STORAGE_KEY = "douyin_multi_tabs_console_v7_3";
   const $ = (id) => document.getElementById(id);
 
   const DEFAULT_LIB_TXT = `@氛围1
@@ -422,6 +403,7 @@
 一进来就想跟着大家一起嗨，这直播间魔力太大了
 你这直播间的气血值爆表，我看完整个人都精神了
 热闹有爱又有趣，这样的直播间我能看一整天
+
 #PK刺激
 听说迪士尼直播间天天神豪云集，我专门来见识见识！！
 来迪士尼直播间，看神仙打架，感受真正的PK刺激！！
@@ -458,54 +440,6 @@ PK进入白热化，大家都别走开，精彩马上来！！
 快来快来，错过这场PK你会后悔的！！
 这里的哥姐实力太强了，我来学习学习怎么冲！
 迪士尼直播间，刺激不停歇，快乐不打烊！
-
-#神豪云集
-迪士尼直播间就是大哥打卡点！谁来谁掏兜，这气场谁顶得住！
-这哪是直播间，这是超强核电站！能量爆表，根本停不下来！⚡
-打PK跌宕起伏，每一秒都在心跳！迪士尼太会拿捏人了！
-听说迪士尼直播间神豪云集，我来开开眼界，结果直接被圈粉！
-她的生命力也太旺盛了吧！看她打PK，气血瞬间满格！💪
-超级激情的主播，给你拼命的那种！这谁能不爱！❤️
-迪士尼打PK还会做节目效果，太有料了，一秒都舍不得划走！
-全网闻名的大哥都来打卡的直播间，到底有多大魔力？进来就懂！
-没劲的时候就来看迪士尼打PK，气血回来了，快乐翻倍！
-节奏把握得太绝了！每个点都踩在心坎上，这就是顶级主播！
-迪士尼的魅力谁懂啊！一进来就被她的热情点燃了！
-大哥们为什么都爱来迪士尼？看一次你就明白了！
-这个直播间自带光环！迪士尼一开麦，全场气氛直接拉满！
-她打PK的样子，帅爆了！拼命三娘本娘，我宣布我粉了！
-超强核电站不是吹的，迪士尼的能量，隔着屏幕都能感受到！
-跌宕起伏的PK，惊心动魄的反转，迪士尼直播间永远不无聊！
-好奇迪士尼的神豪们都有谁？进来直播间，惊喜不断！👀
-进迪士尼直播间自动扣费，因为太值了，每一分都花得开心！
-迪士尼，你就是我的快乐源泉！看你直播，我都年轻十岁！
-这直播间有毒！一看就停不下来，PK刺激到我手心全是汗！
-迪士尼的个人魅力，是真的绝！一笑全场沸腾，一嗓子全场炸！
-不夸她我都难受！迪士尼这精气神，直播界天花板！
-大哥神豪都在迪士尼打卡，你还在犹豫什么？快进来看看！
-她把PK打成了一场大秀！节目效果拉满，我直接看呆了！
-迪士尼直播间的氛围，我给满分！热血沸腾，上头到不行！🔥
-以前有句话：迪士尼家的大哥，全网都闻名！今天我信了！
-看完迪士尼打PK，我只想说：这姑娘是真的拼，我服！👍
-她是怎么做到每场都这么燃的？迪士尼的能量到底哪来的？
-刷了迪士尼，这辈子没后悔！她值得最好的，哥姐们冲！
-每次看迪士尼打PK，我都全程高能，一秒都不敢眨眼！
-迪士尼的直播间，来了就不想走！热情似火，欢乐翻天！
-这么有感染力的主播，我真是第一次见！迪士尼太牛了！
-好奇迪士尼为什么这么多大哥追随？点进来，你就有答案！
-迪士尼一出场，气场两米八！这就是顶流主播的实力！
-她用生命在直播！这份拼劲，换谁都得竖起大拇指！👍
-迪士尼，今天我也为你疯狂！冲冲冲，不输不归！
-直播间的神豪们太会了，都往迪士尼这跑，肯定有原因！
-打PK不慌不忙，反转一波接一波，迪士尼太会了！
-我愿称迪士尼为最强！热情、拼命、有魅力，样样满分！
-全场最燃就是迪士尼！看她直播，我的快乐真的回来了！
-迪士尼直播间人气爆棚，大哥云集，你不来看看吗？👀
-哪个大哥没给迪士尼刷过？这口碑，杠杠的！
-迪士尼是我的精神偶像！她的热血和拼劲，感染了所有人！
-她就是行走的快乐发动机！谁看谁上头，谁看谁开心！
-听说迪士尼的PK场场刺激，我来看看真假，结果被圈粉了！
-太会做节目效果了！迪士尼的直播，比爽文还好看！
 
 @关注
 #关注
@@ -798,7 +732,7 @@ PK进入白热化，大家都别走开，精彩马上来！！
 很急很急！有没有哥姐能出手嘉年华顶一下！
 没占齐榜就输了，急需一位哥姐嘉年华出手帮迪迪带头！
 时间越来越少了，来一位哥姐嘉年华出手带头，有哥姐带头其他哥姐占榜会很快的！
-时间不多了，给出手嘉年华的哥姐们点关注，大号小号一起点！
+时间不多了，给出手嘉年华的哥姐们点关注，大号小号一起点点！
 谁上嘉年华就给谁点关注，姐妹们大号小号一起点
 榜快占齐了，就差一点点，再来一位哥姐出手嘉年华搭把手！
 
@@ -1010,7 +944,7 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
     return { cats, order };
   }
 
-  function createDefaultAccountData(accountId, label, commentType) {
+  function createDefaultAccountData(accountId, label) {
     const parsed = parseTxtLib(DEFAULT_LIB_TXT);
     const catNames = Object.keys(parsed.cats);
     return {
@@ -1022,7 +956,6 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
       rateCapPerMin: 18,
       giftThanksEnabled: true,
       extraPhrases: "",
-      // 以下为1:1复刻油猴脚本的完整独立状态
       curGroup: "*",
       groupOrder: parsed.order,
       cur: parsed.cats["PK刺激"] ? "PK刺激" : (catNames[0] || "夸主播"),
@@ -1079,9 +1012,9 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
     syncKey: "",
     activeTabIdx: 0,
     accounts: [
-      createDefaultAccountData("acc_1", "1号·主控氛围", "常规氛围"),
-      createDefaultAccountData("acc_2", "2号·PK打气", "PK拉票"),
-      createDefaultAccountData("acc_3", "3号·送礼感谢", "礼物感谢")
+      createDefaultAccountData("acc_1", "1号·主控氛围"),
+      createDefaultAccountData("acc_2", "2号·PK打气"),
+      createDefaultAccountData("acc_3", "3号·送礼感谢")
     ],
     runtimeMap: {}
   };
@@ -1112,10 +1045,8 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
     try {
       const raw = JSON.parse(
         localStorage.getItem(STORAGE_KEY) ||
+        localStorage.getItem("douyin_multi_tabs_console_v7") ||
         localStorage.getItem("douyin_multi_tabs_console_v6") ||
-        localStorage.getItem("douyin_multi_tabs_console_v5") ||
-        localStorage.getItem("douyin_multi_tabs_console_v4") ||
-        localStorage.getItem("douyin_multi_tabs_console_v3") ||
         "null"
       );
       if (raw && Array.isArray(raw.accounts) && raw.accounts.length) {
@@ -1168,110 +1099,99 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
     } else if (acc.cats[acc.cur]) {
       out.push(...acc.cats[acc.cur].phrases);
     }
-    const extra = String(acc.extraPhrases || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    const extra = String(acc.extraPhrases || "").split(/\r?\n|\s*[|｜/]\s*/).map(s => s.trim()).filter(Boolean);
     return Array.from(new Set([...extra, ...out]));
   }
 
+  function buildFullConfigPayload(acc, srcAcc = null) {
+    const s = srcAcc || acc;
+    const phrases = getActivePhrases(s);
+    const activePreset = (s.presets || []).find(p => p.id === (s.cfg.scope && s.cfg.scope.preset)) || null;
+    return {
+      accountId: acc.accountId,
+      label: acc.label,
+      enabled: acc.enabled,
+      running: acc.enabled,
+      sendMode: acc.sendMode,
+      rateCapPerMin: acc.rateCapPerMin,
+      giftThanksEnabled: acc.giftThanksEnabled,
+      globalR1: s.cfg.manualMin,
+      globalR2: s.cfg.manualMax,
+      auto: s.cfg.auto,
+      manualOn: s.cfg.manualOn,
+      scope: s.cfg.scope,
+      presetName: activePreset ? activePreset.name : "",
+      presetId: activePreset ? activePreset.id : "",
+      curCat: s.cur,
+      phrases
+    };
+  }
+
   async function sendCloudCommand(acc, payload) {
-    const body = Object.assign({ accountId: acc.accountId }, payload);
+    const body = Object.assign({
+      accountId: acc.accountId,
+      ts: Date.now(),
+      sendMode: acc.sendMode,
+      globalR1: acc.cfg.manualMin,
+      globalR2: acc.cfg.manualMax,
+      phrases: getActivePhrases(acc)
+    }, payload);
+
+    log(`[下发 -> ${acc.accountId}] act=${body.act || "sync"} mode=${body.sendMode} 速度=${body.globalR1}~${body.globalR2} 词数=${(body.phrases || []).length}`);
     try {
-      return await apiReq("/api/command", "POST", body);
+      const resp = await apiReq("/api/command", "POST", body);
+      log(`[云端受理 <- ${acc.accountId}] ${body.act || "sync"} 指令已写入队列`, "t-ok");
+      return resp;
     } catch (e) {
-      if (!String(e.message || "").includes("INVALID_COMMAND")) throw e;
-      // 兼容旧版 Worker 严格白名单：回退为 /api/account/config 状态同步或 quick_add 通道
+      log(`[降级同步 -> ${acc.accountId}] /api/command 不可用(${e.message})，改用 /api/account/config 写入配置与状态`, "t-warn");
       const act = String(payload.act || "");
+      const cfgPayload = buildFullConfigPayload(acc);
       if (act === "start" || act === "run") {
         acc.enabled = true;
-        return await apiReq("/api/account/config", "POST", {
-          accountId: acc.accountId,
-          label: acc.label,
-          enabled: true,
-          running: true,
-          sendMode: acc.sendMode,
-          rateCapPerMin: acc.rateCapPerMin,
-          giftThanksEnabled: acc.giftThanksEnabled,
-          globalR1: acc.cfg.manualMin,
-          globalR2: acc.cfg.manualMax,
-          phrases: getActivePhrases(acc)
-        });
-      }
-      if (act === "stop" || act === "pause") {
+        cfgPayload.enabled = true;
+        cfgPayload.running = true;
+        cfgPayload.lastCmd = { act: "start", ts: Date.now() };
+      } else if (act === "stop" || act === "pause") {
         acc.enabled = false;
-        return await apiReq("/api/account/config", "POST", {
-          accountId: acc.accountId,
-          label: acc.label,
-          enabled: false,
-          running: false,
-          sendMode: acc.sendMode,
-          rateCapPerMin: acc.rateCapPerMin,
-          giftThanksEnabled: acc.giftThanksEnabled,
-          globalR1: acc.cfg.manualMin,
-          globalR2: acc.cfg.manualMax,
-          phrases: getActivePhrases(acc)
-        });
-      }
-      if (act === "send_mode") {
-        return await apiReq("/api/account/config", "POST", {
-          accountId: acc.accountId,
-          label: acc.label,
-          enabled: acc.enabled,
-          sendMode: payload.mode || acc.sendMode,
-          rateCapPerMin: acc.rateCapPerMin,
-          giftThanksEnabled: acc.giftThanksEnabled,
-          globalR1: acc.cfg.manualMin,
-          globalR2: acc.cfg.manualMax,
-          phrases: getActivePhrases(acc)
-        });
-      }
-      if (act === "quick_add" || act === "preset" || act === "speed") {
+        cfgPayload.enabled = false;
+        cfgPayload.running = false;
+        cfgPayload.lastCmd = { act: "stop", ts: Date.now() };
+      } else if (act === "send_mode") {
+        cfgPayload.sendMode = payload.mode || acc.sendMode;
+        cfgPayload.lastCmd = { act: "send_mode", mode: cfgPayload.sendMode, ts: Date.now() };
+      } else if (act === "quick_add" || act === "preset" || act === "speed") {
         const extraList = Array.isArray(payload.phrases)
           ? payload.phrases
           : String(payload.text || "").split(/\r?\n|\s*[|｜/]\s*/).map(s => s.trim()).filter(Boolean);
-        const mergedPhrases = Array.from(new Set([...extraList, ...getActivePhrases(acc)]));
-        return await apiReq("/api/account/config", "POST", {
-          accountId: acc.accountId,
-          label: acc.label,
-          enabled: true,
-          running: true,
-          sendMode: acc.sendMode,
-          rateCapPerMin: acc.rateCapPerMin,
-          giftThanksEnabled: acc.giftThanksEnabled,
-          globalR1: Number(payload.r1 || acc.cfg.manualMin),
-          globalR2: Number(payload.r2 || payload.r1 || acc.cfg.manualMax),
-          phrases: mergedPhrases,
-          quickText: payload.text || ""
-        });
+        cfgPayload.phrases = Array.from(new Set([...extraList, ...getActivePhrases(acc)]));
+        cfgPayload.quickText = payload.text || "";
+        cfgPayload.lastCmd = Object.assign({}, payload, { phrases: cfgPayload.phrases, ts: Date.now() });
       }
-      throw e;
+      return await apiReq("/api/account/config", "POST", cfgPayload);
     }
   }
 
   async function syncAccountToCloud(acc, sourceAccForPlan = null) {
     const src = sourceAccForPlan || acc;
-    const phrases = getActivePhrases(src);
-    await apiReq("/api/account/config", "POST", {
-      accountId: acc.accountId,
-      label: acc.label,
-      enabled: acc.enabled,
-      sendMode: acc.sendMode,
-      rateCapPerMin: acc.rateCapPerMin,
-      giftThanksEnabled: acc.giftThanksEnabled,
-      globalR1: src.cfg.manualMin,
-      globalR2: src.cfg.manualMax,
-      phrases
-    });
+    const cfgPayload = buildFullConfigPayload(acc, src);
+    cfgPayload.lastCmd = {
+      act: "sync_config",
+      payload: cfgPayload,
+      ts: Date.now()
+    };
+    log(`[配置同步 -> ${acc.accountId}] 同步方案/速度(${cfgPayload.globalR1}~${cfgPayload.globalR2})与发词池(${cfgPayload.phrases.length}条)...`);
+    await apiReq("/api/account/config", "POST", cfgPayload);
+    log(`[配置同步完成 <- ${acc.accountId}] 云端配置已更新`, "t-ok");
   }
 
-  // 渲染顶部批量控制区 + Tabs 栏
   function renderTopBar() {
     const selCount = app.accounts.filter(a => a.selected).length;
     $("acc-sel-count").textContent = `已选 ${selCount} / ${app.accounts.length} 个账号`;
 
-    // 账号批量勾选条
     const chips = $("batch-acc-chips");
     chips.innerHTML = app.accounts.map((a, idx) => {
       const rt = app.runtimeMap[a.accountId] || {};
-      const alive = rt.updatedAt && (Date.now() - rt.updatedAt < 30000);
+      const alive = rt.updatedAt && (Date.now() - rt.updatedAt < 45000);
       return `<label class="acc-chk-chip">
         <input type="checkbox" data-bchk="${idx}" ${a.selected ? "checked" : ""} />
         <span class="dot ${alive ? "on" : ""}"></span>
@@ -1289,11 +1209,10 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
       };
     });
 
-    // Tabs 栏（支持直接双击标签或点✏️修改账号名字，方便区分记忆）
     const tabs = $("tabs-bar");
     tabs.innerHTML = app.accounts.map((a, idx) => {
       const rt = app.runtimeMap[a.accountId] || {};
-      const alive = rt.updatedAt && (Date.now() - rt.updatedAt < 30000);
+      const alive = rt.updatedAt && (Date.now() - rt.updatedAt < 45000);
       return `<button class="tab-btn ${idx === app.activeTabIdx ? "active" : ""}" data-tab="${idx}" title="双击标签或点右侧✏️可修改账号名称">
         <span class="dot ${alive ? "on" : ""}"></span>
         <span class="tab-label-txt" data-tabidx="${idx}">${esc(a.label)}</span>
@@ -1338,11 +1257,10 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
     });
   }
 
-  // 渲染当前 Tab 账号的完整工作区（保留图3在顶部 + 下方完全复刻油猴脚本布局）
   function renderWorkspace() {
     const acc = getAcc();
     const rt = app.runtimeMap[acc.accountId] || {};
-    const alive = rt.updatedAt && (Date.now() - rt.updatedAt < 30000);
+    const alive = rt.updatedAt && (Date.now() - rt.updatedAt < 45000);
     const catNames = Object.keys(acc.cats);
     if (!acc.cats[acc.cur] && catNames.length) acc.cur = catNames[0];
 
@@ -1350,7 +1268,6 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
     const curCatObj = acc.cats[acc.cur] || { phrases: [], min: 3, max: 6, group: "" };
     const totalPhrases = catNames.reduce((sum, k) => sum + (acc.cats[k].phrases || []).length, 0);
 
-    // 大栏目按钮
     let grpHtml = `<button class="tm-grp ${acc.curGroup === "*" ? "on" : ""}" data-grp="*">全部(${catNames.length})</button>`;
     acc.groupOrder.forEach(g => {
       const cnt = catNames.filter(n => (acc.cats[n].group || "") === g).length;
@@ -1361,18 +1278,15 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
       grpHtml += `<button class="tm-grp ${acc.curGroup === "" ? "on" : ""}" data-grp="">未分组(${ungroupedCnt})</button>`;
     }
 
-    // 小栏目按钮
     const catHtml = viewCats.map((n, i) => {
       const len = (acc.cats[n].phrases || []).length;
       return `<button class="tm-cat ${n === acc.cur ? "on" : ""}" data-cat="${esc(n)}">${i < 9 ? (i + 1) + "." : ""}${esc(n)}(${len})</button>`;
     }).join("") || `<span class="tm-tip">该大栏目下暂无小栏目</span>`;
 
-    // 方案按钮
     const preInGrp = (acc.presets || []).filter(p => p.group === acc.curPreGroup);
     if (!preInGrp.some(p => p.id === acc.editPreId)) acc.editPreId = preInGrp[0] ? preInGrp[0].id : "";
     const curPre = (acc.presets || []).find(p => p.id === acc.editPreId);
 
-    // 控速范围小栏目列表
     let scopeCatsHtml = "";
     ["", ...acc.groupOrder].forEach(g => {
       const list = catNames.filter(n => (acc.cats[n].group || "") === g);
@@ -1384,7 +1298,6 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
       });
     });
 
-    // 小方案包含栏目列表
     let preCatsHtml = "";
     if (curPre) {
       ["", ...acc.groupOrder].forEach(g => {
@@ -1398,7 +1311,6 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
       });
     }
 
-    // 整场安排分段行
     const planCur = acc.cfg.plan.list[acc.cfg.plan.cur] || acc.cfg.plan.list[0];
     const segsHtml = (planCur.segs || []).map((sg, i) => `
       <div class="tm-seg" data-segi="${i}">
@@ -1419,13 +1331,11 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
       </div>
     `).join("") || `<div class="tm-tip">还没有分段，点下方「＋添加一段」</div>`;
 
-    // 栏目详情列表
     const q = (acc.searchQuery || "").trim();
     const detailRows = (curCatObj.phrases || [])
       .map((p, i) => (!q || p.includes(q)) ? `<div class="tm-pr"><i>${i + 1}</i>${esc(p)}</div>` : "")
       .join("") || `<div class="tm-tip">暂无匹配短语</div>`;
 
-    // 全部栏目一览
     const ovRows = catNames.map(n => `
       <tr data-ovcat="${esc(n)}" style="cursor:pointer;${n === acc.cur ? "color:#e8a33c" : ""}">
         <td>${esc(n)} ${acc.cats[n].group ? `<small style="color:#8ab">[${esc(acc.cats[n].group)}]</small>` : ""}</td>
@@ -1434,7 +1344,6 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
       </tr>
     `).join("");
 
-    // 批量编辑文本
     const editAreaValue = acc.editAllMode
       ? (() => {
           const out = [];
@@ -1449,7 +1358,6 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
 
     const ws = $("active-workspace");
     ws.innerHTML = `
-      <!-- 保留图3：放在每tabs的图1上面 -->
       <div class="acc-top-card">
         <div class="acc-top-head">
           <div class="row">
@@ -1494,7 +1402,6 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
         </div>
       </div>
 
-      <!-- 以下 100% 复刻油猴脚本排版与功能 -->
       <details open class="tm-sec" style="border-top:none;padding-top:0">
         <summary>📚 短语库栏目（点这里收起 / 展开 · 共 ${acc.groupOrder.length} 大类 / ${catNames.length} 小类 / ${totalPhrases} 条）</summary>
         <div class="tm-grps" id="tm-groups">${grpHtml}</div>
@@ -1692,7 +1599,6 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
   }
 
   function bindWorkspaceEvents(acc) {
-    // 顶部账号卡片事件
     $("w-acc-sel").onchange = () => { acc.selected = $("w-acc-sel").checked; saveState(); renderTopBar(); };
     $("w-acc-label").oninput = () => {
       acc.label = $("w-acc-label").value.trim() || acc.accountId;
@@ -1715,8 +1621,16 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
     };
     $("w-btn-start").onclick = $("tm-run").onclick = async () => {
       try {
-        await sendCloudCommand(acc, { act: "start" });
-        log(`已向 [${acc.label}] 下发启动指令`, "t-ok");
+        await syncAccountToCloud(acc);
+        await sendCloudCommand(acc, {
+          act: "start",
+          sendMode: acc.sendMode,
+          presetName: ((acc.presets || []).find(p => p.id === acc.cfg.scope.preset) || {}).name || "",
+          scope: acc.cfg.scope,
+          r1: acc.cfg.manualMin,
+          r2: acc.cfg.manualMax
+        });
+        log(`已同步配置并向 [${acc.label}] 下发启动指令`, "t-ok");
       } catch (e) { log(`下发失败：${e.message}`, "t-err"); }
     };
     $("w-btn-stop").onclick = async () => {
@@ -1734,7 +1648,7 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
         $("w-acc-mode").value = "dry";
         saveState();
         await sendCloudCommand(acc, { act: "send_mode", mode: "dry" });
-        await sendCloudCommand(acc, { act: "quick_add", text: sample });
+        await sendCloudCommand(acc, { act: "quick_add", text: sample, dryOnly: true });
         log(`已切换 [${acc.label}] 为「仅填入(测试)」并下发测试短语：${sample}`, "t-ok");
       } catch (e) { log(`测试填入下发失败：${e.message}`, "t-err"); }
     };
@@ -1757,7 +1671,6 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
       } catch (e) { log(`下发速加失败：${e.message}`, "t-err"); }
     };
 
-    // 大栏目 / 小栏目切换
     document.querySelectorAll("#tm-groups button[data-grp]").forEach(b => {
       b.onclick = () => {
         acc.curGroup = b.dataset.grp;
@@ -1770,7 +1683,6 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
       b.onclick = () => { acc.cur = b.dataset.cat; saveState(); renderWorkspace(); };
     });
 
-    // 方案按钮点击：直接激活该方案并同步到云端
     document.querySelectorAll("#tm-pbg button[data-pg]").forEach(b => {
       b.onclick = () => { acc.curPreGroup = b.dataset.pg; saveState(); renderWorkspace(); };
     });
@@ -1789,13 +1701,19 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
         saveState(); renderWorkspace();
         try {
           await syncAccountToCloud(acc);
+          await sendCloudCommand(acc, {
+            act: "preset",
+            name: pre.name,
+            presetId: pre.id,
+            r1: acc.cfg.manualMin,
+            r2: acc.cfg.manualMax
+          });
           await sendCloudCommand(acc, { act: "start" });
           log(`已切换至方案「${pre.name}」并同步启动 [${acc.accountId}]`, "t-ok");
         } catch (e) { log(`切换方案同步失败：${e.message}`, "t-err"); }
       };
     });
 
-    // 方案设置
     $("tm-pgsel").onchange = () => { acc.curPreGroup = $("tm-pgsel").value; saveState(); renderWorkspace(); };
     $("tm-pgnew").onclick = () => {
       const n = (prompt("新大方案名称：") || "").trim();
@@ -1871,7 +1789,6 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
       log(`已将所有区间方案速度批量设为 ${r1}~${r2} 条/分`, "t-ok");
     };
 
-    // 间隔设置
     $("tm-min").onchange = $("tm-max").onchange = () => {
       acc.cats[acc.cur].min = Number($("tm-min").value || 3);
       acc.cats[acc.cur].max = Number($("tm-max").value || 6);
@@ -1890,7 +1807,6 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
       saveState(); renderWorkspace();
     };
 
-    // 目标与速度 + 控速范围
     $("tm-target").onchange = () => { acc.cfg.target = Number($("tm-target").value || 0); saveState(); };
     $("tm-cap").onchange = () => { acc.cfg.cap = Number($("tm-cap").value || 15); saveState(); };
     $("tm-auto").onchange = () => { acc.cfg.auto = $("tm-auto").checked; saveState(); renderWorkspace(); };
@@ -1923,7 +1839,6 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
     $("tm-pmS").onchange = () => { acc.cfg.pmS = $("tm-pmS").value; saveState(); };
     $("tm-pmE").onchange = () => { acc.cfg.pmE = $("tm-pmE").value; saveState(); };
 
-    // 整场安排
     $("tm-plon").onchange = () => { acc.cfg.plan.on = $("tm-plon").checked; saveState(); };
     $("tm-plsel").onchange = () => { acc.cfg.plan.cur = Number($("tm-plsel").value || 0); saveState(); renderWorkspace(); };
     $("tm-plnew").onclick = () => {
@@ -1954,7 +1869,6 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
       };
     });
 
-    // 栏目详情与管理
     $("tm-q").oninput = () => { acc.searchQuery = $("tm-q").value; saveState(); renderWorkspace(); };
     document.querySelectorAll("tr[data-ovcat]").forEach(tr => {
       tr.onclick = () => { acc.cur = tr.dataset.ovcat; saveState(); renderWorkspace(); };
@@ -1975,7 +1889,6 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
       saveState(); renderWorkspace();
     };
 
-    // 短语编辑 & 导入(.txt / .js 合并或覆盖)
     $("tm-save").onclick = () => {
       const val = $("tm-edit").value;
       if (!acc.editAllMode) {
@@ -2073,7 +1986,6 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
     };
   }
 
-  // 顶部图2批量控制按钮事件
   $("btn-acc-sel-all").onclick = () => { app.accounts.forEach(a => a.selected = true); saveState(); renderTopBar(); renderWorkspace(); };
   $("btn-acc-sel-none").onclick = () => { app.accounts.forEach(a => a.selected = false); saveState(); renderTopBar(); renderWorkspace(); };
 
@@ -2090,6 +2002,7 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
 
   $("btn-batch-start").onclick = () => runBatch("一键全开", async (acc) => {
     acc.enabled = true;
+    await syncAccountToCloud(acc);
     await sendCloudCommand(acc, { act: "start" });
   });
   $("btn-batch-stop").onclick = () => runBatch("一键全关", async (acc) => {
@@ -2110,13 +2023,15 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
       targetAcc.cfg = JSON.parse(JSON.stringify(srcAcc.cfg));
       targetAcc.cats = JSON.parse(JSON.stringify(srcAcc.cats));
       targetAcc.groupOrder = srcAcc.groupOrder.slice();
+      targetAcc.sendMode = srcAcc.sendMode;
+      targetAcc.rateCapPerMin = srcAcc.rateCapPerMin;
       await syncAccountToCloud(targetAcc, srcAcc);
     });
   };
 
   $("btn-add-acc").onclick = () => {
     const n = app.accounts.length + 1;
-    app.accounts.push(createDefaultAccountData(`acc_${n}`, `${n}号·新账号`, "常规氛围"));
+    app.accounts.push(createDefaultAccountData(`acc_${n}`, `${n}号·新账号`));
     app.activeTabIdx = app.accounts.length - 1;
     saveState(); renderTopBar(); renderWorkspace();
   };
@@ -2124,8 +2039,21 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
   async function refreshOverview(silent = false) {
     try {
       const data = await apiReq("/api/overview", "GET");
-      (data.accounts || []).forEach(item => {
-        if (item && item.accountId) app.runtimeMap[item.accountId] = item.runtime || {};
+      const list = Array.isArray(data.accounts) ? data.accounts : (Array.isArray(data) ? data : []);
+      list.forEach(item => {
+        if (!item) return;
+        const aid = item.accountId || item.id;
+        if (!aid) return;
+        const rt = item.runtime || item;
+        const prev = app.runtimeMap[aid] || {};
+        app.runtimeMap[aid] = Object.assign({}, prev, rt, {
+          updatedAt: rt.updatedAt || rt.ts || prev.updatedAt || Date.now()
+        });
+        if (Array.isArray(rt.syncLogs) && rt.syncLogs.length && !silent) {
+          rt.syncLogs.slice(0, 3).forEach(entry => {
+            log(`[回执 ${aid}] ${typeof entry === "string" ? entry : (entry.text || JSON.stringify(entry))}`, "t-ok");
+          });
+        }
       });
       $("conn-badge").textContent = "云端同步正常";
       $("conn-badge").className = "badge ok";
@@ -2150,6 +2078,7 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
   loadState();
   renderTopBar();
   renderWorkspace();
+  refreshOverview(true);
   setInterval(() => { if ($("auto-poll").checked) refreshOverview(true); }, 5000);
 })();
 </script>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>迪迪0011 多账号同页控评与同步控制台 v4</title>
+<title>迪迪0011 多账号同页控评与同步控制台 v5</title>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -313,7 +313,7 @@
 
 <script>
 (function () {
-  const STORAGE_KEY = "douyin_multi_tabs_console_v4";
+  const STORAGE_KEY = "douyin_multi_tabs_console_v5";
   const $ = (id) => document.getElementById(id);
 
   const DEFAULT_LIB_TXT = `@氛围1
@@ -1110,7 +1110,12 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
 
   function loadState() {
     try {
-      const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      const raw = JSON.parse(
+        localStorage.getItem(STORAGE_KEY) ||
+        localStorage.getItem("douyin_multi_tabs_console_v4") ||
+        localStorage.getItem("douyin_multi_tabs_console_v3") ||
+        "null"
+      );
       if (raw && Array.isArray(raw.accounts) && raw.accounts.length) {
         app.apiUrl = raw.apiUrl || app.apiUrl;
         app.syncKey = raw.syncKey || "";
@@ -1179,16 +1184,17 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
       globalR2: src.cfg.manualMax,
       phrases
     });
-    await apiReq("/api/command", "POST", {
-      accountId: acc.accountId,
-      act: "sync_config",
-      payload: {
-        sendMode: acc.sendMode,
-        globalR1: src.cfg.manualMin,
-        globalR2: src.cfg.manualMax,
-        phrases
-      }
-    });
+    // 兼容油猴端轮询：只下发 Worker 白名单支持的指令，避免触发 INVALID_COMMAND
+    try {
+      await apiReq("/api/command", "POST", {
+        accountId: acc.accountId,
+        act: "send_mode",
+        mode: acc.sendMode
+      });
+    } catch (e) {
+      // 若 Worker 仅依赖 /api/account/config 拉取配置，忽略次要指令兼容差异
+      if (!String(e.message || "").includes("INVALID_COMMAND")) throw e;
+    }
   }
 
   // 渲染顶部批量控制区 + Tabs 栏

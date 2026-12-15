@@ -2,1277 +2,636 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>迪迪0011 多账号云端控制台</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>迪迪0011 多账号同页控评与同步控制台</title>
 <style>
-  :root {
-    --bg: #121218;
-    --card: #1c1c26;
-    --sub: #15151e;
-    --line: #2e2e3e;
-    --txt: #eee;
-    --muted: #9aa0b4;
-    --accent: #e8a33c;
-    --blue: #5b8def;
-    --green: #2e9e5b;
-    --red: #fe2c55;
-    --purple: #6f42c1;
-  }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body {
-    margin: 0; padding: 10px;
-    background: var(--bg); color: var(--txt);
-    font: 14px/1.5 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
-  }
-  button, select, input, textarea { font: inherit; }
-  input[type="text"], input[type="number"], select, textarea {
-    background: #101017; color: var(--txt);
-    border: 1px solid #44475a; border-radius: 6px;
-    padding: 6px 8px; font-size: 15px;
-  }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif; background: #13151d; color: #eef1f8; margin: 0; padding: 16px; }
+  .wrap { max-width: 1320px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+  .panel { background: #1c1f2c; border: 1px solid #31364c; border-radius: 10px; padding: 14px; }
+  .rule-banner { background: #261838; border: 1px solid #6b3c99; color: #ebd0ff; border-radius: 10px; padding: 10px 14px; font-size: 12px; line-height: 1.6; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 12px; }
+  input, select, textarea { background: #11131b; color: #eef1f8; border: 1px solid #39405c; border-radius: 6px; padding: 6px 8px; font-size: 12px; }
   input[type="number"] { width: 68px; }
-  button {
-    padding: 7px 12px; border-radius: 7px; border: none;
-    background: #353749; color: #fff; cursor: pointer;
-    font-size: 13px; white-space: nowrap;
-  }
-  button:active { opacity: 0.82; }
-  button.go { background: var(--green); font-weight: 600; }
-  button.main { background: var(--red); font-weight: 700; }
-  button.warn { background: var(--accent); color: #191919; font-weight: 700; }
-  button.blue { background: var(--blue); font-weight: 600; }
+  textarea { width: 100%; box-sizing: border-box; resize: vertical; font-family: monospace; }
+  button { background: #32384e; color: #fff; border: 1px solid #4c5575; border-radius: 6px; padding: 6px 11px; cursor: pointer; font-size: 12px; }
+  button:hover { background: #414966; }
+  button.primary { background: #fe2c55; border-color: #fe2c55; font-weight: bold; }
+  button.go { background: #228450; border-color: #228450; font-weight: bold; }
+  button.warn { background: #9a5b13; border-color: #c27822; font-weight: bold; }
+  .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: #2a3046; color: #b9c3e6; }
+  .badge.ok { background: #193b2a; color: #67e69f; border: 1px solid #2b6e4c; }
+  .badge.vip { background: #361e4f; color: #e8beff; border: 1px solid #8b47cf; }
 
-  .rule-banner {
-    background: linear-gradient(90deg, rgba(111,66,193,0.28), rgba(254,44,85,0.18));
-    border: 1px solid rgba(155,107,255,0.45);
-    border-radius: 10px; padding: 9px 12px; margin-bottom: 10px;
-    font-size: 12.5px; color: #e6d8ff;
-  }
-  .top-bar {
-    background: var(--card); border: 1px solid var(--line);
-    border-radius: 10px; padding: 10px 12px; margin-bottom: 10px;
-    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
-  }
-  .top-bar .field { display: flex; align-items: center; gap: 6px; flex: 1 1 240px; min-width: 0; }
-  .top-bar .field input { flex: 1; min-width: 0; }
-  .top-bar .actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-  .pill {
-    display: inline-flex; align-items: center; gap: 5px;
-    padding: 4px 10px; border-radius: 999px; font-size: 12px;
-    background: #232533; border: 1px solid #3c3f54; color: #bbb;
-  }
-  .pill.ok { background: rgba(46,158,91,0.2); border-color: rgba(46,158,91,0.55); color: #7ef2a9; }
-  .pill.err { background: rgba(254,44,85,0.2); border-color: rgba(254,44,85,0.55); color: #ff8fa3; }
+  /* 板块2：控速范围与自选小栏目面板 */
+  .scope-box { background: #151722; border: 1px solid #2d3247; border-radius: 8px; padding: 10px 12px; max-height: 230px; overflow-y: auto; margin: 8px 0; }
+  .big-cat-title { font-size: 12px; color: #8c96b8; margin: 8px 0 6px; font-weight: bold; }
+  .big-cat-title:first-child { margin-top: 0; }
+  .sub-cat-grid { display: flex; flex-wrap: wrap; gap: 10px 16px; }
+  .sub-cat-item { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; color: #e6eaf5; cursor: pointer; user-select: none; }
+  .sub-cat-item input[type="checkbox"] { width: 15px; height: 15px; accent-color: #3b82f6; cursor: pointer; }
+  .tip-muted { font-size: 12px; color: #8c96b8; line-height: 1.55; }
 
-  /* 账号 Tabs */
-  .tabs-wrap {
-    display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px;
-    scrollbar-width: thin;
-  }
-  .acc-tab {
-    flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px;
-    padding: 8px 14px; border-radius: 10px;
-    background: var(--card); border: 1px solid var(--line); color: #cfd3e6;
-    font-weight: 600; font-size: 13.5px;
-  }
-  .acc-tab.active {
-    background: #262a3d; border-color: var(--accent); color: #fff;
-    box-shadow: 0 0 0 1px rgba(232,163,60,0.35);
-  }
-  .dot { width: 8px; height: 8px; border-radius: 50%; background: #666; }
-  .dot.on { background: #38d977; box-shadow: 0 0 6px #38d977; }
+  /* 批量控制专区 */
+  .batch-box { background: #181c29; border: 1px solid #3c4668; border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+  .batch-title { font-size: 13px; font-weight: bold; color: #7dd3fc; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
 
-  /* 响应式工作区：手机单列，Pad (>=820px) 双栏 */
-  .workspace {
-    display: grid; grid-template-columns: 1fr; gap: 10px;
-  }
-  @media (min-width: 820px) {
-    body { padding: 14px 18px; }
-    .workspace { grid-template-columns: 1fr 1fr; align-items: start; }
-    .span-2 { grid-column: 1 / -1; }
-  }
-
-  .card {
-    background: var(--card); border: 1px solid var(--line);
-    border-radius: 10px; padding: 12px;
-  }
-  .row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 8px; }
-  .row:last-child { margin-bottom: 0; }
-  .tip { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
-  .box-dark {
-    background: var(--sub); border: 1px solid #262636;
-    border-radius: 8px; padding: 8px 10px; font-size: 12.5px; margin-bottom: 8px;
-  }
-  .grps, .cats { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-  .grp-btn {
-    padding: 5px 11px; border-radius: 7px; border: 1px solid #446;
-    background: #252a42; color: #cde; font-size: 13px;
-  }
-  .grp-btn.on { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 700; }
-  .cat-btn {
-    padding: 5px 11px; border-radius: 16px; border: 1px solid #4c4f66;
-    background: #272938; color: #eee; font-size: 13px;
-  }
-  .cat-btn.on { background: var(--accent); border-color: var(--accent); color: #1b1b1b; font-weight: 700; }
-
-  details {
-    background: var(--card); border: 1px solid var(--line);
-    border-radius: 10px; padding: 10px 12px; margin-bottom: 10px;
-  }
-  summary {
-    cursor: pointer; font-weight: 700; font-size: 14px; color: #f4f6ff;
-    list-style: none; display: flex; justify-content: space-between; align-items: center;
-  }
-  summary::-webkit-details-marker { display: none; }
-  summary::after { content: "▾"; color: var(--muted); font-size: 13px; }
-  details[open] summary { margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid #2a2b3b; }
-  details[open] summary::after { content: "▴"; }
-
-  .sc-box {
-    max-height: 180px; overflow: auto; background: var(--sub);
-    border: 1px solid #28293a; border-radius: 7px; padding: 6px 8px; margin-bottom: 8px;
-    font-size: 12.5px;
-  }
-  .sc-box label { display: inline-flex; align-items: center; gap: 4px; margin: 3px 10px 3px 0; cursor: pointer; }
-  .seg-row {
-    display: flex; flex-wrap: wrap; gap: 5px; align-items: center;
-    padding: 6px 4px; border-bottom: 1px solid #28293a;
-  }
-  .phrase-item { padding: 4px 0; border-bottom: 1px solid #252636; font-size: 12.5px; word-break: break-all; }
-  .phrase-item i { color: #7a8099; font-style: normal; display: inline-block; min-width: 24px; }
-  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-  th, td { padding: 5px 6px; border-bottom: 1px solid #28293a; text-align: right; }
-  th:first-child, td:first-child { text-align: left; }
-  tr[data-cat] { cursor: pointer; }
-  tr[data-cat]:hover { background: #242638; }
-
-  .log-box {
-    background: #0e0e14; border: 1px solid #28293a; border-radius: 8px;
-    padding: 8px 10px; max-height: 140px; overflow: auto;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px;
-  }
-  .badge-gift {
-    display: inline-block; padding: 2px 8px; border-radius: 999px;
-    border: 1px solid rgba(155,107,255,0.5); color: #cbb2ff; font-size: 11.5px;
-  }
+  /* 账号卡片网格 */
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(370px, 1fr)); gap: 14px; }
+  .acc-card { background: #1c1f2c; border: 1px solid #31364c; border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .acc-card.selected { border-color: #3b82f6; box-shadow: 0 0 0 1px rgba(59,130,246,0.35); }
+  .acc-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #2c3146; padding-bottom: 8px; }
+  .acc-title { font-size: 15px; font-weight: bold; color: #ffd27d; }
+  .status-box { background: #12141c; border: 1px solid #292e42; border-radius: 8px; padding: 8px 10px; font-size: 12px; line-height: 1.55; color: #c7d0ee; }
+  .log-box { background: #101218; border: 1px solid #282d40; border-radius: 8px; padding: 10px; height: 165px; overflow: auto; font-size: 12px; line-height: 1.55; }
+  .t-time { color: #7c85a6; margin-right: 6px; }
+  .t-ok { color: #5ce096; }
+  .t-warn { color: #ffbe55; }
+  .t-err { color: #ff6b81; }
 </style>
 </head>
 <body>
-
-<div class="rule-banner">
-  🛡️ <b>已内置核心规则提醒：</b>大消（连击 ≥ 5 个且 &gt; 20000 钻）定位最高优先级，冷却 <b>随机 3~5 秒</b>，1 分钟内总发送条数<b>严格不超过设置上限</b>；本控制台按 <code>accountId</code> 隔离同步，多号同页发不同内容互不覆盖。
-</div>
-
-<div class="top-bar">
-  <div class="field">
-    <span>接口地址:</span>
-    <input type="text" id="api-url" placeholder="https://multi-account-sync.xxx.workers.dev" />
+<div class="wrap">
+  <div class="rule-banner">
+    <b>账号绑定与规则说明</b>：在各抖音直播间油猴面板右上角点 <b>ID</b>，依次填入 Worker 网址、密钥、本机账号ID（例如 <code>acc_1</code>、<code>acc_2</code>，需与下方卡片编号一致）。大消（连击 <b>≥ 5 个</b> 且 <b>&gt; 20000 钻</b>）定位<b>最高优先级</b>，冷却 <b>3~5 秒</b>，1 分钟内总发送条数<b>严格不超过设置上限</b>。
   </div>
-  <div class="field">
-    <span>访问暗号:</span>
-    <input type="password" id="sync-key" placeholder="SYNC_KEY" />
-  </div>
-  <div class="actions">
-    <button class="go" id="btn-pull">🔄 立即刷新</button>
-    <button id="btn-add-acc">+ 新增账号</button>
-    <label style="display:inline-flex;align-items:center;gap:4px;font-size:12.5px;cursor:pointer;">
-      <input type="checkbox" id="chk-poll" checked /> 5秒轮询
-    </label>
-    <span class="pill" id="cloud-pill">等待连接</span>
-  </div>
-</div>
 
-<div class="tabs-wrap" id="acc-tabs"></div>
-
-<div id="acc-panel"></div>
-
-<div class="card" style="margin-top:10px;">
-  <div class="row" style="justify-content:space-between;">
-    <b>控制台操作与同步日志</b>
-    <button id="btn-clear-log" style="padding:4px 10px;font-size:12px;">清空日志</button>
+  <!-- 顶部连接栏 -->
+  <div class="panel row">
+    <span><b>云端接口:</b></span>
+    <input id="api-url" type="text" style="width:300px" value="https://multi-account-sync.giftlabbyu.workers.dev" />
+    <span><b>密钥(SYNC_KEY):</b></span>
+    <input id="sync-key" type="password" style="width:140px" placeholder="无密钥可留空" />
+    <button class="go" id="btn-refresh">立即拉取云端状态</button>
+    <button id="btn-add-acc">+ 新增账号槽位</button>
+    <label><input type="checkbox" id="auto-poll" checked /> 每5秒刷新回执</label>
+    <span id="conn-badge" class="badge">未连接</span>
   </div>
-  <div class="log-box" id="sys-log"></div>
+
+  <!-- 板块2：控速范围 + 短语库导入（支持 .txt / .js 合并或覆盖） -->
+  <div class="panel">
+    <div class="row" style="justify-content:space-between;margin-bottom:6px">
+      <div class="row">
+        <span style="font-size:14px;font-weight:bold">控速范围</span>
+        <select id="scope-mode" style="min-width:130px;font-size:13px">
+          <option value="current">当前栏目</option>
+          <option value="big_cat">某个大栏目</option>
+          <option value="custom_sub" selected>自选小栏目</option>
+          <option value="preset">栏目方案</option>
+        </select>
+        <select id="scope-extra" style="display:none;min-width:130px"></select>
+      </div>
+      <div class="row">
+        <input type="file" id="lib-file-input" accept=".txt,.js" style="display:none" />
+        <button class="go" id="btn-import-lib">📂 导入短语库 (.txt / .js)</button>
+        <button id="btn-export-lib">导出当前库(.txt)</button>
+        <span id="lib-stat-badge" class="badge">共 0 大类 / 0 小类 / 0 条</span>
+      </div>
+    </div>
+
+    <!-- 自选小栏目勾选区 -->
+    <div id="scope-cat-container" class="scope-box"></div>
+
+    <div class="row" style="margin-top:6px">
+      <button id="btn-scope-all">全选</button>
+      <button id="btn-scope-clear">清空</button>
+      <span style="margin-left:10px">全局速度区间:</span>
+      <input type="number" id="global-r1" value="12" min="1" max="60" /> ~
+      <input type="number" id="global-r2" value="18" min="1" max="60" /> 条/分
+      <span>当前方案名:</span>
+      <input type="text" id="global-preset" value="默认轮播方案" style="width:130px" />
+    </div>
+    <div class="tip-muted" style="margin-top:6px">
+      控速范围只在"按目标自动控速"开启时生效：范围内的栏目轮流发送（空栏目会跳过）；选"当前栏目"和以前一样。导入文件支持 <code>@大栏目</code> 与 <code>#小栏目</code> 自动归类，每次导入会询问选择“合并”或“覆盖”短语库。
+    </div>
+  </div>
+
+  <!-- 批量控制全部账号板块 -->
+  <div class="batch-box">
+    <div class="batch-title">
+      <span>⚡ 多账号存储与批量控制区（支持一键全开/全关、批量切真实发送、批量同步当前方案与节奏）</span>
+      <div class="row">
+        <button id="btn-acc-sel-all">全选账号</button>
+        <button id="btn-acc-sel-none">取消全选</button>
+        <span id="acc-sel-count" class="badge ok">已选 3 个账号</span>
+      </div>
+    </div>
+    <div class="row">
+      <button class="go" id="btn-batch-start">▶ 一键全开（批量启动）</button>
+      <button class="primary" id="btn-batch-stop">⏹ 一键全关（批量停止）</button>
+      <button class="warn" id="btn-batch-real">🔥 批量切「真实发送」</button>
+      <button id="btn-batch-dry">🧪 批量切「仅填入测试」</button>
+      <button class="go" id="btn-batch-sync-plan">🔄 批量同步当前方案、控速范围与节奏</button>
+    </div>
+  </div>
+
+  <!-- 多账号独立卡片区 -->
+  <div id="accounts-grid" class="grid"></div>
+
+  <!-- 操作日志 -->
+  <div class="panel">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px">
+      <b>控制台操作与同步日志</b>
+      <button id="btn-clear-log">清空日志</button>
+    </div>
+    <div id="console-log" class="log-box"></div>
+  </div>
 </div>
 
 <script>
-(function() {
-  const STORE_KEY = 'didi_multi_console_v2';
-  const MIN_GAP = 2;
+(function () {
+  const STORAGE_KEY = "douyin_multi_console_v2";
+  const $ = (id) => document.getElementById(id);
 
-  // 默认附带短语库（直播间文案 整理版 12个栏目）
-  const LIB_TXT = `@氛围1
-#夸主播
-诶，你今天怎么这么好看，我刚刚都愣了一下
-突然发现你笑起来真的好好看哎
-不是，你这个状态也太能打了吧
-我就随口一说啊，你今天真的有点美
-说真的，你是那种越看越好看的人
-刚才你一回头，我心都漏了一拍
-哎你别动，这个角度太好看了
-我本来在刷手机的，看到你就停下来了
-你今天这个气色也太好了吧，我没看错吧
-怎么说呢，你就是那种一出现就让人眼前一亮的
-不夸不行，你今天是真的漂亮
-我就是路过，结果被你这颜值拦住了
-随口夸一句啊，你是真的好看
-你每次一笑，我都觉得今天这直播值了
-你的镜头感也太好了吧，怎么拍都好看
-你是不是又变好看了，该不会是我的错觉吧
-就那种，第一眼好看，第二眼更好看的
-我先说啊，你今天这个造型我给满分
-哎呀，你认真起来的样子真的好好看
-你一进来，感觉整个直播间都亮了
-刚进来就被美到，我缓一下
-你说你怎么能又美又有劲呢，这不公平吧
-这眼睛是真的会说话，我不是故意盯着看的
-你知道吗，你笑的时候我是真的会跟着笑
-哎你这颜值放哪都是顶配好吗
-今天这个状态，我愿称之为神仙下凡
-我都不知道怎么夸了，反正就是好看
-你这个人，天生就是适合直播间的脸
-哎，你是不是偷偷变美了，快说
-
-#无属性
-这个氛围感真的太舒服了
-看你直播心情都变好了
-你的直播间让人很放松
-越来越喜欢这里的氛围了
-今天也被你治愈到了呢
-每天来看你已经是习惯
-大家在一起聊天好热闹呀
-希望每天都能这样开心
-有大家陪着真的很温暖
-这样的日子真的很幸福
-这样的直播间真的很难得
-每天抽空来看看就很满足
-这种陪伴的感觉真的很好
-能在这里陪着真的很开心
-看你直播压力都没了呢
-一进来心情就变好了
-在这里待着心情就很好
-今天状态真好，精神满满
-
-#太嗨了
-看你直播太解压了，边看边吃点小零食，快乐直接翻倍
-你这直播间太嗨了，看完一整天的疲惫全没了
-自从刷到你直播，下班回家都不孤单了，这氛围太上头
-你这直播间热闹得跟过年一样，我愿意天天蹲着看
-看你直播心情都变好了，一整天的烦恼都忘光光
-这气氛绝了，我一个人看着都忍不住跟着嗨起来
-来你直播间就是来充电的，看完整个人精神抖擞
-你这直播太带劲了，我现在浑身都是力气
-刚进来就被这热闹劲儿感染了，今天心情直接拉满
-看你直播比刷剧还爽，根本停不下来
-这个直播间的氛围我真的爱了，人多又热闹，太有安全感
-一边看你直播一边干活，干劲儿十足，效率翻倍
-你这直播间自带快乐buff，来了就不想走
-今天累了一天，进来看你直播瞬间满血复活
-这热闹劲儿，我感觉比去KTV还过瘾
-看你直播真的会上瘾，每天不看一眼浑身难受
-你这直播间的能量太强了，我整个人都燃起来了
-一个人在家也不无聊了，有你直播间的热闹陪着我
-氛围感直接拉满，看得我热血沸腾，想大喊三声
-自从关注了你，我每天最期待的就是开播时间
-你这直播间太欢乐了，我脸都笑僵了
-不开心的时候来你这儿坐一会儿，什么烦恼都没了
-这个直播间的气氛我给满分，热闹又温暖
-看你直播感觉整个人都年轻了十岁，充满活力
-你这直播间一开，我这边的气氛就起来了，太会带节奏了
-越看越嗨，越嗨越爱，这直播间我宣布定居了
-下班路上看你直播，一整天的班都白上也值了
-你这直播间的热闹，比逛庙会还带劲
-我看着看着就热血沸腾了，感觉能干十件大事
-这氛围谁来了不迷糊，快乐指数直接爆表
-你这直播让我每天都有盼头，真的太治愈了
-今天的心情就是被你这直播间点亮的，谢谢你带来的快乐
-热闹！太热闹了！我心里的小火苗都被点着了
-看你直播就像参加派对，每分钟都有新惊喜
-一进你直播间，所有的疲惫都被热情赶跑了
-你这直播太燃了，我边看边拍大腿，根本坐不住
-这就是我想要的快乐，简单直接，热闹又上头
-自从有了你的直播，我的生活都变得有滋有味了
-你这直播间的氛围，简直是我的快乐加油站
-看着你们这么热闹，我孤单的夜晚瞬间变得有意思了
-这直播间太会了，每一秒都是高潮，我根本不想眨眼
-进来就是一整个嗨，今天的幸福感都是你给的
-你这直播的气场太强了，我隔着屏幕都能感受到热血
-什么压力都没了，在你这直播间我只想快乐
-看你直播就像喝了一杯气泡水，咕嘟咕嘟全是快乐
-这气氛我服了，一个字：嗨！两个字：太嗨！
-你这直播间让我重新相信，快乐真的可以这么简单
-我今天的好心情全靠你这直播间撑着了
-越热闹越有劲儿，越看越上头，这直播间我追定了
-有你直播的日子，每一天都像过节，太幸福了
-一进来就想跟着大家一起嗨，这直播间魔力太大了
-你这直播间的气血值爆表，我看完整个人都精神了
-热闹有爱又有趣，这样的直播间我能看一整天
-
-#PK刺激
-听说迪士尼直播间天天神豪云集，我专门来见识见识！！
-来迪士尼直播间，看神仙打架，感受真正的PK刺激！！
-这PK太上头了！心跳直接拉满，根本停不下来！！
-迪士尼直播间氛围拉满，一起嗨起来好不好！
-这哪是直播间，简直是过山车，下一秒什么情况谁也不知道！
-想看刺激PK的宝宝们，迪士尼直播间走起！！
-今天这场PK太燃了，我手心都出汗了！！
-迪士尼直播间的PK，一秒都不敢眨眼！
-刚进来就被这氛围感染了，太嗨了太嗨了！！
-听说这里神豪多、场面大，我来开开眼界！
-这个直播间太会玩了，每一秒都是高潮！
-想体验心跳加速的感觉，来迪士尼直播间就对了！
-PK打得太精彩了，我直接站起来看！！
-迪士尼直播间永远不缺惊喜，每天都像过节一样热闹！
-这波逆转我人傻了，太刺激了吧！！
-来了就不想走，这个PK氛围谁懂啊！
-直播间人气爆棚，场面燃到不行，一起冲！！
-刺激！真的太刺激了！我的心脏有点受不了！
-迪士尼直播间，快乐和刺激一次给够！
-大家快来，这里的PK比追剧还精彩！！
-全程高能无尿点，迪士尼直播间名不虚传！
-听朋友推荐来的，果然名不虚传，太带劲了！
-这场面我只能说：值了！今天这趟来对了！
-氛围组已就位，迪士尼直播间一起嗨翻天！
-每一秒都在反转，PK还能这么好看的吗！！
-迪士尼直播间的快乐，谁来谁知道！
-进来先点个关注，这么好玩的直播间必须收藏！
-PK进入白热化，大家都别走开，精彩马上来！！
-这个直播间的能量太强了，我已经被圈粉了！
-想要刺激想要热闹，迪士尼直播间欢迎你！！
-今天的迪士尼直播间也是满满的高能时刻！
-一起守着看结果，这PK悬念拉满了！
-快来快来，错过这场PK你会后悔的！！
-这里的哥姐实力太强了，我来学习学习怎么冲！
-迪士尼直播间，刺激不停歇，快乐不打烊！
-
-#神豪云集
-迪士尼直播间就是大哥打卡点！谁来谁掏兜，这气场谁顶得住！
-这哪是直播间，这是超强核电站！能量爆表，根本停不下来！⚡
-打PK跌宕起伏，每一秒都在心跳！迪士尼太会拿捏人了！
-听说迪士尼直播间神豪云集，我来开开眼界，结果直接被圈粉！
-她的生命力也太旺盛了吧！看她打PK，气血瞬间满格！💪
-超级激情的主播，给你拼命的那种！这谁能不爱！❤️
-迪士尼打PK还会做节目效果，太有料了，一秒都舍不得划走！
-全网闻名的大哥都来打卡的直播间，到底有多大魔力？进来就懂！
-没劲的时候就来看迪士尼打PK，气血回来了，快乐翻倍！
-节奏把握得太绝了！每个点都踩在心坎上，这就是顶级主播！
-迪士尼的魅力谁懂啊！一进来就被她的热情点燃了！
-大哥们为什么都爱来迪士尼？看一次你就明白了！
-这个直播间自带光环！迪士尼一开麦，全场气氛直接拉满！
-她打PK的样子，帅爆了！拼命三娘本娘，我宣布我粉了！
-超强核电站不是吹的，迪士尼的能量，隔着屏幕都能感受到！
-跌宕起伏的PK，惊心动魄的反转，迪士尼直播间永远不无聊！
-好奇迪士尼的神豪们都有谁？进来直播间，惊喜不断！👀
-进迪士尼直播间自动扣费，因为太值了，每一分都花得开心！
-迪士尼，你就是我的快乐源泉！看你直播，我都年轻十岁！
-这直播间有毒！一看就停不下来，PK刺激到我手心全是汗！
-迪士尼的个人魅力，是真的绝！一笑全场沸腾，一嗓子全场炸！
-不夸她我都难受！迪士尼这精气神，直播界天花板！
-大哥神豪都在迪士尼打卡，你还在犹豫什么？快进来看看！
-她把PK打成了一场大秀！节目效果拉满，我直接看呆了！
-迪士尼直播间的氛围，我给满分！热血沸腾，上头到不行！🔥
-以前有句话：迪士尼家的大哥，全网都闻名！今天我信了！
-看完迪士尼打PK，我只想说：这姑娘是真的拼，我服！👍
-她是怎么做到每场都这么燃的？迪士尼的能量到底哪来的？
-刷了迪士尼，这辈子没后悔！她值得最好的，哥姐们冲！
-每次看迪士尼打PK，我都全程高能，一秒都不敢眨眼！
-迪士尼的直播间，来了就不想走！热情似火，欢乐翻天！
-这么有感染力的主播，我真是第一次见！迪士尼太牛了！
-好奇迪士尼为什么这么多大哥追随？点进来，你就有答案！
-迪士尼一出场，气场两米八！这就是顶流主播的实力！
-她用生命在直播！这份拼劲，换谁都得竖起大拇指！👍
-迪士尼，今天我也为你疯狂！冲冲冲，不输不归！
-直播间的神豪们太会了，都往迪士尼这跑，肯定有原因！
-打PK不慌不忙，反转一波接一波，迪士尼太会了！
-我愿称迪士尼为最强！热情、拼命、有魅力，样样满分！
-全场最燃就是迪士尼！看她直播，我的快乐真的回来了！
-迪士尼直播间人气爆棚，大哥云集，你不来看看吗？👀
-哪个大哥没给迪士尼刷过？这口碑，杠杠的！
-迪士尼是我的精神偶像！她的热血和拼劲，感染了所有人！
-她就是行走的快乐发动机！谁看谁上头，谁看谁开心！
-听说迪士尼的PK场场刺激，我来看看真假，结果被圈粉了！
-太会做节目效果了！迪士尼的直播，比爽文还好看！
-
-@关注
-#关注
-哥姐们你们还能上我们就还能给你们点！
-姐妹们大号小号都一起给哥姐们点关注！
-大号点完切小号点，小号点完切小小号点，哥姐们你们就上吧！我们还能点！
-给男神们女神们点点关注‼️
-哥姐们你就上吧！我们将丧心病狂给你们点关注‼️
-给占榜的哥姐们点点关注➕➕ 大号小号中号一起点一点
-喜欢迪迪的宝贝们可以点点关注哦❤️✨欢迎加入迪家❤️✨也可以加下灯牌哟❤️✨
-瞄准哥姐们点点关注➕ 都是富婆 都是老板
-有没有哥姐带个头的，我们全员给你点关注，我大中小号全给你点上，作品全部点赞评论[打call]
-感谢哥哥姐姐们挺迪迪，切中号小号小小号迷你号给榜上哥姐们多点点关注啦➕➕
-哥姐们尽管上，我们给你点关注[打call]点啦点啦[打call]点啦点啦[打call][打call]
-谁上就给谁点关注，姐妹们大号小号一起点
-瞄准出手的哥姐点点关注
-感谢姐妹们帮迪迪点关注啊   宝宝们辛苦啦～
-
-#关注迪
-进来都是缘分，顺手点个关注，迪迪不会让你失望的
-点关注不要钱，还能解锁迪迪的隐藏笑点，不亏
-路过的哥姐点个关注吧，万一下次想找迪迪找不到呢
-听说点了关注的人今天运气都不会太差，我先点了
-关注迪迪，你只需要动一下手指，开心的事迪迪来负责
-你不点关注，迪迪会偷偷难过一晚上的，真的
-来都来了，点个关注再走，反正又不用跑步
-点关注这件事，早点点，早点安心，迪迪替你想好了
-左上角那个小小的关注，今晚有点被冷落了，快去哄哄它
-你猜迪迪待会儿要干嘛？点了关注的哥姐第一时间就知道
-关注一下嘛，下次迪迪开播，第一时间叫你来看热闹
-点了关注就不容易走丢，下次想找迪迪，一点就到
-都看到这了，还不关注一下，我替你有点着急
-点关注的哥姐，迪迪都记住了，下次见面直接是熟人
-悄悄告诉你，点了关注，迪迪的直播间会越看越有趣
-听说好运都藏在点关注的那一下里，不信你试试
-哥姐们，点关注就是对迪迪最大的支持，轻轻一点就好
-你关注我，我负责你的快乐，这笔买卖划算吧
-别划走别划走！先点个关注，后面还有好玩的
-今天不点关注，明天想起来还得重新找，多麻烦啊
-迪迪直播间的规矩：来了先点关注，再慢慢聊
-点个关注，让迪迪也体验一下被偏爱的感觉嘛
-你是不是也觉得迪迪这直播间越看越上头？那就关注吧
-点关注一点都不亏，万一哪天迪迪火了，你就是元老
-我不催你，我只是默默看着你，等你点那个关注
-关注迪迪的哥姐，都有一个共同点：眼光特别好
-你再不点关注，迪迪就要开始尬舞了，你确定不拦一下
-小声说：点了关注的哥姐，迪迪晚上睡觉都会想起你们
-好奇迪迪下一秒要整什么活？点关注，第一时间不错过
-点关注吧，大家都是一个直播间的，别让迪迪一个人孤单
-
-@拉票1
-#总榜
-总榜需要大家搭把手， 嘉年华🚀🚢✈️🚗🐰🍭一起干啦！
-总榜‼️ 有什么上什么 一起搭把手🫶 瞄准上票的哥姐们点点关注
-宝宝们助力人数上一上，一颗小心心也打出来
-总榜‼️还有没有哥姐大件搭把手【涨粉、照顾小主、人气票助力我们包到位】姐妹们大票散票一起打
-总榜有什么上什么，一起搭把手 💖 瞄准上票的哥姐点点关注➕➕
-总榜需要大家一起打，有没有哥姐嘉年华🚀预定一手🙇‍♀️ 急需一位哥姐帮迪迪带头🫶🫶
-还有没有出手千纸鹤的哥姐💕
-还有没有出手🚗的哥姐💕
-还有没有出手嘉年华的哥姐💕
-还有没有出手🚀的哥姐💕
-还有没有出手✈️的哥姐💕
-总榜‼️🚗🚗一人一辆 💖 长按可以6/10个连发
-总榜‼️棒棒糖🍭🍭一起推一推 💖 长按可以10/66/188/520/1314个连发
-总榜‼️小白兔🐰一人一只 💖 长按可以10/66个连发
-总榜‼️千纸鹤大队一人一个 💖 长按可以10/20/66个连发
-
-#领先
-领先不多‼️ 还有没有哥姐出手帮忙拉开差距的 💕💕
-尽量拉开差距‼️ 急需大件带头给大家信心，有没有哥姐🚗✈️🚢🚀嘉年华帮迪迪带个头的🫶🫶
-差距不大 ‼️一起守塔不要被偷了‼️‼️
-领先不多要拉开差距‼️ 急需大件带头给大家信心，有没有哥姐🚗✈️🚢🚀嘉年华帮迪迪带个头的🫶🫶
-守守守‼️对面有可能最后几秒会偷塔‼️ 一起守塔不要被偷啦‼️‼️
-守守守‼️对面有可能最后几秒连击嘉年华偷塔‼️ 一起守塔不要被偷啦‼️‼️
-领先就是现在‼️ 哥姐们全力加码，一鼓作气拉开差距💪
-差距不大‼️ 越是领先越要猛冲，别给对面机会‼️
-守塔守塔‼️ 对面最后几秒必偷塔，哥姐们我们一起守住🔥🔥
-领先不能停‼️ 嘉年华🚀🚢✈️🚗一起上，直接拉开断层💥
-稳住稳住‼️ 现在不拉开，最后几秒就危险了‼️
-对面随时偷塔‼️ 全员警戒，有票的一起打上去‼️
-急需大件带头‼️ 哥姐们搭把手，把差距拉开🫶🫶
-领先不多就是危险‼️ 一起搭把手，把领先优势守到底🔥
-最后几秒是关键‼️ 守好守好，每一位哥姐都不可缺‼️
-大家一起再冲一冲‼️ 让对面连追的信心都没有💥
-差距还不够安全‼️ 哥姐们再来一波，稳住优势
-守塔不要被偷‼️ 一起盯紧倒计时，随时守塔🔥
-对面还在追‼️ 我们加速甩开，有什么上什么💪
-关键时刻守住‼️ 别让到手的领先飞走了‼️
-一刻都不能松‼️ 对面蓄力偷塔，我们先把差距打大🔥
-守住守住‼️ 胜利就在眼前，哥姐们一起顶住💪
-大票小票一起上‼️ 把领先变成碾压💥
-最后冲刺‼️ 不留遗憾，把差距拉到最大🔥🔥
-
-#落后
-差的不多‼️ 还有没有哥姐出手嘉年华🚀🚢✈️搭把手帮帮迪迪
-快追上了‼️ 还有没有哥姐出手的
-就差一点点‼️‼️ 还有没有哥姐搭把手
-打过来了 ‼️ 打过来了 ‼️ 有没有哥姐出手推过去
-差距不大‼️ 需要大件带头给大家信心，有没有哥姐🚗✈️🚢🚀嘉年华帮迪迪带个头的🫶🫶
-差的不多‼️ 哥姐们一起冲，马上就追上了🚀
-快追上了‼️ 再来一波，直接反超💥
-就差一点点‼️‼️ 哥姐们搭把手，冲过去🔥
-打过来了‼️ 打过来了‼️ 趁势一鼓作气推过去💪
-差距不大‼️ 需要大件带头给大家信心，有哥姐在家吗🫶🫶
-不要放弃‼️ 差距在缩小，继续冲冲冲🔥
-就差临门一脚‼️ 大票散票一起推过去！
-急需大件带头‼️ 有哥姐出手嘉年华帮迪迪带个头吗🫶
-差距很小‼️ 一口气冲上去，对面扛不住了🔥
-哥姐们加把劲‼️ 离反超只差几步，一起冲冲冲‼️
-全员冲刺‼️ 大票小票一起打，追上对面💥
-气势起来了‼️ 趁现在一波推过去
-反超就在眼前‼️ 哥姐们别停，继续追
-还差一点点就推过去了‼️ 有什么一起上🫶🫶
-快快快‼️ 时间不多了，再来一位哥姐搭把手‼️
-我们追得上‼️ 哥姐们一起搭把手，一起推过去
-大件小件全上‼️ 先把差距推平
-还差一口气‼️ 一起拼了，不留遗憾🔥
-差距在缩小‼️ 越追越近，再使使劲‼️
-来一位哥姐带头‼️ 哥姐们一出手，大家很快跟上的🫶🫶
-最后十几秒‼️ 一起全力以赴，反超拿下💥
-
-@打榜
-#510总
-5+10+总榜  哥姐们在补一补，还有没有哥姐出手顶榜帮帮迪迪    (✪ω✪)
-比榜5+榜10+总榜 还没有哥姐搭把手
-方便的哥姐可以直接顶榜 ❗
-榜 5+10+总榜 还缺人‼️ 还有没有哥姐搭把手
-5+10+总榜  全体按迪迪说的补票，还有没有哥姐出手顶榜帮帮迪迪
-
-#榜20
-榜20  哥姐们在补一补，还有没有哥姐出手顶榜帮帮迪迪    (✪ω✪)
-比榜20 还没有哥姐搭把手
-方便的哥姐可以直接顶榜 ❗
-榜20 还缺人‼️ 还有没有哥姐搭把手
-榜20  全体按迪迪说的补票，还有没有哥姐出手顶榜帮帮迪迪
-
-@感谢1
-#无属性
-谢谢上票的每一位哥姐，你们辛苦啦！
-感谢哥姐们的大力支持！！
-上票哥姐辛苦了❤️感谢支持迪迪
-感谢所有助力的哥姐们！哥姐们辛苦了
-给榜上哥姐们点点关注！哥姐们太帅了！谢谢哥姐们🙏`;
-
-  const esc = (s) => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const clone = (o) => JSON.parse(JSON.stringify(o));
-
-  function parseLib(txt) {
-    const cats = {}, order = [];
-    let grp = '', cur = null;
-    String(txt || '').split(/\r?\n/).forEach(line => {
-      const s = line.trim();
-      if (!s) return;
-      if (/^[@＠]/.test(s)) {
-        grp = s.replace(/^[@＠]\s*/, '').trim();
-        if (grp && grp !== '未分组' && !order.includes(grp)) order.push(grp);
-        cur = null; return;
-      }
-      if (/^[#＃]/.test(s)) {
-        const name = s.replace(/^[#＃]+\s*/, '').trim() || '未命名';
-        if (!cats[name]) cats[name] = { phrases: [], min: 3, max: 6, group: grp };
-        cur = name; return;
-      }
-      if (cur) cats[cur].phrases.push(s);
-    });
-    return { cats, order };
-  }
-
-  function createDefaultAccountData(id, label, commentType, cap) {
-    const parsed = parseLib(LIB_TXT);
-    const firstCat = parsed.cats['PK刺激'] ? 'PK刺激' : Object.keys(parsed.cats)[0];
-    return {
-      accountId: id,
-      label: label,
-      enabled: true,
-      enableGiftThanks: true,
-      commentType: commentType || '常规氛围',
-      rateCapPerMin: cap || 18,
-      cur: firstCat,
-      curGroup: '*',
-      mode: 'random',
-      groupOrder: parsed.order,
-      cats: parsed.cats,
-      cfg: {
-        tz: 'local', amS: '11:50', amE: '15:00', pmS: '18:50', pmE: '00:30',
-        target: 0, cap: cap || 18, auto: false, manualOn: true,
-        manualMin: 12, manualMax: 18, everyMin: 5, everyMax: 10,
-        preGroups: ['常规', 'PK'], curPreGroup: '常规',
-        presets: [
-          { id: 'p_def_1', group: '常规', name: '暖场氛围', mode: 'range', r1: 12, r2: 16, dur: 0, cats: ['夸主播', '无属性', '太嗨了'] },
-          { id: 'p_def_2', group: 'PK', name: 'PK冲刺', mode: 'range', r1: 15, r2: 18, dur: 0, cats: ['PK刺激', '领先', '落后', '510总'] }
-        ],
-        overtime: true, manualLive: true, rotOn: false, autoResume: true,
-        scope: { type: 'cur', group: '', cats: [], preset: 'p_def_1' },
-        plan: { on: false, cur: 0, list: [{ name: '安排1', after: 'stop', segs: [] }] }
-      }
-    };
-  }
+  const DEFAULT_LIB = {
+    "氛围1": {
+      "夸主播": ["诶，你今天怎么这么好看，我刚刚都愣了一下", "突然发现你笑起来真的好好看哎", "这个状态也太能打了吧"],
+      "无属性": ["这个氛围感真的太舒服了", "看你直播心情都变好了"],
+      "太嗨了": ["你这直播间太嗨了，看完一整天的疲惫全没了", "这气氛绝了，跟着嗨起来"]
+    },
+    "关注": {
+      "关注": ["新进来的家人们点点关注不迷路", "左上角小关小注点一点"],
+      "关注迪": ["喜欢小迪的点个关注，天天都有好心情", "迪家军集合，点亮灯牌不迷路"]
+    },
+    "拉票1": {
+      "总榜": ["家人们看看总榜，一起往上冲一冲", "稳住总榜排名，迪家冲锋"],
+      "领先": ["目前领先稳住节奏，不要松懈", "保持住优势，继续加油"],
+      "落后": ["差一点点就追上了，家人们加把劲", "一人一票把分追回来"],
+      "缺榜": ["还差几位上榜大哥，有能力的家人们搭把手"]
+    }
+  };
 
   let state = {
-    apiUrl: 'https://multi-account-sync.giftlabbyu.workers.dev',
-    syncKey: '',
-    poll: true,
-    activeId: 'acc_1',
+    apiUrl: "https://multi-account-sync.giftlabbyu.workers.dev",
+    syncKey: "",
+    scopeMode: "custom_sub",
+    selectedBigCat: "氛围1",
+    selectedPreset: "默认轮播方案",
+    checkedSubCats: ["氛围1::夸主播", "关注::关注迪", "拉票1::总榜"],
+    globalR1: 12,
+    globalR2: 18,
+    phraseLib: JSON.parse(JSON.stringify(DEFAULT_LIB)),
     accounts: [
-      createDefaultAccountData('acc_1', '1号·主控氛围', '常规氛围', 18),
-      createDefaultAccountData('acc_2', '2号·PK打气', 'PK拉票', 16),
-      createDefaultAccountData('acc_3', '3号·送礼感谢', '礼物感谢', 18)
-    ]
+      { accountId: "acc_1", label: "1号·主控氛围", selected: true, enabled: true, sendMode: "real", commentType: "常规氛围", rateCapPerMin: 18, giftThanksEnabled: true, phrases: "小迪今晚状态超棒！\n迪家冲冲冲，氛围拉满！" },
+      { accountId: "acc_2", label: "2号·PK打气", selected: true, enabled: true, sendMode: "real", commentType: "PK拉票", rateCapPerMin: 16, giftThanksEnabled: false, phrases: "PK节奏稳住，迪家火力全开！\n上分上分，把气势打出来！" },
+      { accountId: "acc_3", label: "3号·送礼感谢", selected: true, enabled: true, sendMode: "real", commentType: "礼物感谢", rateCapPerMin: 18, giftThanksEnabled: true, phrases: "感谢家人们一路陪伴支持！\n送礼感谢安排得明明白白！" }
+    ],
+    runtimeMap: {}
   };
-  let remoteStatus = {};
-  let editMode = 'cat';
-  let editPreId = '';
 
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
-    if (saved && Array.isArray(saved.accounts) && saved.accounts.length) {
-      state = Object.assign(state, saved);
-    }
-  } catch (e) {}
+  function escapeHtml(s) {
+    return String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  }
+
+  function log(msg, cls = "") {
+    const d = new Date();
+    const ts = [d.getHours(), d.getMinutes(), d.getSeconds()].map(n => String(n).padStart(2, "0")).join(":");
+    const el = document.createElement("div");
+    el.innerHTML = `<span class="t-time">[${ts}]</span><span class="${cls}">${escapeHtml(msg)}</span>`;
+    $("console-log").appendChild(el);
+    $("console-log").scrollTop = $("console-log").scrollHeight;
+  }
 
   function saveLocal() {
-    localStorage.setItem(STORE_KEY, JSON.stringify(state));
+    state.apiUrl = $("api-url").value.trim().replace(/\/+$/, "");
+    state.syncKey = $("sync-key").value.trim();
+    state.scopeMode = $("scope-mode").value;
+    state.globalR1 = Number($("global-r1").value || 12);
+    state.globalR2 = Number($("global-r2").value || 18);
+    state.selectedPreset = $("global-preset").value.trim() || "默认轮播方案";
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      apiUrl: state.apiUrl,
+      syncKey: state.syncKey,
+      scopeMode: state.scopeMode,
+      selectedBigCat: state.selectedBigCat,
+      selectedPreset: state.selectedPreset,
+      checkedSubCats: state.checkedSubCats,
+      globalR1: state.globalR1,
+      globalR2: state.globalR2,
+      phraseLib: state.phraseLib,
+      accounts: state.accounts
+    }));
   }
 
-  function log(msg, color) {
-    const box = document.getElementById('sys-log');
-    const t = new Date().toTimeString().slice(0, 8);
-    const div = document.createElement('div');
-    div.style.color = color || '#cfd3e6';
-    div.textContent = `[${t}] ${msg}`;
-    box.appendChild(div);
-    box.scrollTop = box.scrollHeight;
+  function loadLocal() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      if (raw && typeof raw === "object") {
+        Object.assign(state, raw);
+      }
+    } catch (_) {}
+    $("api-url").value = state.apiUrl;
+    $("sync-key").value = state.syncKey;
+    $("scope-mode").value = state.scopeMode;
+    $("global-r1").value = state.globalR1;
+    $("global-r2").value = state.globalR2;
+    $("global-preset").value = state.selectedPreset;
   }
 
-  function curAcc() {
-    let a = state.accounts.find(x => x.accountId === state.activeId);
-    if (!a) { a = state.accounts[0]; state.activeId = a.accountId; }
-    return a;
-  }
+  function parseImportedText(rawText) {
+    let text = String(rawText || "");
+    const jsMatch = /LIB_TXT\s*=\s*`([\s\S]*?)`/.exec(text);
+    if (jsMatch) text = jsMatch[1];
 
-  function allText(acc) {
-    const out = [];
-    Object.keys(acc.cats).filter(n => !acc.cats[n].group).forEach(n => {
-      out.push('#' + n + '\n' + acc.cats[n].phrases.join('\n'));
-    });
-    acc.groupOrder.forEach(g => {
-      out.push('@' + g);
-      Object.keys(acc.cats).filter(n => acc.cats[n].group === g).forEach(n => {
-        out.push('#' + n + '\n' + acc.cats[n].phrases.join('\n'));
-      });
-    });
-    return out.join('\n\n');
-  }
+    const parsed = {};
+    let curBig = "默认大栏目";
+    let curSub = "默认小栏目";
 
-  function renderTabs() {
-    const wrap = document.getElementById('acc-tabs');
-    wrap.innerHTML = state.accounts.map(a => {
-      const st = remoteStatus[a.accountId] || {};
-      const online = st.status === 'running' || st.status === 'online' || st.online;
-      const active = a.accountId === state.activeId ? ' active' : '';
-      return `<button class="acc-tab${active}" data-id="${esc(a.accountId)}">
-        <span class="dot ${online ? 'on' : ''}"></span>
-        <span>${esc(a.label)}</span>
-        <small style="opacity:.65;font-weight:400;">(${esc(a.accountId)})</small>
-      </button>`;
-    }).join('');
-    wrap.querySelectorAll('.acc-tab').forEach(b => {
-      b.onclick = () => {
-        state.activeId = b.getAttribute('data-id');
-        editMode = 'cat';
-        editPreId = '';
-        saveLocal();
-        renderAll();
-      };
-    });
-  }
-
-  function renderWorkspace() {
-    const acc = curAcc();
-    const cf = acc.cfg;
-    const st = remoteStatus[acc.accountId] || {};
-    const curCat = acc.cats[acc.cur] || Object.values(acc.cats)[0];
-    if (!curCat) return;
-
-    const groups = acc.groupOrder || [];
-    const viewCats = Object.keys(acc.cats).filter(n => acc.curGroup === '*' || (acc.cats[n].group || '') === acc.curGroup);
-    if (!editPreId && cf.presets.length) editPreId = cf.presets[0].id;
-    const curPre = cf.presets.find(p => p.id === editPreId) || cf.presets[0] || null;
-    const planCur = cf.plan.list[cf.plan.cur] || cf.plan.list[0];
-
-    const panel = document.getElementById('acc-panel');
-    panel.innerHTML = `
-      <div class="workspace">
-        <!-- 顶部：账号属性 + 执行回执 + 遥控指令 -->
-        <div class="card span-2">
-          <div class="row" style="justify-content:space-between;">
-            <div class="row" style="margin:0;">
-              <b style="font-size:16px;color:var(--accent);">${esc(acc.label)}</b>
-              <span class="pill">${esc(acc.accountId)}</span>
-              <span class="badge-gift">大消3~5s·最高优先</span>
-            </div>
-            <div class="row" style="margin:0;">
-              <button class="go" id="w-sync">💾 保存并同步全部设置到云端</button>
-              <button class="warn" id="w-cmd-start">▶ 遥控开始</button>
-              <button id="w-cmd-stop">⏸ 遥控暂停</button>
-              <button id="w-del-acc" style="background:#4a2530;">删除此号</button>
-            </div>
-          </div>
-
-          <div class="row" style="margin-top:8px;">
-            <span>显示名:</span><input type="text" id="w-label" value="${esc(acc.label)}" style="width:130px;">
-            <span>1分上限:</span><input type="number" id="w-cap" min="1" max="60" value="${acc.rateCapPerMin}">
-            <label style="display:inline-flex;align-items:center;gap:4px;"><input type="checkbox" id="w-en" ${acc.enabled ? 'checked' : ''}> 启用该号</label>
-            <label style="display:inline-flex;align-items:center;gap:4px;"><input type="checkbox" id="w-gift" ${acc.enableGiftThanks ? 'checked' : ''}> 参与送礼感谢</label>
-          </div>
-
-          <div class="box-dark">
-            <div>近1分已发: <b>${st.recentMinCount ?? 0}</b> 条 ｜ 累计已发: <b>${st.totalSent ?? 0}</b> 条 ｜ 状态: <b>${esc(st.status || '待连接/离线')}</b></div>
-            <div style="color:#9aa0b4;margin-top:3px;">最近评论: ${esc(st.lastComment || '暂无')}</div>
-          </div>
-
-          <div class="row">
-            <input type="text" id="w-quick-txt" style="flex:1;min-width:180px;" placeholder="输入一条专属速加评论，直接发给 ${esc(acc.accountId)}...">
-            <button class="main" id="w-quick-send">⚡ 下发速加</button>
-          </div>
-        </div>
-
-        <!-- 左栏：短语库栏目 + 方案按钮 + 方案设置 + 间隔设置 -->
-        <div>
-          <details open>
-            <summary>📚 短语库栏目（大栏目 / 小栏目）</summary>
-            <div class="grps" id="w-groups">
-              <button class="grp-btn ${acc.curGroup === '*' ? 'on' : ''}" data-g="*">全部(${Object.keys(acc.cats).length})</button>
-              ${groups.map(g => `<button class="grp-btn ${acc.curGroup === g ? 'on' : ''}" data-g="${esc(g)}">${esc(g)}(${Object.keys(acc.cats).filter(n => acc.cats[n].group === g).length})</button>`).join('')}
-            </div>
-            <div class="cats" id="w-cats">
-              ${viewCats.map((n, i) => `<button class="cat-btn ${n === acc.cur ? 'on' : ''}" data-c="${esc(n)}">${i + 1}.${esc(n)}(${acc.cats[n].phrases.length})</button>`).join('')}
-            </div>
-          </details>
-
-          <details open>
-            <summary>🎯 方案按钮（点一下让该号立即按此方案跑）</summary>
-            <div class="grps" id="w-pbg">
-              ${cf.preGroups.map(g => `<button class="grp-btn ${g === cf.curPreGroup ? 'on' : ''}" data-pg="${esc(g)}">${esc(g)}</button>`).join('')}
-            </div>
-            <div class="cats" id="w-pbs">
-              ${cf.presets.filter(p => p.group === cf.curPreGroup).map(p => `<button class="cat-btn" data-runpre="${esc(p.id)}">▶ ${esc(p.name)}</button>`).join('')}
-            </div>
-          </details>
-
-          <details>
-            <summary>⚙️ 方案设置（含批量改速）</summary>
-            <div class="row">
-              <span>大方案</span>
-              <select id="w-pgsel">${cf.preGroups.map(g => `<option value="${esc(g)}" ${g === cf.curPreGroup ? 'selected' : ''}>${esc(g)}</option>`).join('')}</select>
-              <button class="go" id="w-pgnew">添加</button>
-              <button id="w-pgdel">删除</button>
-            </div>
-            <div class="row">
-              <span>小方案</span>
-              <select id="w-prsel">${cf.presets.filter(p => p.group === cf.curPreGroup).map(p => `<option value="${esc(p.id)}" ${curPre && p.id === curPre.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select>
-              <button class="go" id="w-prnew">添加</button>
-              <button id="w-prren">改名</button>
-              <button id="w-prdel">删除</button>
-            </div>
-            ${curPre ? `
-              <div class="row">
-                <span>速度</span>
-                <select id="w-prmode">
-                  <option value="range" ${curPre.mode === 'range' ? 'selected' : ''}>区间速度</option>
-                  <option value="target" ${curPre.mode === 'target' ? 'selected' : ''}>按目标控速</option>
-                </select>
-                <input type="number" id="w-pr1" step="0.5" value="${curPre.r1 || 12}"> ~
-                <input type="number" id="w-pr2" step="0.5" value="${curPre.r2 || 18}"> 条/分
-              </div>
-              <div class="row">
-                <span>发送时长</span>
-                <input type="number" id="w-prdur" value="${curPre.dur || ''}" placeholder="留空"> 分钟（留空=到下播）
-              </div>
-              <div class="sc-box" id="w-prcats">
-                ${Object.keys(acc.cats).map(n => `<label><input type="checkbox" data-cn="${esc(n)}" ${curPre.cats.includes(n) ? 'checked' : ''}> ${esc(n)}</label>`).join('')}
-              </div>
-            ` : ''}
-            <div class="row" style="border-top:1px solid #2b2c3d;padding-top:8px;">
-              <b>批量调方案速度：</b>
-              <input type="number" id="w-bp1" value="12"> ~ <input type="number" id="w-bp2" value="18"> 条/分
-              <button class="go" id="w-bpapply">应用到全部区间方案</button>
-            </div>
-          </details>
-
-          <details open>
-            <summary>⏱️ 间隔设置</summary>
-            <div class="row">
-              <span>当前栏目间隔</span>
-              <input type="number" id="w-min" step="0.1" value="${curCat.min}"> ~
-              <input type="number" id="w-max" step="0.1" value="${curCat.max}"> 秒
-              <select id="w-mode">
-                <option value="random" ${acc.mode === 'random' ? 'selected' : ''}>随机取词</option>
-                <option value="seq" ${acc.mode === 'seq' ? 'selected' : ''}>顺序取词</option>
-              </select>
-            </div>
-            <div class="row">
-              <span>批量调整</span>
-              <select id="w-bscope">
-                <option value="all">全部栏目</option>
-                <option value="grp">当前大栏目</option>
-              </select>
-              <input type="number" id="w-bmin" step="0.1" value="3"> ~
-              <input type="number" id="w-bmax" step="0.1" value="6"> 秒
-              <button class="go" id="w-bapply">应用</button>
-            </div>
-          </details>
-        </div>
-
-        <!-- 右栏：目标与速度 + 整场安排 + 短语编辑与配置包 -->
-        <div>
-          <details open>
-            <summary>🚀 目标与速度（核心控速）</summary>
-            <div class="row">
-              <span>月目标</span><input type="number" id="w-target" step="100" value="${cf.target || 0}" style="width:86px;"> 条
-              <span>1分钟上限</span><input type="number" id="w-cap2" min="1" max="60" value="${cf.cap}"> 条
-            </div>
-            <div class="row"><label><input type="checkbox" id="w-auto" ${cf.auto ? 'checked' : ''}> 按目标自动控速（开启后按控速范围/方案运行）</label></div>
-            <div class="row">
-              <label><input type="checkbox" id="w-manual" ${cf.manualOn ? 'checked' : ''}> 手动指定速度</label>
-              每分钟 <input type="number" id="w-mr1" step="0.5" value="${cf.manualMin}"> ~ <input type="number" id="w-mr2" step="0.5" value="${cf.manualMax}"> 条
-            </div>
-            <div class="row">
-              每 <input type="number" id="w-ev1" value="${cf.everyMin}"> ~ <input type="number" id="w-ev2" value="${cf.everyMax}"> 分钟内随机换一次目标
-            </div>
-            <div class="row"><label><input type="checkbox" id="w-over" ${cf.overtime ? 'checked' : ''}> 超过直播时间继续运行（直到下播）</label></div>
-            <div class="row"><label><input type="checkbox" id="w-manlive" ${cf.manualLive ? 'checked' : ''}> 手动速度只在直播时段发送</label></div>
-            <div class="row"><label><input type="checkbox" id="w-rot" ${cf.rotOn ? 'checked' : ''}> 随机轮换间隔（每5~10分钟，3~7秒）</label></div>
-            <div class="row"><label><input type="checkbox" id="w-resume" ${cf.autoResume ? 'checked' : ''}> 页面刷新后自动恢复运行</label></div>
-            <div class="row">
-              <span>控速范围</span>
-              <select id="w-sctype">
-                <option value="cur" ${cf.scope.type === 'cur' ? 'selected' : ''}>当前栏目</option>
-                <option value="group" ${cf.scope.type === 'group' ? 'selected' : ''}>某个大栏目</option>
-                <option value="preset" ${cf.scope.type === 'preset' ? 'selected' : ''}>栏目方案</option>
-              </select>
-              <select id="w-scgrp" style="${cf.scope.type === 'group' ? '' : 'display:none;'}">
-                ${groups.map(g => `<option value="${esc(g)}" ${cf.scope.group === g ? 'selected' : ''}>${esc(g)}</option>`).join('')}
-              </select>
-              <select id="w-scpre" style="${cf.scope.type === 'preset' ? '' : 'display:none;'}">
-                ${cf.presets.map(p => `<option value="${esc(p.id)}" ${cf.scope.preset === p.id ? 'selected' : ''}>${esc(p.group + '·' + p.name)}</option>`).join('')}
-              </select>
-            </div>
-            <div class="row">
-              <span>午场</span><input type="text" id="w-amS" value="${esc(cf.amS)}" style="width:72px;"> ~ <input type="text" id="w-amE" value="${esc(cf.amE)}" style="width:72px;">
-              <span>晚场</span><input type="text" id="w-pmS" value="${esc(cf.pmS)}" style="width:72px;"> ~ <input type="text" id="w-pmE" value="${esc(cf.pmE)}" style="width:72px;">
-            </div>
-          </details>
-
-          <details>
-            <summary>📅 整场安排</summary>
-            <div class="row"><label><input type="checkbox" id="w-plon" ${cf.plan.on ? 'checked' : ''}> 启用整场安排</label></div>
-            <div class="row">
-              <span>跑完后</span>
-              <select id="w-plafter">
-                <option value="stop" ${planCur.after === 'stop' ? 'selected' : ''}>自动停止</option>
-                <option value="loop" ${planCur.after === 'loop' ? 'selected' : ''}>从头循环</option>
-                <option value="hold" ${planCur.after === 'hold' ? 'selected' : ''}>保持最后一段</option>
-              </select>
-              <button class="go" id="w-pladd">+ 添加一段</button>
-              <button id="w-plrest">+ 休息一段</button>
-            </div>
-            <div id="w-plsegs">
-              ${planCur.segs.map((sg, idx) => `
-                <div class="seg-row" data-si="${idx}">
-                  <b>${idx + 1}.</b>
-                  <select class="sg-s">
-                    <option value="">控速范围</option>
-                    ${cf.presets.map(p => `<option value="${esc(p.id)}" ${sg.s === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}
-                  </select>
-                  <select class="sg-mode">
-                    <option value="range" ${sg.mode === 'range' ? 'selected' : ''}>区间速度</option>
-                    <option value="target" ${sg.mode === 'target' ? 'selected' : ''}>按目标</option>
-                    <option value="rest" ${sg.mode === 'rest' ? 'selected' : ''}>休息</option>
-                  </select>
-                  ${sg.mode === 'range' ? `<input type="number" class="sg-r1" value="${sg.r1}">~<input type="number" class="sg-r2" value="${sg.r2}">条/分` : ''}
-                  ${sg.end ? '' : `<input type="number" class="sg-m" value="${sg.m}">分`}
-                  <label><input type="checkbox" class="sg-end" ${sg.end ? 'checked' : ''}>到下播</label>
-                  <button data-delseg="${idx}" style="padding:3px 8px;">×</button>
-                </div>
-              `).join('') || '<div class="tip">暂无分段，点击上方按钮添加</div>'}
-            </div>
-          </details>
-
-          <details open>
-            <summary>✍️ 短语编辑 / 栏目管理 / 跨号复制</summary>
-            <div class="row">
-              <span>当前栏目：<b>${esc(acc.cur)}</b>（${curCat.phrases.length}条）</span>
-              <button id="w-cat-new">+ 新栏目</button>
-              <button id="w-cat-ren">改名</button>
-              <button id="w-cat-del">删栏目</button>
-            </div>
-            <textarea id="w-edit" style="width:100%;height:150px;resize:vertical;">${esc(editMode === 'cat' ? curCat.phrases.join('\n') : allText(acc))}</textarea>
-            <div class="row" style="margin-top:6px;">
-              <button class="go" id="w-save-edit">保存短语修改</button>
-              <button id="w-switch-edit">${editMode === 'cat' ? '批量编辑全部(@/#)' : '回到单栏目编辑'}</button>
-              <button id="w-reset-lib">恢复默认12栏目库</button>
-            </div>
-            <div class="row" style="border-top:1px solid #2b2c3d;padding-top:8px;">
-              <span>复制当前账号整套配置到：</span>
-              <select id="w-copy-target">
-                ${state.accounts.filter(x => x.accountId !== acc.accountId).map(x => `<option value="${esc(x.accountId)}">${esc(x.label)} (${esc(x.accountId)})</option>`).join('')}
-              </select>
-              <button class="blue" id="w-copy-btn">一键复制过去</button>
-            </div>
-          </details>
-        </div>
-      </div>
-    `;
-
-    bindWorkspaceEvents(acc);
-  }
-
-  function bindWorkspaceEvents(acc) {
-    const cf = acc.cfg;
-    const $ = id => document.getElementById(id);
-
-    // 切换大栏目 / 小栏目
-    document.querySelectorAll('#w-groups .grp-btn').forEach(b => {
-      b.onclick = () => {
-        acc.curGroup = b.getAttribute('data-g');
-        const list = Object.keys(acc.cats).filter(n => acc.curGroup === '*' || acc.cats[n].group === acc.curGroup);
-        if (list.length && !list.includes(acc.cur)) acc.cur = list[0];
-        saveLocal(); renderWorkspace();
-      };
-    });
-    document.querySelectorAll('#w-cats .cat-btn').forEach(b => {
-      b.onclick = () => {
-        acc.cur = b.getAttribute('data-c');
-        saveLocal(); renderWorkspace();
-      };
-    });
-
-    // 方案按钮
-    document.querySelectorAll('#w-pbg .grp-btn').forEach(b => {
-      b.onclick = () => { cf.curPreGroup = b.getAttribute('data-pg'); editPreId = ''; saveLocal(); renderWorkspace(); };
-    });
-    document.querySelectorAll('#w-pbs .cat-btn').forEach(b => {
-      b.onclick = () => {
-        const pid = b.getAttribute('data-runpre');
-        const pre = cf.presets.find(p => p.id === pid);
-        if (!pre) return;
-        sendCommand(acc.accountId, { act: 'preset', name: pre.name });
-      };
-    });
-
-    // 方案设置
-    if ($('w-pgsel')) $('w-pgsel').onchange = () => { cf.curPreGroup = $('w-pgsel').value; editPreId = ''; saveLocal(); renderWorkspace(); };
-    if ($('w-pgnew')) $('w-pgnew').onclick = () => {
-      const n = (prompt('新大方案名称：') || '').trim();
-      if (!n || cf.preGroups.includes(n)) return;
-      cf.preGroups.push(n); cf.curPreGroup = n; saveLocal(); renderWorkspace();
-    };
-    if ($('w-pgdel')) $('w-pgdel').onclick = () => {
-      if (cf.preGroups.length <= 1) return alert('至少保留一个大方案');
-      const g = cf.curPreGroup;
-      cf.preGroups = cf.preGroups.filter(x => x !== g);
-      cf.presets = cf.presets.filter(p => p.group !== g);
-      cf.curPreGroup = cf.preGroups[0]; editPreId = ''; saveLocal(); renderWorkspace();
-    };
-    if ($('w-prsel')) $('w-prsel').onchange = () => { editPreId = $('w-prsel').value; renderWorkspace(); };
-    if ($('w-prnew')) $('w-prnew').onclick = () => {
-      const n = (prompt('新小方案名称：') || '').trim();
-      if (!n) return;
-      const id = 'p_' + Date.now();
-      cf.presets.push({ id, group: cf.curPreGroup, name: n, mode: 'range', r1: 12, r2: 18, dur: 0, cats: [acc.cur] });
-      editPreId = id; saveLocal(); renderWorkspace();
-    };
-    if ($('w-prren')) $('w-prren').onclick = () => {
-      const p = cf.presets.find(x => x.id === editPreId);
-      if (!p) return;
-      const n = (prompt('改名为：', p.name) || '').trim();
-      if (n) { p.name = n; saveLocal(); renderWorkspace(); }
-    };
-    if ($('w-prdel')) $('w-prdel').onclick = () => {
-      cf.presets = cf.presets.filter(x => x.id !== editPreId);
-      editPreId = ''; saveLocal(); renderWorkspace();
-    };
-    const syncPreEdit = () => {
-      const p = cf.presets.find(x => x.id === editPreId);
-      if (!p) return;
-      p.mode = $('w-prmode').value;
-      p.r1 = Math.max(0.5, Number($('w-pr1').value) || 12);
-      p.r2 = Math.max(p.r1, Number($('w-pr2').value) || p.r1);
-      p.dur = Math.max(0, Number($('w-prdur').value) || 0);
-      p.cats = Array.from(document.querySelectorAll('#w-prcats input:checked')).map(x => x.getAttribute('data-cn'));
-      saveLocal();
-    };
-    ['w-prmode','w-pr1','w-pr2','w-prdur','w-prcats'].forEach(id => { if ($(id)) $(id).onchange = syncPreEdit; });
-    if ($('w-bpapply')) $('w-bpapply').onclick = () => {
-      const r1 = Math.max(0.5, Number($('w-bp1').value) || 12);
-      const r2 = Math.max(r1, Number($('w-bp2').value) || r1);
-      cf.presets.forEach(p => { if (p.mode !== 'target') { p.r1 = r1; p.r2 = r2; } });
-      saveLocal(); renderWorkspace();
-      log(`已将 [${acc.accountId}] 全部区间方案调速为 ${r1}~${r2} 条/分`, '#7ef2a9');
-    };
-
-    // 间隔设置
-    $('w-min').onchange = $('w-max').onchange = () => {
-      const c = acc.cats[acc.cur];
-      c.min = Math.max(MIN_GAP, Number($('w-min').value) || 3);
-      c.max = Math.max(c.min, Number($('w-max').value) || 6);
-      saveLocal();
-    };
-    $('w-mode').onchange = () => { acc.mode = $('w-mode').value; saveLocal(); };
-    $('w-bapply').onclick = () => {
-      const lo = Math.max(MIN_GAP, Number($('w-bmin').value) || 3);
-      const hi = Math.max(lo, Number($('w-bmax').value) || 6);
-      const sc = $('w-bscope').value;
-      Object.keys(acc.cats).forEach(n => {
-        if (sc === 'all' || acc.curGroup === '*' || acc.cats[n].group === acc.curGroup) {
-          acc.cats[n].min = lo; acc.cats[n].max = hi;
-        }
-      });
-      saveLocal(); renderWorkspace();
-      log(`已将 [${acc.accountId}] 间隔批量调整为 ${lo}~${hi} 秒`, '#7ef2a9');
-    };
-
-    // 目标与速度
-    $('w-target').onchange = () => { cf.target = Math.max(0, Number($('w-target').value) || 0); saveLocal(); };
-    $('w-cap2').onchange = () => { cf.cap = acc.rateCapPerMin = Math.min(60, Math.max(1, Number($('w-cap2').value) || 15)); saveLocal(); renderWorkspace(); };
-    $('w-auto').onchange = () => { cf.auto = $('w-auto').checked; saveLocal(); };
-    $('w-manual').onchange = () => { cf.manualOn = $('w-manual').checked; saveLocal(); };
-    $('w-mr1').onchange = $('w-mr2').onchange = () => {
-      cf.manualMin = Math.max(0.5, Number($('w-mr1').value) || 12);
-      cf.manualMax = Math.max(cf.manualMin, Number($('w-mr2').value) || cf.manualMin);
-      saveLocal();
-    };
-    $('w-ev1').onchange = $('w-ev2').onchange = () => {
-      cf.everyMin = Math.max(1, Number($('w-ev1').value) || 5);
-      cf.everyMax = Math.max(cf.everyMin, Number($('w-ev2').value) || 10);
-      saveLocal();
-    };
-    $('w-over').onchange = () => { cf.overtime = $('w-over').checked; saveLocal(); };
-    $('w-manlive').onchange = () => { cf.manualLive = $('w-manlive').checked; saveLocal(); };
-    $('w-rot').onchange = () => { cf.rotOn = $('w-rot').checked; saveLocal(); };
-    $('w-resume').onchange = () => { cf.autoResume = $('w-resume').checked; saveLocal(); };
-    $('w-sctype').onchange = () => { cf.scope.type = $('w-sctype').value; saveLocal(); renderWorkspace(); };
-    $('w-scgrp').onchange = () => { cf.scope.group = $('w-scgrp').value; saveLocal(); };
-    $('w-scpre').onchange = () => { cf.scope.preset = $('w-scpre').value; saveLocal(); };
-    ['amS','amE','pmS','pmE'].forEach(k => {
-      $('w-' + k).onchange = () => { cf[k] = $('w-' + k).value.trim(); saveLocal(); };
-    });
-
-    // 整场安排
-    const planCur = cf.plan.list[cf.plan.cur] || cf.plan.list[0];
-    $('w-plon').onchange = () => { cf.plan.on = $('w-plon').checked; if (cf.plan.on) cf.auto = true; saveLocal(); renderWorkspace(); };
-    $('w-plafter').onchange = () => { planCur.after = $('w-plafter').value; saveLocal(); };
-    $('w-pladd').onclick = () => { planCur.segs.push({ s: '', mode: 'range', r1: 12, r2: 18, m: 15, end: false }); saveLocal(); renderWorkspace(); };
-    $('w-plrest').onclick = () => { planCur.segs.push({ s: '', mode: 'rest', r1: 12, r2: 18, m: 5, end: false }); saveLocal(); renderWorkspace(); };
-    document.querySelectorAll('#w-plsegs .seg-row').forEach(row => {
-      const idx = Number(row.getAttribute('data-si'));
-      row.onchange = () => {
-        const sg = planCur.segs[idx];
-        sg.s = row.querySelector('.sg-s').value;
-        sg.mode = row.querySelector('.sg-mode').value;
-        const r1 = row.querySelector('.sg-r1'), r2 = row.querySelector('.sg-r2'), m = row.querySelector('.sg-m');
-        if (r1) sg.r1 = Number(r1.value) || 12;
-        if (r2) sg.r2 = Number(r2.value) || sg.r1;
-        if (m) sg.m = Number(m.value) || 5;
-        sg.end = row.querySelector('.sg-end').checked;
-        saveLocal(); renderWorkspace();
-      };
-    });
-    document.querySelectorAll('[data-delseg]').forEach(b => {
-      b.onclick = () => { planCur.segs.splice(Number(b.getAttribute('data-delseg')), 1); saveLocal(); renderWorkspace(); };
-    });
-
-    // 短语编辑 & 栏目管理 & 跨号复制
-    $('w-cat-new').onclick = () => {
-      const n = (prompt('新栏目名称：') || '').trim();
-      if (!n || acc.cats[n]) return;
-      const g = acc.curGroup === '*' ? (acc.cats[acc.cur].group || '') : acc.curGroup;
-      acc.cats[n] = { phrases: [], min: 3, max: 6, group: g };
-      acc.cur = n; editMode = 'cat'; saveLocal(); renderWorkspace();
-    };
-    $('w-cat-ren').onclick = () => {
-      const oldN = acc.cur;
-      const n = (prompt('把栏目改名为：', oldN) || '').trim();
-      if (!n || n === oldN || acc.cats[n]) return;
-      acc.cats[n] = acc.cats[oldN]; delete acc.cats[oldN]; acc.cur = n;
-      saveLocal(); renderWorkspace();
-    };
-    $('w-cat-del').onclick = () => {
-      const keys = Object.keys(acc.cats);
-      if (keys.length <= 1) return alert('至少保留一个栏目');
-      delete acc.cats[acc.cur];
-      acc.cur = Object.keys(acc.cats)[0]; saveLocal(); renderWorkspace();
-    };
-    $('w-switch-edit').onclick = () => { editMode = editMode === 'cat' ? 'all' : 'cat'; renderWorkspace(); };
-    $('w-save-edit').onclick = () => {
-      const raw = $('w-edit').value;
-      if (editMode === 'cat') {
-        acc.cats[acc.cur].phrases = raw.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
-        saveLocal(); renderWorkspace();
-        log(`已保存 [${acc.accountId}] 栏目「${acc.cur}」短语`, '#7ef2a9');
+    text.split(/\r?\n/).forEach(line => {
+      const s = line.trim();
+      if (!s) return;
+      if (s.startsWith("@")) {
+        curBig = s.slice(1).trim() || "默认大栏目";
+        if (!parsed[curBig]) parsed[curBig] = {};
+      } else if (s.startsWith("#")) {
+        curSub = s.slice(1).trim() || "默认小栏目";
+        if (!parsed[curBig]) parsed[curBig] = {};
+        if (!parsed[curBig][curSub]) parsed[curBig][curSub] = [];
       } else {
-        const p = parseLib(raw);
-        if (Object.keys(p.cats).length) {
-          acc.cats = p.cats; acc.groupOrder = p.order;
-          if (!acc.cats[acc.cur]) acc.cur = Object.keys(acc.cats)[0];
-          saveLocal(); renderWorkspace();
-          log(`已批量保存 [${acc.accountId}] 全部短语库`, '#7ef2a9');
+        if (s.startsWith("//") || s.startsWith("const ") || s.startsWith("function ") || s.startsWith("let ") || s.startsWith("var ")) return;
+        if (!parsed[curBig]) parsed[curBig] = {};
+        if (!parsed[curBig][curSub]) parsed[curBig][curSub] = [];
+        if (!parsed[curBig][curSub].includes(s)) {
+          parsed[curBig][curSub].push(s);
         }
       }
-    };
-    $('w-reset-lib').onclick = () => {
-      if (!confirm('确定恢复为默认12栏目短语库？')) return;
-      const p = parseLib(LIB_TXT);
-      acc.cats = p.cats; acc.groupOrder = p.order; acc.cur = Object.keys(p.cats)[0];
-      saveLocal(); renderWorkspace();
-    };
-    if ($('w-copy-btn')) $('w-copy-btn').onclick = () => {
-      const tid = $('w-copy-target').value;
-      const target = state.accounts.find(x => x.accountId === tid);
-      if (!target) return;
-      target.cats = clone(acc.cats);
-      target.groupOrder = clone(acc.groupOrder);
-      target.cur = acc.cur;
-      target.curGroup = acc.curGroup;
-      target.cfg = clone(acc.cfg);
-      saveLocal(); renderTabs();
-      log(`已将 [${acc.label}] 的整套短语库、方案与整场安排复制给 [${target.label}]`, '#7ef2a9');
-    };
-
-    // 顶部保存同步 & 遥控指令
-    $('w-label').onchange = () => { acc.label = $('w-label').value.trim() || acc.accountId; saveLocal(); renderTabs(); };
-    $('w-cap').onchange = () => { acc.rateCapPerMin = cf.cap = Math.min(60, Math.max(1, Number($('w-cap').value) || 18)); saveLocal(); renderWorkspace(); };
-    $('w-en').onchange = () => { acc.enabled = $('w-en').checked; saveLocal(); };
-    $('w-gift').onchange = () => { acc.enableGiftThanks = $('w-gift').checked; saveLocal(); };
-
-    $('w-sync').onclick = () => syncAccountConfig(acc);
-    $('w-cmd-start').onclick = () => sendCommand(acc.accountId, { act: 'start' });
-    $('w-cmd-stop').onclick = () => sendCommand(acc.accountId, { act: 'stop' });
-    $('w-quick-send').onclick = () => {
-      const txt = $('w-quick-txt').value.trim();
-      if (!txt) return;
-      $('w-quick-txt').value = '';
-      sendCommand(acc.accountId, { act: 'quick_add', text: txt });
-    };
-    $('w-del-acc').onclick = () => {
-      if (state.accounts.length <= 1) return alert('至少保留一个账号槽位');
-      if (!confirm(`确定移除账号槽位「${acc.label}」？`)) return;
-      state.accounts = state.accounts.filter(x => x.accountId !== acc.accountId);
-      state.activeId = state.accounts[0].accountId;
-      saveLocal(); renderAll();
-    };
+    });
+    return parsed;
   }
 
-  function apiBase() { return document.getElementById('api-url').value.trim().replace(/\/+$/, ''); }
-  function syncKey() { return document.getElementById('sync-key').value.trim(); }
+  function renderScopeBox() {
+    const mode = $("scope-mode").value;
+    const extra = $("scope-extra");
+    const box = $("scope-cat-container");
 
-  async function syncAccountConfig(acc) {
-    const base = apiBase(), key = syncKey();
-    if (!base || !key) return log('同步失败：请先填写接口地址和访问暗号', '#ff8fa3');
-    state.apiUrl = base; state.syncKey = key; saveLocal();
-    const curCat = acc.cats[acc.cur] || Object.values(acc.cats)[0];
-    const payload = {
+    const bigCats = Object.keys(state.phraseLib);
+    let totalSub = 0, totalLines = 0;
+    bigCats.forEach(b => {
+      const subs = Object.keys(state.phraseLib[b] || {});
+      totalSub += subs.length;
+      subs.forEach(s => { totalLines += (state.phraseLib[b][s] || []).length; });
+    });
+    $("lib-stat-badge").textContent = `共 ${bigCats.length} 大类 / ${totalSub} 小类 / ${totalLines} 条`;
+
+    if (mode === "big_cat") {
+      extra.style.display = "inline-block";
+      extra.innerHTML = bigCats.map(b => `<option value="${escapeHtml(b)}" ${state.selectedBigCat === b ? "selected" : ""}>${escapeHtml(b)}</option>`).join("");
+      extra.onchange = () => { state.selectedBigCat = extra.value; saveLocal(); };
+      box.style.display = "none";
+    } else if (mode === "preset") {
+      extra.style.display = "inline-block";
+      extra.innerHTML = `<option value="${escapeHtml(state.selectedPreset)}">${escapeHtml(state.selectedPreset)}</option>`;
+      box.style.display = "none";
+    } else if (mode === "custom_sub") {
+      extra.style.display = "none";
+      box.style.display = "block";
+      const checkedSet = new Set(state.checkedSubCats || []);
+      box.innerHTML = bigCats.map(b => {
+        const subs = Object.keys(state.phraseLib[b] || {});
+        const itemsHtml = subs.map(s => {
+          const key = `${b}::${s}`;
+          const cnt = (state.phraseLib[b][s] || []).length;
+          return `<label class="sub-cat-item"><input type="checkbox" data-subkey="${escapeHtml(key)}" ${checkedSet.has(key) ? "checked" : ""}/> ${escapeHtml(s)}(${cnt})</label>`;
+        }).join("");
+        return `<div class="big-cat-title">${escapeHtml(b)}</div><div class="sub-cat-grid">${itemsHtml}</div>`;
+      }).join("") || `<div class="tip-muted">暂无栏目，请点击右上角导入 .txt 或 .js 短语库</div>`;
+
+      box.querySelectorAll("input[data-subkey]").forEach(chk => {
+        chk.onchange = () => {
+          const s = new Set(state.checkedSubCats || []);
+          if (chk.checked) s.add(chk.dataset.subkey);
+          else s.delete(chk.dataset.subkey);
+          state.checkedSubCats = Array.from(s);
+          saveLocal();
+        };
+      });
+    } else {
+      extra.style.display = "none";
+      box.style.display = "none";
+    }
+  }
+
+  async function apiReq(path, method = "GET", body = null) {
+    saveLocal();
+    if (!state.apiUrl) throw new Error("请先填写云端接口地址");
+    const headers = { "Content-Type": "application/json" };
+    if (state.syncKey) {
+      headers["X-Sync-Key"] = state.syncKey;
+      headers["Authorization"] = "Bearer " + state.syncKey;
+    }
+    const opts = { method, headers };
+    if (body) opts.body = JSON.stringify(body);
+    const res = await fetch(`${state.apiUrl}${path}`, opts);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || data.ok === false) {
+      throw new Error(data.message || data.error || `HTTP ${res.status}`);
+    }
+    return data;
+  }
+
+  function updateSelCount() {
+    const cnt = state.accounts.filter(a => a.selected).length;
+    $("acc-sel-count").textContent = `已选 ${cnt} / ${state.accounts.length} 个账号`;
+  }
+
+  function renderCards() {
+    const grid = $("accounts-grid");
+    grid.innerHTML = "";
+    updateSelCount();
+
+    state.accounts.forEach((acc, idx) => {
+      const rt = state.runtimeMap[acc.accountId] || {};
+      const alive = rt.updatedAt && (Date.now() - rt.updatedAt < 30000);
+      const card = document.createElement("div");
+      card.className = `acc-card ${acc.selected ? "selected" : ""}`;
+
+      card.innerHTML = `
+        <div class="acc-head">
+          <div class="row">
+            <input type="checkbox" data-field="selected" data-idx="${idx}" ${acc.selected ? "checked" : ""} title="勾选纳入批量控制" style="width:16px;height:16px;accent-color:#3b82f6" />
+            <span class="acc-title">${escapeHtml(acc.label || acc.accountId)}</span>
+            <span class="badge">${escapeHtml(acc.accountId)}</span>
+          </div>
+          <span class="badge ${alive ? "ok" : ""}">${alive ? "执行端在线" : "待绑定/离线"}</span>
+        </div>
+
+        <div class="row">
+          <span>显示名:</span>
+          <input type="text" data-field="label" data-idx="${idx}" value="${escapeHtml(acc.label)}" style="width:105px" />
+          <span>发送模式:</span>
+          <select data-field="sendMode" data-idx="${idx}">
+            <option value="real" ${acc.sendMode === "real" ? "selected" : ""}>真实发送</option>
+            <option value="dry" ${acc.sendMode === "dry" ? "selected" : ""}>仅填入(测试)</option>
+          </select>
+          <span>1分上限:</span>
+          <input type="number" data-field="rateCapPerMin" data-idx="${idx}" value="${Number(acc.rateCapPerMin || 18)}" min="1" max="60" />
+        </div>
+
+        <div class="row">
+          <label><input type="checkbox" data-field="enabled" data-idx="${idx}" ${acc.enabled ? "checked" : ""} /> 启用该号</label>
+          <label><input type="checkbox" data-field="giftThanksEnabled" data-idx="${idx}" ${acc.giftThanksEnabled ? "checked" : ""} /> 参与送礼感谢</label>
+          <span class="badge vip">大消3~5s·最高优先</span>
+        </div>
+
+        <div class="row" style="margin-bottom:0"><span>专属补充短语（每行一条）:</span></div>
+        <textarea rows="2" data-field="phrases" data-idx="${idx}">${escapeHtml(acc.phrases || "")}</textarea>
+
+        <div class="row">
+          <button class="go" data-act="save" data-idx="${idx}">保存并同步</button>
+          <button data-act="resume" data-idx="${idx}">▶ 启动</button>
+          <button data-act="pause" data-idx="${idx}">⏹ 停止</button>
+        </div>
+
+        <div class="row">
+          <input type="text" id="quick-txt-${idx}" placeholder="输入速加短语，发给 ${escapeHtml(acc.accountId)}..." style="flex:1;min-width:140px" />
+          <button class="primary" data-act="quick" data-idx="${idx}">下发速加</button>
+        </div>
+
+        <div class="status-box">
+          <div>近1分已发: <b>${rt.sent1m ?? 0}</b> 条 | 累计: <b>${rt.sentTotal ?? 0}</b> 条 | 状态: <b>${escapeHtml(rt.status || "未上报")}</b></div>
+          <div>最近动态: ${escapeHtml(rt.lastText || "暂无")}</div>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+
+    grid.querySelectorAll("[data-field]").forEach(el => {
+      const idx = Number(el.dataset.idx);
+      const field = el.dataset.field;
+      const handler = () => {
+        if (el.type === "checkbox") state.accounts[idx][field] = el.checked;
+        else if (el.type === "number") state.accounts[idx][field] = Number(el.value || 18);
+        else state.accounts[idx][field] = el.value;
+        saveLocal();
+        if (field === "selected") renderCards();
+      };
+      el.addEventListener("change", handler);
+      if (el.tagName === "INPUT" && el.type !== "checkbox") el.addEventListener("input", handler);
+    });
+
+    grid.querySelectorAll("button[data-act]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const idx = Number(btn.dataset.idx);
+        const act = btn.dataset.act;
+        const acc = state.accounts[idx];
+        try {
+          if (act === "save") {
+            await syncOneAccount(acc);
+            log(`已同步 [${acc.accountId}] 配置与当前控速范围`, "t-ok");
+          } else if (act === "pause" || act === "resume") {
+            const cmdType = act === "pause" ? "stop" : "start";
+            await apiReq("/api/command", "POST", { accountId: acc.accountId, act: cmdType });
+            log(`已向 [${acc.accountId}] 下发 ${cmdType === "start" ? "启动" : "停止"} 指令`, "t-ok");
+          } else if (act === "quick") {
+            const inputEl = $(`quick-txt-${idx}`);
+            const text = (inputEl && inputEl.value || "").trim();
+            if (!text) return log(`请先为 [${acc.accountId}] 输入速加内容`, "t-warn");
+            await apiReq("/api/command", "POST", { accountId: acc.accountId, act: "quick_add", text });
+            inputEl.value = "";
+            log(`已向 [${acc.accountId}] 下发速加：${text}`, "t-ok");
+          }
+        } catch (err) {
+          log(`操作失败 [${acc.accountId}]：${err.message}`, "t-err");
+        }
+      });
+    });
+  }
+
+  function buildScopePhrases() {
+    const mode = state.scopeMode;
+    const out = [];
+    if (mode === "big_cat") {
+      const subObj = state.phraseLib[state.selectedBigCat] || {};
+      Object.values(subObj).forEach(arr => out.push(...arr));
+    } else if (mode === "custom_sub") {
+      (state.checkedSubCats || []).forEach(key => {
+        const [b, s] = key.split("::");
+        if (state.phraseLib[b] && state.phraseLib[b][s]) {
+          out.push(...state.phraseLib[b][s]);
+        }
+      });
+    } else {
+      Object.values(state.phraseLib).forEach(subObj => {
+        Object.values(subObj).forEach(arr => out.push(...arr));
+      });
+    }
+    return Array.from(new Set(out));
+  }
+
+  async function syncOneAccount(acc) {
+    const personal = String(acc.phrases || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    const scopeList = buildScopePhrases();
+    const mergedPhrases = Array.from(new Set([...personal, ...scopeList]));
+    await apiReq("/api/account/config", "POST", {
       accountId: acc.accountId,
       label: acc.label,
       enabled: acc.enabled,
-      enableGiftThanks: acc.enableGiftThanks,
-      commentType: acc.commentType,
+      sendMode: acc.sendMode,
       rateCapPerMin: acc.rateCapPerMin,
-      phrases: curCat ? curCat.phrases : [],
-      fullConfig: {
-        cur: acc.cur,
-        curGroup: acc.curGroup,
-        mode: acc.mode,
-        groupOrder: acc.groupOrder,
-        cats: acc.cats,
-        cfg: acc.cfg
+      giftThanksEnabled: acc.giftThanksEnabled,
+      scopeMode: state.scopeMode,
+      checkedSubCats: state.checkedSubCats,
+      globalR1: state.globalR1,
+      globalR2: state.globalR2,
+      presetName: state.selectedPreset,
+      phrases: mergedPhrases
+    });
+    await apiReq("/api/command", "POST", {
+      accountId: acc.accountId,
+      act: "sync_config",
+      payload: {
+        sendMode: acc.sendMode,
+        globalR1: state.globalR1,
+        globalR2: state.globalR2,
+        phrases: mergedPhrases
       }
+    });
+  }
+
+  async function runBatch(actionName, fn) {
+    const targets = state.accounts.filter(a => a.selected);
+    if (!targets.length) return log("请先勾选至少一个账号再执行批量操作", "t-warn");
+    log(`开始对 ${targets.length} 个已选账号执行【${actionName}】...`);
+    for (const acc of targets) {
+      try {
+        await fn(acc);
+      } catch (e) {
+        log(`[${acc.accountId}] ${actionName} 失败: ${e.message}`, "t-err");
+      }
+    }
+    renderCards();
+    log(`已完成【${actionName}】（共 ${targets.length} 个账号）`, "t-ok");
+  }
+
+  $("btn-import-lib").onclick = () => $("lib-file-input").click();
+  $("lib-file-input").onchange = (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const parsed = parseImportedText(reader.result);
+      const bigCount = Object.keys(parsed).length;
+      if (!bigCount) {
+        log("未在文件中识别到有效短语内容", "t-err");
+        return;
+      }
+      const isMerge = confirm(
+        `已识别文件「${file.name}」（共 ${bigCount} 个大栏目）。\n\n` +
+        `【确定】= 合并到现有短语库（保留原有栏目并自动去重追加）\n` +
+        `【取消】= 覆盖现有短语库（清空旧库，完全替换为新导入内容）`
+      );
+      if (isMerge) {
+        Object.keys(parsed).forEach(b => {
+          if (!state.phraseLib[b]) state.phraseLib[b] = {};
+          Object.keys(parsed[b]).forEach(s => {
+            const oldArr = state.phraseLib[b][s] || [];
+            state.phraseLib[b][s] = Array.from(new Set([...oldArr, ...parsed[b][s]]));
+          });
+        });
+        log(`已【合并】导入文件「${file.name}」并自动归类`, "t-ok");
+      } else {
+        state.phraseLib = parsed;
+        state.checkedSubCats = [];
+        log(`已【覆盖】导入文件「${file.name}」并重置分类勾选`, "t-ok");
+      }
+      saveLocal();
+      renderScopeBox();
+      $("lib-file-input").value = "";
     };
-    try {
-      const res = await fetch(base + '/api/account/config', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-Sync-Key': key },
-        body: JSON.stringify(payload)
-      });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      setPill(true);
-      log(`已同步账号 [${acc.accountId}] 完整配置（含全部栏目与方案）到云端`, '#7ef2a9');
-    } catch (e) {
-      setPill(false);
-      log(`同步账号 [${acc.accountId}] 失败：${e.message}`, '#ff8fa3');
-    }
-  }
-
-  async function sendCommand(accountId, cmdObj) {
-    const base = apiBase(), key = syncKey();
-    if (!base || !key) return log('下发指令失败：请先填写接口地址和访问暗号', '#ff8fa3');
-    cmdObj.seq = Date.now();
-    try {
-      const res = await fetch(base + '/api/command', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-Sync-Key': key },
-        body: JSON.stringify({ accountId, command: cmdObj })
-      });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      setPill(true);
-      log(`已向 [${accountId}] 下发指令：${JSON.stringify(cmdObj)}`, '#7ef2a9');
-    } catch (e) {
-      setPill(false);
-      log(`向 [${accountId}] 下发指令失败：${e.message}`, '#ff8fa3');
-    }
-  }
-
-  async function pullOverview(silent) {
-    const base = apiBase(), key = syncKey();
-    if (!base || !key) {
-      if (!silent) log('拉取状态失败：请先填写访问暗号 SYNC_KEY', '#ff8fa3');
-      return;
-    }
-    state.apiUrl = base; state.syncKey = key; saveLocal();
-    try {
-      const res = await fetch(base + '/api/overview?t=' + Date.now(), {
-        headers: { 'X-Sync-Key': key }
-      });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const data = await res.json();
-      setPill(true);
-      const list = Array.isArray(data.accounts) ? data.accounts : (data.status ? Object.values(data.status) : []);
-      list.forEach(item => {
-        if (item && item.accountId) remoteStatus[item.accountId] = item;
-      });
-      renderTabs();
-      // 仅更新回执框，不打断用户正在输入的文本框
-      const acc = curAcc();
-      const st = remoteStatus[acc.accountId];
-      if (st) {
-        const box = document.querySelector('#acc-panel .box-dark');
-        if (box) {
-          box.innerHTML = `<div>近1分已发: <b>${st.recentMinCount ?? 0}</b> 条 ｜ 累计已发: <b>${st.totalSent ?? 0}</b> 条 ｜ 状态: <b>${esc(st.status || 'online')}</b></div>
-            <div style="color:#9aa0b4;margin-top:3px;">最近评论: ${esc(st.lastComment || '暂无')}</div>`;
-        }
-      }
-      if (!silent) log(`已拉取云端总览，共 ${list.length} 个已登记账号状态`, '#7ef2a9');
-    } catch (e) {
-      setPill(false);
-      if (!silent) log(`拉取状态失败：${e.message}`, '#ff8fa3');
-    }
-  }
-
-  function setPill(ok) {
-    const el = document.getElementById('cloud-pill');
-    el.className = 'pill ' + (ok ? 'ok' : 'err');
-    el.textContent = ok ? '云端同步正常' : '连接异常';
-  }
-
-  function renderAll() {
-    renderTabs();
-    renderWorkspace();
-  }
-
-  document.getElementById('api-url').value = state.apiUrl;
-  document.getElementById('sync-key').value = state.syncKey;
-  document.getElementById('chk-poll').checked = state.poll;
-
-  document.getElementById('btn-pull').onclick = () => pullOverview(false);
-  document.getElementById('btn-clear-log').onclick = () => { document.getElementById('sys-log').innerHTML = ''; };
-  document.getElementById('chk-poll').onchange = (e) => { state.poll = e.target.checked; saveLocal(); };
-  document.getElementById('btn-add-acc').onclick = () => {
-    const idx = state.accounts.length + 1;
-    const id = 'acc_' + idx;
-    const label = (prompt('新账号显示名称：', `${idx}号·新账号`) || '').trim() || `${idx}号·新账号`;
-    state.accounts.push(createDefaultAccountData(id, label, '常规氛围', 18));
-    state.activeId = id;
-    saveLocal(); renderAll();
-    log(`已新增账号槽位 [${label} (${id})]，已自动预装12栏目默认短语库`, '#7ef2a9');
+    reader.readAsText(file, "utf-8");
   };
 
-  renderAll();
-  log('多账号同页控制台已就绪。填好 SYNC_KEY 后点击“立即刷新”或保存各号配置。');
-  setInterval(() => { if (state.poll && syncKey()) pullOverview(true); }, 5000);
+  $("btn-export-lib").onclick = () => {
+    const lines = [];
+    Object.keys(state.phraseLib).forEach(b => {
+      lines.push(`@${b}`);
+      Object.keys(state.phraseLib[b]).forEach(s => {
+        lines.push(`#${s}`);
+        (state.phraseLib[b][s] || []).forEach(p => lines.push(p));
+        lines.push("");
+      });
+    });
+    const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "迪迪0011_导出短语库.txt";
+    a.click();
+  };
+
+  $("scope-mode").onchange = () => { saveLocal(); renderScopeBox(); };
+  $("btn-scope-all").onclick = () => {
+    const all = [];
+    Object.keys(state.phraseLib).forEach(b => Object.keys(state.phraseLib[b]).forEach(s => all.push(`${b}::${s}`)));
+    state.checkedSubCats = all;
+    saveLocal();
+    renderScopeBox();
+  };
+  $("btn-scope-clear").onclick = () => { state.checkedSubCats = []; saveLocal(); renderScopeBox(); };
+
+  $("btn-acc-sel-all").onclick = () => { state.accounts.forEach(a => a.selected = true); saveLocal(); renderCards(); };
+  $("btn-acc-sel-none").onclick = () => { state.accounts.forEach(a => a.selected = false); saveLocal(); renderCards(); };
+
+  $("btn-batch-start").onclick = () => runBatch("一键全开", async (acc) => {
+    acc.enabled = true;
+    await apiReq("/api/command", "POST", { accountId: acc.accountId, act: "start" });
+  });
+  $("btn-batch-stop").onclick = () => runBatch("一键全关", async (acc) => {
+    acc.enabled = false;
+    await apiReq("/api/command", "POST", { accountId: acc.accountId, act: "stop" });
+  });
+  $("btn-batch-real").onclick = () => runBatch("批量切真实发送", async (acc) => {
+    acc.sendMode = "real";
+    await apiReq("/api/command", "POST", { accountId: acc.accountId, act: "send_mode", mode: "real" });
+  });
+  $("btn-batch-dry").onclick = () => runBatch("批量切仅填入测试", async (acc) => {
+    acc.sendMode = "dry";
+    await apiReq("/api/command", "POST", { accountId: acc.accountId, act: "send_mode", mode: "dry" });
+  });
+  $("btn-batch-sync-plan").onclick = () => runBatch("批量同步方案与节奏", async (acc) => {
+    acc.rateCapPerMin = Number($("global-r2").value || acc.rateCapPerMin);
+    await syncOneAccount(acc);
+  });
+
+  $("btn-add-acc").onclick = () => {
+    const n = state.accounts.length + 1;
+    state.accounts.push({
+      accountId: `acc_${n}`,
+      label: `${n}号·新账号`,
+      selected: true,
+      enabled: true,
+      sendMode: "real",
+      commentType: "常规氛围",
+      rateCapPerMin: 18,
+      giftThanksEnabled: true,
+      phrases: ""
+    });
+    saveLocal();
+    renderCards();
+  };
+
+  async function refreshOverview(silent = false) {
+    try {
+      const data = await apiReq("/api/overview", "GET");
+      (data.accounts || []).forEach(item => {
+        if (item && item.accountId) state.runtimeMap[item.accountId] = item.runtime || {};
+      });
+      $("conn-badge").textContent = "云端同步正常";
+      $("conn-badge").className = "badge ok";
+      renderCards();
+      if (!silent) log("已拉取云端最新状态", "t-ok");
+    } catch (err) {
+      $("conn-badge").textContent = "连接异常";
+      $("conn-badge").className = "badge";
+      if (!silent) log(`拉取失败：${err.message}`, "t-err");
+    }
+  }
+
+  $("btn-refresh").onclick = () => refreshOverview(false);
+  $("btn-clear-log").onclick = () => { $("console-log").innerHTML = ""; };
+
+  loadLocal();
+  renderScopeBox();
+  renderCards();
+  setInterval(() => { if ($("auto-poll").checked) refreshOverview(true); }, 5000);
 })();
 </script>
 </body>

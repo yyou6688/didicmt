@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>多账号同页控评与同步控制台（Cloudflare KV 中转）</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif; background: #13151d; color: #eef1f8; margin: 0; padding: 16px; }
+  .top-bar { max-width: 1280px; margin: 0 auto 14px; background: #1e2130; border: 1px solid #32374f; border-radius: 10px; padding: 12px 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .grid { max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 14px; }
+  .acc-card { background: #1c1f2c; border: 1px solid #31364c; border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .acc-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #2c3146; padding-bottom: 8px; }
+  .acc-title { font-size: 15px; font-weight: bold; color: #ffd27d; }
+  .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: #2a3046; color: #b9c3e6; }
+  .badge.ok { background: #193b2a; color: #67e69f; border: 1px solid #2b6e4c; }
+  .badge.vip { background: #361e4f; color: #e8beff; border: 1px solid #8b47cf; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 12px; }
+  input, select, textarea { background: #11131b; color: #eef1f8; border: 1px solid #39405c; border-radius: 6px; padding: 6px 8px; font-size: 12px; }
+  input[type="number"] { width: 72px; }
+  textarea { width: 100%; box-sizing: border-box; resize: vertical; font-family: monospace; }
+  button { background: #32384e; color: #fff; border: 1px solid #4c5575; border-radius: 6px; padding: 6px 10px; cursor: pointer; font-size: 12px; }
+  button:hover { background: #414966; }
+  button.primary { background: #fe2c55; border-color: #fe2c55; font-weight: bold; }
+  button.go { background: #228450; border-color: #228450; font-weight: bold; }
+  .status-box { background: #12141c; border: 1px solid #292e42; border-radius: 8px; padding: 8px 10px; font-size: 12px; line-height: 1.55; color: #c7d0ee; }
+  .rule-banner { max-width: 1280px; margin: 0 auto 14px; background: #261838; border: 1px solid #6b3c99; color: #ebd0ff; border-radius: 10px; padding: 9px 14px; font-size: 12px; }
+  .log-wrap { max-width: 1280px; margin: 14px auto 0; background: #1c1f2c; border: 1px solid #31364c; border-radius: 10px; padding: 12px 14px; }
+  .log-box { background: #101218; border: 1px solid #282d40; border-radius: 8px; padding: 10px; height: 180px; overflow: auto; font-size: 12px; line-height: 1.55; }
+  .t-time { color: #7c85a6; margin-right: 6px; }
+  .t-ok { color: #5ce096; }
+  .t-warn { color: #ffbe55; }
+  .t-err { color: #ff6b81; }
+</style>
+</head>
+<body>
+  <div class="rule-banner">
+    <b>已内置核心规则提醒</b>：大消（连击 <b>≥ 5 个</b> 且 <b>&gt; 20000 钻</b>）定位<b>最高优先级</b>，冷却 <b>随机 3~5 秒</b>，1 分钟内总发送条数<b>严格不超过设置上限</b>；本控制台按 <b>accountId</b> 隔离同步，多号同页发不同内容互不覆盖。
+  </div>
+
+  <div class="top-bar">
+    <span><b>云端接口地址:</b></span>
+    <input id="api-url" type="text" style="width:310px" value="https://multi-account-sync.giftlabbyu.workers.dev" />
+    <span><b>访问暗号(SYNC_KEY):</b></span>
+    <input id="sync-key" type="password" style="width:170px" placeholder="填入你在 Worker 设的密钥" />
+    <button class="go" id="btn-refresh">立即拉取云端状态</button>
+    <button id="btn-add-acc">+ 新增账号槽位</button>
+    <label style="font-size:12px"><input type="checkbox" id="auto-poll" checked /> 每5秒自动刷新回执</label>
+    <span id="conn-badge" class="badge">未连接</span>
+  </div>
+
+  <div id="accounts-grid" class="grid"></div>
+
+  <div class="log-wrap">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px">
+      <b>控制台操作与同步日志</b>
+      <button id="btn-clear-log">清空日志</button>
+    </div>
+    <div id="console-log" class="log-box"></div>
+  </div>
+
+<script>
+(function () {
+  const STORAGE_KEY = "douyin_multi_console_v1";
+  const $ = (id) => document.getElementById(id);
+
+  let state = {
+    apiUrl: "https://multi-account-sync.giftlabbyu.workers.dev",
+    syncKey: "",
+    accounts: [
+      {
+        accountId: "acc_1",
+        label: "1号·主控氛围",
+        enabled: true,
+        commentType: "常规氛围",
+        rateCapPerMin: 18,
+        giftThanksEnabled: true,
+        phrases: "小迪今晚状态超棒！\n迪家冲冲冲，氛围拉满！\n直播间家人们都在呀~"
+      },
+      {
+        accountId: "acc_2",
+        label: "2号·PK打气",
+        enabled: true,
+        commentType: "PK拉票",
+        rateCapPerMin: 16,
+        giftThanksEnabled: false,
+        phrases: "PK节奏稳住，迪家火力全开！\n上分上分，把气势打出来！\n兄弟姐妹们稳住票数！"
+      },
+      {
+        accountId: "acc_3",
+        label: "3号·送礼感谢",
+        enabled: true,
+        commentType: "礼物感谢",
+        rateCapPerMin: 18,
+        giftThanksEnabled: true,
+        phrases: "感谢家人们一路陪伴支持！\n送礼感谢安排得明明白白！"
+      }
+    ],
+    runtimeMap: {}
+  };
+
+  let pollTimer = null;
+
+  function log(msg, cls = "") {
+    const d = new Date();
+    const ts = [d.getHours(), d.getMinutes(), d.getSeconds()].map(n => String(n).padStart(2, "0")).join(":");
+    const el = document.createElement("div");
+    el.innerHTML = `<span class="t-time">[${ts}]</span><span class="${cls}">${escapeHtml(msg)}</span>`;
+    $("console-log").appendChild(el);
+    $("console-log").scrollTop = $("console-log").scrollHeight;
+  }
+
+  function escapeHtml(s) {
+    return String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  }
+
+  function saveLocal() {
+    state.apiUrl = $("api-url").value.trim().replace(/\/+$/, "");
+    state.syncKey = $("sync-key").value.trim();
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      apiUrl: state.apiUrl,
+      syncKey: state.syncKey,
+      accounts: state.accounts
+    }));
+  }
+
+  function loadLocal() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      if (raw && typeof raw === "object") {
+        if (raw.apiUrl) state.apiUrl = raw.apiUrl;
+        if (typeof raw.syncKey === "string") state.syncKey = raw.syncKey;
+        if (Array.isArray(raw.accounts) && raw.accounts.length) state.accounts = raw.accounts;
+      }
+    } catch (_) {}
+    $("api-url").value = state.apiUrl;
+    $("sync-key").value = state.syncKey;
+  }
+
+  async function apiReq(path, method = "GET", body = null) {
+    saveLocal();
+    if (!state.apiUrl) throw new Error("请先填写云端接口地址");
+    if (!state.syncKey) throw new Error("请先填写访问暗号 SYNC_KEY");
+    const opts = {
+      method,
+      headers: {
+        "Content-Type": "application/json",
+        "X-Sync-Key": state.syncKey
+      }
+    };
+    if (body) opts.body = JSON.stringify(body);
+    const res = await fetch(`${state.apiUrl}${path}`, opts);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || data.ok === false) {
+      throw new Error(data.message || data.error || `HTTP ${res.status}`);
+    }
+    return data;
+  }
+
+  function renderCards() {
+    const grid = $("accounts-grid");
+    grid.innerHTML = "";
+
+    state.accounts.forEach((acc, idx) => {
+      const rt = state.runtimeMap[acc.accountId] || {};
+      const alive = rt.updatedAt && (Date.now() - rt.updatedAt < 30000);
+      const card = document.createElement("div");
+      card.className = "acc-card";
+
+      card.innerHTML = `
+        <div class="acc-head">
+          <div>
+            <span class="acc-title">${escapeHtml(acc.label || acc.accountId)}</span>
+            <span class="badge">${escapeHtml(acc.accountId)}</span>
+          </div>
+          <span class="badge ${alive ? "ok" : ""}">${alive ? "执行端在线" : "待连接/离线"}</span>
+        </div>
+
+        <div class="row">
+          <span>显示名:</span>
+          <input type="text" data-field="label" data-idx="${idx}" value="${escapeHtml(acc.label)}" style="width:110px" />
+          <span>评论类型:</span>
+          <select data-field="commentType" data-idx="${idx}">
+            <option value="常规氛围" ${acc.commentType === "常规氛围" ? "selected" : ""}>常规氛围</option>
+            <option value="PK拉票" ${acc.commentType === "PK拉票" ? "selected" : ""}>PK拉票</option>
+            <option value="礼物感谢" ${acc.commentType === "礼物感谢" ? "selected" : ""}>礼物感谢</option>
+            <option value="互动引导" ${acc.commentType === "互动引导" ? "selected" : ""}>互动引导</option>
+          </select>
+          <span>1分上限:</span>
+          <input type="number" data-field="rateCapPerMin" data-idx="${idx}" value="${Number(acc.rateCapPerMin || 18)}" min="1" max="60" />
+        </div>
+
+        <div class="row">
+          <label><input type="checkbox" data-field="enabled" data-idx="${idx}" ${acc.enabled ? "checked" : ""} /> 启用该号</label>
+          <label><input type="checkbox" data-field="giftThanksEnabled" data-idx="${idx}" ${acc.giftThanksEnabled ? "checked" : ""} /> 参与送礼感谢</label>
+          <span class="badge vip">大消3~5s·最高优先</span>
+        </div>
+
+        <div class="row" style="margin-bottom:0"><span>专属评论库（每行一条，不同账号填不同内容）:</span></div>
+        <textarea rows="3" data-field="phrases" data-idx="${idx}">${escapeHtml(acc.phrases || "")}</textarea>
+
+        <div class="row">
+          <button class="go" data-act="save" data-idx="${idx}">保存并同步配置</button>
+          <button data-act="pause" data-idx="${idx}">暂停该号</button>
+          <button data-act="resume" data-idx="${idx}">恢复该号</button>
+        </div>
+
+        <div class="row">
+          <input type="text" id="quick-txt-${idx}" placeholder="输入一条专属速加评论，直接发给 ${escapeHtml(acc.accountId)}..." style="flex:1;min-width:160px" />
+          <button class="primary" data-act="quick" data-idx="${idx}">下发速加</button>
+        </div>
+
+        <div class="status-box">
+          <div>近1分已发: <b>${rt.sent1m ?? 0}</b> 条 | 累计已发: <b>${rt.sentTotal ?? 0}</b> 条 | 状态: <b>${escapeHtml(rt.status || "未上报")}</b></div>
+          <div>最近评论: ${escapeHtml(rt.lastText || "暂无")}</div>
+          ${rt.lastError ? `<div class="t-err">最近提示/异常: ${escapeHtml(rt.lastError)}</div>` : ""}
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+
+    grid.querySelectorAll("[data-field]").forEach(el => {
+      const idx = Number(el.dataset.idx);
+      const field = el.dataset.field;
+      const handler = () => {
+        if (el.type === "checkbox") state.accounts[idx][field] = el.checked;
+        else if (el.type === "number") state.accounts[idx][field] = Number(el.value || 18);
+        else state.accounts[idx][field] = el.value;
+        saveLocal();
+      };
+      el.addEventListener("change", handler);
+      if (el.tagName === "INPUT" && el.type !== "checkbox") el.addEventListener("input", handler);
+    });
+
+    grid.querySelectorAll("button[data-act]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const idx = Number(btn.dataset.idx);
+        const act = btn.dataset.act;
+        const acc = state.accounts[idx];
+        try {
+          if (act === "save") {
+            const phraseList = String(acc.phrases || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+            await apiReq("/api/account/config", "POST", {
+              accountId: acc.accountId,
+              label: acc.label,
+              enabled: acc.enabled,
+              commentType: acc.commentType,
+              rateCapPerMin: acc.rateCapPerMin,
+              giftThanksEnabled: acc.giftThanksEnabled,
+              phrases: phraseList,
+              megaRule: {
+                minCombo: 5,
+                minDiamonds: 20000,
+                highestPriority: true,
+                cooldownSecMin: 3,
+                cooldownSecMax: 5,
+                strictRateCap: true
+              }
+            });
+            log(`已同步账号 [${acc.accountId}]（${acc.commentType}，1分上限 ${acc.rateCapPerMin}）配置到云端`, "t-ok");
+          } else if (act === "pause" || act === "resume") {
+            const cmdType = act === "pause" ? "pause" : "resume";
+            const r = await apiReq("/api/command", "POST", { accountId: acc.accountId, type: cmdType });
+            log(`已向 [${acc.accountId}] 下发指令 ${cmdType}（seq #${r.command.seq}）`, "t-ok");
+          } else if (act === "quick") {
+            const inputEl = $(`quick-txt-${idx}`);
+            const text = (inputEl && inputEl.value || "").trim();
+            if (!text) {
+              log(`请先为 [${acc.accountId}] 输入速加评论内容`, "t-warn");
+              return;
+            }
+            const r = await apiReq("/api/command", "POST", {
+              accountId: acc.accountId,
+              type: "push_quick",
+              payload: { text, commentType: acc.commentType }
+            });
+            inputEl.value = "";
+            log(`已向 [${acc.accountId}] 下发速加评论（seq #${r.command.seq}）：${text}`, "t-ok");
+          }
+        } catch (err) {
+          log(`操作失败 [${acc.accountId}]：${err.message}`, "t-err");
+        }
+      });
+    });
+  }
+
+  async function refreshOverview(silent = false) {
+    try {
+      const data = await apiReq("/api/overview", "GET");
+      const list = Array.isArray(data.accounts) ? data.accounts : [];
+      list.forEach(item => {
+        if (item && item.accountId) {
+          state.runtimeMap[item.accountId] = item.runtime || {};
+        }
+      });
+      $("conn-badge").textContent = "云端同步正常";
+      $("conn-badge").className = "badge ok";
+      renderCards();
+      if (!silent) log(`已拉取云端总览，共 ${list.length} 个已登记账号状态`, "t-ok");
+    } catch (err) {
+      $("conn-badge").textContent = "连接/鉴权异常";
+      $("conn-badge").className = "badge";
+      if (!silent) log(`拉取状态失败：${err.message}`, "t-err");
+    }
+  }
+
+  $("btn-add-acc").onclick = () => {
+    const nextNum = state.accounts.length + 1;
+    state.accounts.push({
+      accountId: `acc_${nextNum}`,
+      label: `${nextNum}号·新账号`,
+      enabled: true,
+      commentType: "常规氛围",
+      rateCapPerMin: 18,
+      giftThanksEnabled: true,
+      phrases: "大家好，来给直播间捧场啦！"
+    });
+    saveLocal();
+    renderCards();
+    log(`已新增账号槽位 acc_${nextNum}`, "t-ok");
+  };
+
+  $("btn-refresh").onclick = () => refreshOverview(false);
+  $("btn-clear-log").onclick = () => { $("console-log").innerHTML = ""; };
+
+  $("auto-poll").onchange = () => {
+    if (pollTimer) clearInterval(pollTimer);
+    if ($("auto-poll").checked) {
+      pollTimer = setInterval(() => refreshOverview(true), 5000);
+    }
+  };
+
+  loadLocal();
+  renderCards();
+  log("多账号同页控制台已就绪。填好 SYNC_KEY 后点击“立即拉取云端状态”或保存各号配置。");
+  if (state.syncKey) refreshOverview(true);
+  pollTimer = setInterval(() => {
+    if ($("auto-poll").checked && state.syncKey) refreshOverview(true);
+  }, 5000);
+})();
+</script>
+</body>
+</html>

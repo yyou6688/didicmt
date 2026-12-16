@@ -262,7 +262,7 @@
     <input id="sync-key" type="password" style="width:130px" placeholder="无密钥可留空" />
     <button class="go" id="btn-refresh">立即拉取云端状态</button>
     <button id="btn-add-acc">+ 新增账号Tab</button>
-    <label><input type="checkbox" id="auto-poll" checked /> 每15秒刷新回执（页面隐藏时自动暂停）</label>
+    <label><input type="checkbox" id="auto-poll" checked /> 每5秒刷新回执</label>
     <span id="conn-badge" class="badge">未连接</span>
   </div>
 
@@ -1172,7 +1172,7 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
       batchCatMax: 6,
       presetStartedAt: 0,
       uiOpen: {
-        presetSec: false,
+        presetSec: true,
         libSec: false,
         presetCfgSec: false,
         intervalSec: false,
@@ -1268,18 +1268,29 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
           if (typeof a.giftSmallComboEnabled !== "boolean") a.giftSmallComboEnabled = true;
           if (!Number(a.giftMaxLen) || Number(a.giftMaxLen) < 12) a.giftMaxLen = 50;
           if (typeof a.giftCustomLib !== "string") a.giftCustomLib = "";
-          if (!Array.isArray(a.preGroups) || !a.preGroups.length) a.preGroups = ["PK场·打榜", "PK场·总榜", "PK场·比分数", "常规场"];
-          if (!Array.isArray(a.presets) || !a.presets.length) a.presets = JSON.parse(JSON.stringify(PK_SCHEME_RULES));
+          const defaultGroups = ["PK场·打榜", "PK场·总榜", "PK场·比分数", "常规场"];
+          if (!Array.isArray(a.preGroups) || !a.preGroups.length) {
+            a.preGroups = defaultGroups.slice();
+          } else {
+            defaultGroups.forEach(g => { if (!a.preGroups.includes(g)) a.preGroups.push(g); });
+          }
+          if (!Array.isArray(a.presets) || !a.presets.length) {
+            a.presets = JSON.parse(JSON.stringify(PK_SCHEME_RULES));
+          } else {
+            const existIds = new Set(a.presets.map(p => p.id));
+            JSON.parse(JSON.stringify(PK_SCHEME_RULES)).forEach(defP => {
+              if (!existIds.has(defP.id)) a.presets.push(defP);
+            });
+          }
           a.presets = a.presets.map(normalizePresetRule);
+          if (!a.curPreGroup || !a.preGroups.includes(a.curPreGroup)) a.curPreGroup = a.preGroups[0];
           if (!a.uiOpen || typeof a.uiOpen !== "object") {
             a.uiOpen = {
-              presetSec: false, libSec: false, presetCfgSec: false,
+              presetSec: true, libSec: false, presetCfgSec: false,
               intervalSec: false, detailSec: false, groupMgrSec: false,
               editSec: false, targetSec: false, planSec: false
             };
           }
-          // 第一次打开网页时折叠面板默认保持收起状态
-          Object.keys(a.uiOpen).forEach(k => { a.uiOpen[k] = false; });
           if (!Number(a.presetStartedAt)) a.presetStartedAt = 0;
           return a;
         });
@@ -1301,6 +1312,7 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
     if (body) opts.body = JSON.stringify(body);
     const res = await fetch(`${app.apiUrl}${path}`, opts);
     const data = await res.json().catch(() => ({}));
+    if (res.status === 401) throw new Error("401 未授权：请在顶部「密钥(SYNC_KEY)」填入与云端一致的密码后再刷新");
     if (!res.ok || data.ok === false) throw new Error(data.message || data.error || `HTTP ${res.status}`);
     return data;
   }
@@ -1470,7 +1482,7 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
     const chips = $("batch-acc-chips");
     chips.innerHTML = app.accounts.map((a, idx) => {
       const rt = app.runtimeMap[a.accountId] || {};
-      const alive = rt.updatedAt && (Date.now() - rt.updatedAt < 420000);
+      const alive = rt.updatedAt && (Date.now() - rt.updatedAt < 45000);
       return `<label class="acc-chk-chip">
         <input type="checkbox" data-bchk="${idx}" ${a.selected ? "checked" : ""} />
         <span class="dot ${alive ? "on" : ""}"></span>
@@ -1491,7 +1503,7 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
     const tabs = $("tabs-bar");
     tabs.innerHTML = app.accounts.map((a, idx) => {
       const rt = app.runtimeMap[a.accountId] || {};
-      const alive = rt.updatedAt && (Date.now() - rt.updatedAt < 420000);
+      const alive = rt.updatedAt && (Date.now() - rt.updatedAt < 45000);
       return `<button class="tab-btn ${idx === app.activeTabIdx ? "active" : ""}" data-tab="${idx}" title="双击标签或点右侧✏️可修改账号名称">
         <span class="dot ${alive ? "on" : ""}"></span>
         <span class="tab-label-txt" data-tabidx="${idx}">${esc(a.label)}</span>
@@ -1546,7 +1558,7 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
       };
     }
     const rt = app.runtimeMap[acc.accountId] || {};
-    const alive = rt.updatedAt && (Date.now() - rt.updatedAt < 420000);
+    const alive = rt.updatedAt && (Date.now() - rt.updatedAt < 45000);
     const catNames = Object.keys(acc.cats);
     if (!acc.cats[acc.cur] && catNames.length) acc.cur = catNames[0];
 
@@ -2077,6 +2089,8 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
           await syncAccountToCloud(acc);
           await sendCloudCommand(acc, {
             act: "preset",
+            enabled: true,
+            running: true,
             name: pre.name,
             pkType: pre.pkType || pre.name,
             presetId: pre.id,
@@ -2089,7 +2103,6 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
             r1: effSpeed.r1,
             r2: effSpeed.r2
           });
-          await sendCloudCommand(acc, { act: "start" });
           const durMsg = maxDurMin > 0 ? `，最长${maxDurMin}分钟后自动切回兜底` : "，持续兜底运行";
           log(`已切换至方案「${pre.name}」(${pre.group})，实际运行 ${effSpeed.r1}~${effSpeed.r2} 条/分${durMsg}`, "t-ok");
         } catch (e) { log(`切换方案同步失败：${e.message}`, "t-err"); }
@@ -2188,7 +2201,8 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
       const sc = $("tm-bscope").value;
       const mn = Number($("tm-bmin").value || 3), mx = Number($("tm-bmax").value || 6);
       acc.batchCatMin = mn; acc.batchCatMax = mx;
-      Object.keys(acc.cats).forEach(k => {
+      Object.keys(acc.cats || {}).forEach(k => {
+        if (!acc.cats[k]) return;
         if (sc === "all" || (sc === "grp" && (acc.cats[k].group || "") === acc.curGroup) || (sc === "cat" && k === acc.cur)) {
           acc.cats[k].min = mn; acc.cats[k].max = mx;
         }
@@ -2353,22 +2367,39 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
         const isMerge = confirm(
           `已识别文件「${f.name}」（共 ${newKeys.length} 个栏目）。\n\n` +
           `【确定】= 合并到现有短语库（保留原有栏目并自动去重追加）\n` +
-          `【取消】= 覆盖现有短语库（清空旧库，完全替换为新导入内容）`
+          `【取消】= 覆盖现有短语库（替换为新导入内容，原有方案按钮保持不变）`
         );
         if (isMerge) {
           parsed.order.forEach(g => { if (!acc.groupOrder.includes(g)) acc.groupOrder.push(g); });
           newKeys.forEach(k => {
-            if (!acc.cats[k]) acc.cats[k] = parsed.cats[k];
-            else acc.cats[k].phrases = Array.from(new Set([...acc.cats[k].phrases, ...parsed.cats[k].phrases]));
+            if (!acc.cats[k]) {
+              acc.cats[k] = parsed.cats[k];
+            } else {
+              acc.cats[k].phrases = Array.from(new Set([...acc.cats[k].phrases, ...parsed.cats[k].phrases]));
+              if (parsed.cats[k].group) acc.cats[k].group = parsed.cats[k].group;
+            }
           });
-          log(`已【合并】导入「${f.name}」到 [${acc.label}]`, "t-ok");
+          log(`已【合并】导入「${f.name}」到 [${acc.label}]（保留全部方案按钮）`, "t-ok");
         } else {
+          // 覆盖短语库时，保留旧栏目的间隔设置（若同名），且绝不改动方案列表(presets/preGroups)
+          const oldCats = acc.cats || {};
+          newKeys.forEach(k => {
+            if (oldCats[k]) {
+              parsed.cats[k].min = oldCats[k].min || parsed.cats[k].min;
+              parsed.cats[k].max = oldCats[k].max || parsed.cats[k].max;
+            }
+          });
           acc.cats = parsed.cats;
           acc.groupOrder = parsed.order;
-          acc.cur = newKeys[0];
+          if (!acc.cats[acc.cur]) acc.cur = newKeys[0];
           acc.curGroup = "*";
-          log(`已【覆盖】导入「${f.name}」到 [${acc.label}]`, "t-ok");
+          // 若当前自选栏目 scope 里有已不存在的栏目，自动剔除无效项，避免空引用
+          if (acc.cfg && acc.cfg.scope && Array.isArray(acc.cfg.scope.cats)) {
+            acc.cfg.scope.cats = acc.cfg.scope.cats.filter(c => !!acc.cats[c]);
+          }
+          log(`已【覆盖】导入「${f.name}」到 [${acc.label}]（共 ${newKeys.length} 个栏目，方案按钮完整保留）`, "t-ok");
         }
+        e.target.value = "";
         saveState(); renderWorkspace();
       };
       fr.readAsText(f, "utf-8");
@@ -2519,14 +2550,9 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
     }
   }
 
-  let overviewBusy = false, overviewFails = 0, lastOverviewAt = 0;
   async function refreshOverview(silent = false) {
-    if (silent && overviewBusy) return;
-    overviewBusy = true;
-    lastOverviewAt = Date.now();
     try {
       const data = await apiReq("/api/overview", "GET");
-      overviewFails = 0;
       const list = Array.isArray(data.accounts) ? data.accounts : (Array.isArray(data) ? data : []);
       list.forEach(item => {
         if (!item) return;
@@ -2554,12 +2580,9 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
       }
       if (!silent) log("已拉取云端最新状态", "t-ok");
     } catch (err) {
-      overviewFails = Math.min(overviewFails + 1, 5);
       $("conn-badge").textContent = "连接异常";
       $("conn-badge").className = "badge";
       if (!silent) log(`拉取失败：${err.message}`, "t-err");
-    } finally {
-      overviewBusy = false;
     }
   }
 
@@ -2572,14 +2595,8 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
   refreshOverview(true);
   setInterval(() => {
     checkPreset17MinAutoFallback();
-    if ($("auto-poll").checked && !document.hidden) {
-      const gap = 15000 * Math.pow(2, overviewFails);
-      if (Date.now() - lastOverviewAt >= Math.min(gap, 240000)) refreshOverview(true);
-    }
+    if ($("auto-poll").checked) refreshOverview(true);
   }, 5000);
-  document.addEventListener("visibilitychange", () => {
-    if (!document.hidden && $("auto-poll").checked && Date.now() - lastOverviewAt > 15000) refreshOverview(true);
-  });
 })();
 </script>
 </body>

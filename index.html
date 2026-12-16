@@ -1,697 +1,2742 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>迪迪0011 · 多账号远程控制台（全量配置同步版）</title>
-  <style>
-    :root {
-      --bg: #0f1117;
-      --card: #181b24;
-      --card-2: #202430;
-      --bd: #2c3142;
-      --txt: #eef1f7;
-      --sub: #98a2b3;
-      --accent: #fe2c55;
-      --blue: #4c8dff;
-      --green: #22c55e;
-      --warn: #f59e0b;
-      --err: #ef4444;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      padding: 12px;
-      background: var(--bg);
-      color: var(--txt);
-      font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-    }
-    .wrap { max-width: 960px; margin: 0 auto; }
-    .top-bar {
-      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
-      background: var(--card); border: 1px solid var(--bd); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px;
-    }
-    .title-group h1 { margin: 0; font-size: 17px; display: flex; align-items: center; gap: 8px; }
-    .badge { font-size: 11px; padding: 2px 7px; border-radius: 999px; background: rgba(254,44,85,.16); color: #ff758f; border: 1px solid rgba(254,44,85,.35); }
-    .sub { font-size: 12px; color: var(--sub); margin-top: 2px; }
-    .top-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>迪迪0011 多账号同页控评与同步控制台 v7.8.4</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #13151d;
+    color: #eef1f8;
+    margin: 0;
+    padding: 14px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+  .panel { background: #1c1f2c; border: 1px solid #31364c; border-radius: 10px; padding: 12px 14px; }
+  .rule-banner {
+    background: #261838;
+    border: 1px solid #6b3c99;
+    color: #ebd0ff;
+    border-radius: 10px;
+    padding: 9px 14px;
+    font-size: 12px;
+    line-height: 1.6;
+  }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  input[type="text"], input[type="password"], input[type="number"], select, textarea {
+    background: #11131b;
+    color: #eef1f8;
+    border: 1px solid #39405c;
+    border-radius: 6px;
+    padding: 5px 8px;
+    font-size: 13px;
+  }
+  input[type="number"] { width: 64px; }
+  textarea { width: 100%; resize: vertical; font-family: inherit; }
+  button {
+    background: #32384e;
+    color: #fff;
+    border: 1px solid #4c5575;
+    border-radius: 6px;
+    padding: 5px 11px;
+    cursor: pointer;
+    font-size: 12px;
+  }
+  button:hover { background: #414966; }
+  button.main { background: #fe2c55; border-color: #fe2c55; font-weight: bold; padding: 6px 16px; }
+  button.go { background: #228450; border-color: #228450; font-weight: bold; }
+  button.warn { background: #9a5b13; border-color: #c27822; font-weight: bold; }
+  button.sync-push { background: #1f7a4c; border-color: #2ea066; font-weight: bold; }
+  button.sync-push:hover { background: #26935c; }
+  button.sync-pull { background: #2c5ec4; border-color: #467be6; font-weight: bold; }
+  button.sync-pull:hover { background: #366fd9; }
+  .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: #2a3046; color: #b9c3e6; }
+  .badge.ok { background: #193b2a; color: #67e69f; border: 1px solid #2b6e4c; }
+  .badge.vip { background: #361e4f; color: #e8beff; border: 1px solid #8b47cf; }
 
-    .acc-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; align-items: center; }
-    .acc-tab {
-      padding: 7px 14px; border-radius: 10px; border: 1px solid var(--bd); background: var(--card);
-      color: var(--sub); cursor: pointer; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;
-    }
-    .acc-tab.on { background: var(--blue); border-color: var(--blue); color: #fff; }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: #64748b; display: inline-block; }
-    .dot.online { background: var(--green); box-shadow: 0 0 8px rgba(34,197,94,.6); }
-    .dot.running { background: var(--accent); box-shadow: 0 0 8px rgba(254,44,85,.65); }
+  .batch-box {
+    background: #181c29;
+    border: 1px solid #3c4668;
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .batch-title {
+    font-size: 13px;
+    font-weight: bold;
+    color: #7dd3fc;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .acc-check-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 6px 8px;
+    background: #121520;
+    border: 1px solid #2a314a;
+    border-radius: 8px;
+  }
+  .acc-chk-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #222738;
+    border: 1px solid #38415e;
+    font-size: 12px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .acc-chk-chip input { accent-color: #3b82f6; cursor: pointer; }
 
-    .card {
-      background: var(--card); border: 1px solid var(--bd); border-radius: 12px; padding: 14px; margin-bottom: 12px;
-    }
-    .card-hd {
-      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
-      margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--bd);
-    }
-    .card-hd h2 { margin: 0; font-size: 15px; }
+  .tabs-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    border-bottom: 2px solid #2e344b;
+    padding-bottom: 8px;
+  }
+  .tab-btn {
+    padding: 7px 14px;
+    border-radius: 8px 8px 0 0;
+    background: #1c1f2c;
+    border: 1px solid #31364c;
+    color: #b7c0de;
+    font-size: 13px;
+    font-weight: bold;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .tab-btn.active {
+    background: #2d344b;
+    border-color: #e8a33c;
+    color: #ffd27d;
+    box-shadow: 0 2px 0 #e8a33c;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #64748b; display: inline-block; }
+  .dot.on { background: #22c55e; box-shadow: 0 0 6px #22c55e; }
 
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
-    .stat-box {
-      background: var(--card-2); border: 1px solid var(--bd); border-radius: 10px; padding: 10px 12px;
-    }
-    .stat-label { font-size: 12px; color: var(--sub); }
-    .stat-val { font-size: 18px; font-weight: 700; margin-top: 2px; word-break: break-all; }
+  .acc-workspace {
+    background: #1f1f28;
+    border: 1px solid #35394f;
+    border-radius: 10px;
+    padding: 14px;
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 14px;
+    align-items: start;
+  }
+  @media (max-width: 900px) {
+    .acc-workspace { grid-template-columns: 1fr; }
+  }
+  .ws-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 
-    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
-    .row:last-child { margin-bottom: 0; }
-    label.inline { display: inline-flex; align-items: center; gap: 6px; color: var(--txt); font-size: 13px; cursor: pointer; }
-    input[type="text"], input[type="password"], input[type="number"], select, textarea {
-      background: #10131a; color: var(--txt); border: 1px solid #363d52; border-radius: 8px;
-      padding: 7px 10px; font-size: 14px;
-    }
-    input[type="number"] { width: 84px; }
-    textarea { width: 100%; min-height: 86px; resize: vertical; font-family: inherit; }
+  .acc-top-card {
+    background: #161923;
+    border: 1px solid #333b54;
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .acc-top-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #282e44;
+    padding-bottom: 7px;
+  }
+  .status-mini {
+    background: #101219;
+    border: 1px solid #262b3f;
+    border-radius: 7px;
+    padding: 7px 10px;
+    font-size: 12px;
+    color: #c7d0ee;
+    line-height: 1.55;
+  }
 
-    button {
-      border: none; border-radius: 8px; padding: 8px 13px; font-size: 13px; font-weight: 600;
-      cursor: pointer; color: #fff; background: #343b50; transition: opacity .15s, transform .08s;
-    }
-    button:hover { opacity: .92; }
-    button:active { transform: scale(.98); }
-    button.primary { background: var(--accent); }
-    button.blue { background: var(--blue); }
-    button.green { background: #16a34a; }
-    button.warn { background: #d97706; }
-    button.danger { background: #dc2626; }
-    button.ghost { background: var(--card-2); border: 1px solid var(--bd); color: var(--txt); }
-
-    .preset-list { display: flex; flex-wrap: wrap; gap: 7px; }
-    .preset-btn {
-      background: var(--card-2); border: 1px solid #3a425a; color: var(--txt);
-      padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 600;
-    }
-    .preset-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-
-    .log-box {
-      background: #0c0e14; border: 1px solid var(--bd); border-radius: 10px; padding: 10px;
-      max-height: 220px; overflow: auto; font-size: 12px; line-height: 1.55;
-    }
-    .log-ok { color: #4ade80; }
-    .log-warn { color: #fbbf24; }
-    .log-err { color: #f87171; }
-    .muted { color: var(--sub); font-size: 12px; }
-
-    .modal-mask {
-      position: fixed; inset: 0; background: rgba(0,0,0,.65); display: none;
-      align-items: center; justify-content: center; z-index: 9999; padding: 14px;
-    }
-    .modal-mask.show { display: flex; }
-    .modal-box {
-      background: var(--card); border: 1px solid var(--bd); border-radius: 12px;
-      padding: 16px; width: 420px; max-width: 100%;
-    }
-    .modal-box h3 { margin: 0 0 12px; font-size: 16px; }
-    .field { margin-bottom: 10px; }
-    .field label { display: block; font-size: 12px; color: var(--sub); margin-bottom: 4px; }
-    .field input { width: 100%; }
-  </style>
+  details.tm-sec {
+    border-top: 1px solid #333;
+    padding-top: 8px;
+    margin-top: 2px;
+  }
+  details.tm-sec > summary {
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 13px;
+    color: #f1f5f9;
+    margin-bottom: 8px;
+    user-select: none;
+  }
+  .tm-grps, .tm-cats { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .tm-grp {
+    padding: 4px 10px;
+    border-radius: 6px;
+    border: 1px solid #446;
+    background: #2a2f4a;
+    color: #cde;
+    cursor: pointer;
+  }
+  .tm-grp.on { background: #5b8def; border-color: #5b8def; color: #fff; font-weight: bold; }
+  .tm-cat {
+    padding: 4px 10px;
+    border-radius: 14px;
+    border: 1px solid #555;
+    background: #2c2c3a;
+    color: #eee;
+    cursor: pointer;
+  }
+  .tm-cat.on { background: #e8a33c; border-color: #e8a33c; color: #222; font-weight: bold; }
+  .tm-box {
+    font-size: 12px;
+    color: #fc9;
+    white-space: pre-wrap;
+    background: #171720;
+    border-radius: 6px;
+    padding: 8px;
+    margin-bottom: 6px;
+    line-height: 1.55;
+  }
+  .tm-sc {
+    max-height: 210px;
+    overflow-y: auto;
+    background: #171720;
+    border: 1px solid #2c3042;
+    border-radius: 6px;
+    padding: 8px 10px;
+    margin-bottom: 6px;
+    font-size: 12px;
+  }
+  .tm-sc label { display: inline-flex; align-items: center; gap: 4px; margin: 3px 12px 3px 0; cursor: pointer; }
+  .tm-tip { font-size: 11px; color: #8c96b8; margin-bottom: 6px; line-height: 1.5; }
+  .tm-seg {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    padding: 5px 4px;
+    border-bottom: 1px solid #2a2a36;
+  }
+  .tm-pr { padding: 3px 0; border-bottom: 1px solid #2a2a36; word-break: break-all; }
+  .tm-pr i { color: #777; font-style: normal; margin-right: 6px; display: inline-block; min-width: 24px; }
+  table.tm-tbl { border-collapse: collapse; width: 100%; margin-top: 4px; }
+  table.tm-tbl td, table.tm-tbl th { padding: 3px 6px; text-align: right; border-bottom: 1px solid #2c3042; font-weight: normal; }
+  table.tm-tbl td:first-child, table.tm-tbl th:first-child { text-align: left; }
+  .log-box {
+    background: #101218;
+    border: 1px solid #282d40;
+    border-radius: 8px;
+    padding: 8px 10px;
+    height: 120px;
+    overflow: auto;
+    font-size: 12px;
+    line-height: 1.55;
+  }
+  .t-time { color: #7c85a6; margin-right: 6px; }
+  .t-ok { color: #5ce096; }
+  .t-warn { color: #ffbe55; }
+  .t-err { color: #ff6b81; }
+</style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="top-bar">
-      <div class="title-group">
-        <h1>迪迪0011 远程控制台 <span class="badge">v1.7.2-cf 全量同步</span></h1>
-        <div class="sub" id="conn-bar">未连接 Worker · 省 KV 单次合并同步</div>
-      </div>
-      <div class="top-actions">
-        <button class="green" id="btn-save-push">💾 保存配置并推送到云端（含短语库+所有方案）</button>
-        <button class="blue" id="btn-pull-overwrite">📥 从云端拉取覆盖（短语库+所有方案）</button>
-        <button class="ghost" id="btn-open-conn">⚙️ 连接设置</button>
+<div class="wrap">
+  <div class="rule-banner">
+    <b>账号绑定与规则说明</b>：在各抖音直播间油猴面板右上角点 <b>ID</b>，依次填入 Worker 网址、密钥、本机账号ID（如 <code>acc_1</code>、<code>acc_2</code>，需与下方 Tabs 标签一致）。多窗口同开时自动启用串行发评防抢焦点锁，避免评论框焦点冲突；大消（连击 <b>≥ 5 个</b> 且 <b>&gt; 20000 钻</b>）定位<b>最高优先级</b>，冷却 <b>3~5 秒</b>，1 分钟内总发送条数<b>严格不超过设置上限</b>。
+  </div>
+
+  <div class="panel row">
+    <span><b>云端接口:</b></span>
+    <input id="api-url" type="text" style="width:290px" value="https://multi-account-sync.giftlabbyu.workers.dev" />
+    <span><b>密钥(SYNC_KEY):</b></span>
+    <input id="sync-key" type="password" style="width:130px" placeholder="无密钥可留空" />
+    <button class="go" id="btn-refresh">立即拉取云端状态</button>
+    <button class="sync-push" id="btn-push-full">💾 保存配置并推送到云端（含短语库+所有方案）</button>
+    <button class="sync-pull" id="btn-pull-full">📥 从云端拉取覆盖（短语库+所有方案）</button>
+    <button id="btn-add-acc">+ 新增账号Tab</button>
+    <label><input type="checkbox" id="auto-poll" checked /> 每5秒刷新回执</label>
+    <span id="conn-badge" class="badge">未连接</span>
+  </div>
+
+  <div class="batch-box">
+    <div class="batch-title">
+      <span>⚡ 多账号存储与批量控制区（支持一键全开/全关、批量切真实发送、批量同步当前账号的方案与节奏）</span>
+      <div class="row">
+        <button id="btn-acc-sel-all">全选账号</button>
+        <button id="btn-acc-sel-none">取消全选</button>
+        <span id="acc-sel-count" class="badge ok">已选 3 / 3 个账号</span>
       </div>
     </div>
-
-    <div class="acc-tabs" id="acc-tabs"></div>
-
-    <div class="card">
-      <div class="card-hd">
-        <h2>📡 账号实时状态与快捷启停（<span id="cur-acc-label">acc_1</span>）</h2>
-        <div class="row" style="margin:0">
-          <button class="green" id="cmd-start">▶ 远程启动</button>
-          <button class="warn" id="cmd-stop">⏸ 远程暂停</button>
-          <button class="ghost" id="cmd-refresh">🔄 刷新状态</button>
-        </div>
-      </div>
-      <div class="grid-4" style="margin-bottom:10px">
-        <div class="stat-box">
-          <div class="stat-label">在线 / 运行状态</div>
-          <div class="stat-val" id="st-run">待拉取</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">发送模式</div>
-          <div class="stat-val" id="st-mode">真实发送</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">当前方案 / 栏目</div>
-          <div class="stat-val" id="st-preset">-</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">近1分 / 累计发送</div>
-          <div class="stat-val" id="st-cnt">0 / 0</div>
-        </div>
-      </div>
-      <div class="muted" id="st-last">最近动态：等待油猴脚本上报...</div>
+    <div id="batch-acc-chips" class="acc-check-list"></div>
+    <div class="row">
+      <button class="go" id="btn-batch-start">▶ 一键全开（批量启动）</button>
+      <button class="main" id="btn-batch-stop">⏹ 一键全关（批量停止）</button>
+      <button class="warn" id="btn-batch-real">🔥 批量切「真实发送」</button>
+      <button class="warn" id="btn-batch-dry">🧪 批量切「仅填入测试」</button>
+      <button class="go" id="btn-batch-sync-plan">🔄 批量同步当前Tab的方案、控速范围与节奏到已选账号</button>
     </div>
-
-    <div class="grid-2">
-      <div class="card">
-        <div class="card-hd">
-          <h2>🎯 方案按钮快捷下发</h2>
-          <span class="muted" id="pre-count-tip">已载入 0 套方案</span>
-        </div>
-        <div class="row">
-          <select id="pre-group-sel"></select>
-          <span class="muted">点击方案按钮立即应用并启动</span>
-        </div>
-        <div class="preset-list" id="preset-list"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-hd">
-          <h2>⚡ 控速、模式与送礼感谢</h2>
-        </div>
-        <div class="row">
-          <span class="muted">发送模式：</span>
-          <select id="cfg-send-mode">
-            <option value="real">真实发送</option>
-            <option value="dry">仅填入(测试)</option>
-          </select>
-          <label class="inline"><input type="checkbox" id="cfg-gift-on" checked /> 参与送礼感谢</label>
-          <label class="inline"><input type="checkbox" id="cfg-gift-small" checked /> 小礼物连击</label>
-        </div>
-        <div class="row">
-          <span class="muted">全局速度(条/分)：</span>
-          <input type="number" id="cfg-r1" min="0.5" max="17" step="0.5" value="14" />
-          <span>~</span>
-          <input type="number" id="cfg-r2" min="0.5" max="17" step="0.5" value="17" />
-          <span class="muted">每分上限：</span>
-          <input type="number" id="cfg-cap" min="1" max="17" step="1" value="15" />
-          <button class="blue" id="cmd-speed">⚡ 立即调速</button>
-        </div>
-        <div class="row">
-          <span class="muted">直播时段：</span>
-          <input type="text" id="cfg-amS" style="width:68px" value="11:50" />
-          <span>~</span>
-          <input type="text" id="cfg-amE" style="width:68px" value="15:00" />
-          <span class="muted">晚</span>
-          <input type="text" id="cfg-pmS" style="width:68px" value="18:50" />
-          <span>~</span>
-          <input type="text" id="cfg-pmE" style="width:68px" value="00:30" />
-        </div>
-      </div>
-    </div>
-
-    <div class="grid-2">
-      <div class="card">
-        <div class="card-hd">
-          <h2>💬 遥控速加短语（插队优先发出）</h2>
-        </div>
-        <textarea id="quick-phrases" placeholder="每行一条短语，或用 | 分隔&#10;例如：迪迪太美啦！&#10;榜上哥姐太有实力了！"></textarea>
-        <div class="row" style="margin-top:8px">
-          <button class="primary" id="cmd-quick-add">🚀 立即插队发送</button>
-          <span class="muted" id="cat-count-tip">当前短语库：0 栏目</span>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-hd">
-          <h2>📜 操作与云端同步日志</h2>
-          <button class="ghost" id="btn-clear-log">清空日志</button>
-        </div>
-        <div class="log-box" id="log-box"></div>
-      </div>
+    <div class="row">
+      <button class="go" id="btn-batch-gift-on">🎁 批量开启「参与送礼感谢」</button>
+      <button class="warn" id="btn-batch-gift-off">🚫 批量关闭「参与送礼感谢」</button>
     </div>
   </div>
 
-  <div class="modal-mask" id="conn-modal">
-    <div class="modal-box">
-      <h3>连接设置（Cloudflare Worker）</h3>
-      <div class="field">
-        <label>Worker 地址</label>
-        <input type="text" id="m-url" placeholder="https://multi-account-sync.giftlabbyu.workers.dev" />
-      </div>
-      <div class="field">
-        <label>同步密钥（SYNC_KEY）</label>
-        <input type="password" id="m-secret" placeholder="留空或填写与 Worker 一致的密钥" />
-      </div>
-      <div class="field">
-        <label>新增账号 ID（如 acc_2 / acc_3）</label>
-        <input type="text" id="m-new-acc" placeholder="可选，点击添加后切换" />
-      </div>
-      <div class="row" style="justify-content:flex-end;margin-top:12px">
-        <button class="blue" id="m-add-acc">+ 添加账号</button>
-        <button class="green" id="m-save">保存并拉取</button>
-        <button class="ghost" id="m-close">取消</button>
-      </div>
+  <details class="panel">
+    <summary style="cursor:pointer;font-weight:bold;font-size:13px;color:#f1f5f9;user-select:none">控制台操作、远程指令下发与脚本执行回执日志</summary>
+    <div class="row" style="justify-content:flex-end;margin:6px 0">
+      <button id="btn-clear-log">清空日志</button>
     </div>
-  </div>
+    <div id="console-log" class="log-box"></div>
+  </details>
 
-  <script>
-    (function () {
-      const STORAGE_KEY = 'dyc_remote_console_v2';
-      const DEFAULT_PRE_GROUPS = ['PK场·打榜', 'PK场·总榜', 'PK场·比分数', '常规场'];
-      const DEFAULT_PRESETS = [
-        { id: 'p_busy_fallback', group: '常规场', name: '忙时模式 / 无人值守兜底', mode: 'range', r1: 11, r2: 14, cats: ['夸主播', '无属性', '太嗨了', '关注迪', '关注无属性'] },
-        { id: 'p_open_live', group: '常规场', name: '开播暖场(3分钟转兜底)', mode: 'range', r1: 12, r2: 16, cats: ['开播', '夸主播', '关注迪'] },
-        { id: 'p_510z', group: 'PK场·打榜', name: '榜5+榜10+总榜', mode: 'range', r1: 14, r2: 17, cats: ['510总', 'PK刺激', '无属性·感谢1', '关注'] },
-        { id: 'p_1020z', group: 'PK场·打榜', name: '榜10+榜20+总榜', mode: 'range', r1: 14, r2: 17, cats: ['1020总', 'PK刺激', '无属性·感谢1', '关注'] },
-        { id: 'p_b20', group: 'PK场·打榜', name: '榜20', mode: 'range', r1: 14, r2: 17, cats: ['榜20', 'PK刺激', '无属性·感谢1', '关注'] },
-        { id: 'p_b30', group: 'PK场·打榜', name: '榜30', mode: 'range', r1: 14, r2: 17, cats: ['榜30', 'PK刺激', '无属性·感谢1', '关注'] },
-        { id: 'p_b40', group: 'PK场·打榜', name: '榜40', mode: 'range', r1: 14, r2: 17, cats: ['榜40', 'PK刺激', '无属性·感谢1', '关注'] },
-        { id: 'p_b50', group: 'PK场·打榜', name: '榜50', mode: 'range', r1: 14, r2: 17, cats: ['榜50', 'PK刺激', '无属性·感谢1', '关注'] },
-        { id: 'p_b70', group: 'PK场·打榜', name: '榜70', mode: 'range', r1: 14, r2: 17, cats: ['榜70', 'PK刺激', '无属性·感谢1', '关注'] },
-        { id: 'p_b80', group: 'PK场·打榜', name: '榜80', mode: 'range', r1: 14, r2: 17, cats: ['榜80', 'PK刺激', '无属性·感谢1', '关注'] },
-        { id: 'p_b100', group: 'PK场·打榜', name: '榜100', mode: 'range', r1: 14, r2: 17, cats: ['榜100', 'PK刺激', '无属性·感谢1', '关注'] },
-        { id: 'p_b200', group: 'PK场·打榜', name: '榜200', mode: 'range', r1: 14, r2: 17, cats: ['榜200', 'PK刺激', '无属性·感谢1', '关注'] },
-        { id: 'p_10100z', group: 'PK场·打榜', name: '10+100+总榜', mode: 'range', r1: 14, r2: 17, cats: ['10+100+总榜', 'PK刺激', '无属性·感谢1', '关注'] },
-        { id: 'p_100w', group: 'PK场·打榜', name: '100W+榜', mode: 'range', r1: 14, r2: 17, cats: ['10+100+总榜', 'PK刺激', '无属性·感谢1', '关注'] },
-        { id: 'p_10w', group: 'PK场·打榜', name: '10W榜', mode: 'range', r1: 14, r2: 17, cats: ['10W榜', 'PK刺激', '无属性·感谢1', '关注'] },
-        { id: 'p_zongbang', group: 'PK场·总榜', name: '总榜', mode: 'range', r1: 14, r2: 17, cats: ['总榜', '领先', '落后', '守塔', 'PK刺激', '无属性·感谢1', '关注'] },
-        { id: 'p_score_10w', group: 'PK场·比分数', name: '更接近10万分赢', mode: 'range', r1: 13, r2: 17, cats: ['更接近10万分赢', '无属性·感谢1', '关注'] },
-        { id: 'p_score_20w', group: 'PK场·比分数', name: '更接近20万分赢', mode: 'range', r1: 13, r2: 17, cats: ['更接近20万分赢', '无属性·感谢1', '关注'] },
-        { id: 'p_score_30w', group: 'PK场·比分数', name: '更接近30万分赢', mode: 'range', r1: 13, r2: 17, cats: ['更接近30万分赢', '无属性·感谢1', '关注'] }
-      ];
+  <div id="tabs-bar" class="tabs-bar"></div>
+  <div id="active-workspace" class="acc-workspace"></div>
+</div>
 
-      function emptyAccountState(id) {
-        return {
-          id,
-          runtime: {
-            bound: false, online: false, running: false, sendMode: 'real',
-            activePreset: '', giftThanksEnabled: true, sent1m: 0, sentTotal: 0,
-            status: '未拉取', lastText: '', updatedAt: 0
-          },
-          config: {
-            sendMode: 'real',
-            giftThanksEnabled: true,
-            giftSmallComboEnabled: true,
-            globalR1: 14,
-            globalR2: 17,
-            rateCapPerMin: 15,
-            amS: '11:50', amE: '15:00', pmS: '18:50', pmE: '00:30',
-            curCat: 'PK刺激',
-            groupOrder: [],
-            cats: {},
-            curPreGroup: 'PK场·打榜',
-            preGroups: DEFAULT_PRE_GROUPS.slice(),
-            presets: JSON.parse(JSON.stringify(DEFAULT_PRESETS)),
-            scope: { type: 'preset', group: '', cats: [], preset: 'p_510z' },
-            presetId: 'p_510z',
-            presetName: '榜5+榜10+总榜',
-            updatedAt: 0,
-            lastCmd: null
-          },
-          logs: []
-        };
+<script>
+(function () {
+  const STORAGE_KEY = "douyin_multi_tabs_console_v7_8";
+  const $ = (id) => document.getElementById(id);
+
+  const DEFAULT_LIB_TXT = `@氛围1
+#夸主播
+诶，你今天怎么这么好看，我刚刚都愣了一下
+突然发现你笑起来真的好好看哎
+不是，你这个状态也太能打了吧
+我就随口一说啊，你今天真的有点美
+说真的，你是那种越看越好看的人
+刚才你一回头，我心都漏了一拍
+哎你别动，这个角度太好看了
+我本来在刷手机的，看到你就停下来了
+你今天这个气色也太好了吧，我没看错吧
+怎么说呢，你就是那种一出现就让人眼前一亮的
+不夸不行，你今天是真的漂亮
+我就是路过，结果被你这颜值拦住了
+随口夸一句啊，你是真的好看
+你每次一笑，我都觉得今天这直播值了
+你的镜头感也太好了吧，怎么拍都好看
+你是不是又变好看了，该不会是我的错觉吧
+就那种，第一眼好看，第二眼更好看的
+我先说啊，你今天这个造型我给满分
+哎呀，你认真起来的样子真的好好看
+你一进来，感觉整个直播间都亮了
+刚进来就被美到，我缓一下
+你说你怎么能又美又有劲呢，这不公平吧
+这眼睛是真的会说话，我不是故意盯着看的
+你知道吗，你笑的时候我是真的会跟着笑
+哎你这颜值放哪都是顶配好吗
+今天这个状态，我愿称之为神仙下凡
+我都不知道怎么夸了，反正就是好看
+你这个人，天生就是适合直播间的脸
+哎，你是不是偷偷变美了，快说
+
+#无属性
+这个氛围感真的太舒服了
+看你直播心情都变好了
+你的直播间让人很放松
+越来越喜欢这里的氛围了
+今天也被你治愈到了呢
+每天来看你已经是习惯
+大家在一起聊天好热闹呀
+希望每天都能这样开心
+有大家陪着真的很温暖
+这样的日子真的很幸福
+这样的直播间真的很难得
+每天抽空来看看就很满足
+这种陪伴的感觉真的很很好
+能在这里陪着真的很开心
+看你直播压力都没了呢
+一进来心情就变好了
+在这里待着心情就很好
+今天状态真好，精神满满
+
+#太嗨了
+看你直播太解压了，边看边吃点小零食，快乐直接翻倍
+你这直播间太嗨了，看完一整天的疲惫全没了
+自从刷到你直播，下班回家都不孤单了，这氛围太上头
+你这直播间热闹得跟过年一样，我愿意天天蹲着看
+看你直播心情都变好了，一整天的烦恼都忘光光
+这气氛绝了，我一个人看着都忍不住跟着嗨起来
+来你直播间就是来充电的，看完整个人精神抖擞
+你这直播太带劲了，我现在浑身都是力气
+刚进来就被这热闹劲儿感染了，今天心情直接拉满
+看你直播比刷剧还爽，根本停不下来
+这个直播间的氛围我真的爱了，人多又热闹，太有安全感
+一边看你直播一边干活，干劲儿十足，效率翻倍
+你这直播间自带快乐buff，来了就不想走
+今天累了一天，进来看你直播瞬间满血复活
+这热闹劲儿，我感觉比去KTV还过瘾
+看你直播真的会上瘾，每天不看一眼浑身难受
+你这直播间的能量太强了，我整个人都燃起来了
+一个人在家也不无聊了，有你直播间的热闹陪着我
+氛围感直接拉满，看得我热血沸腾，想大喊三声
+自从关注了你，我每天最期待的就是开播时间
+你这直播间太欢乐了，我脸都笑僵了
+不开心的时候来你这儿坐一会儿，什么烦恼都没了
+这个直播间的气氛我给满分，热闹又温暖
+看你直播感觉整个人都年轻了十岁，充满活力
+你这直播间一开，我这边的气氛就起来了，太会带节奏了
+越看越嗨，越嗨越爱，这直播间我宣布定居了
+下班路上看你直播，一整天的班都白上也值了
+你这直播间的热闹，比逛庙会还带劲
+我看着看着就热血沸腾了，感觉能干十件大事
+这氛围谁来了不迷糊，快乐指数直接爆表
+你这直播让我每天都有盼头，真的太治愈了
+今天的心情就是被你这直播间点亮的，谢谢你带来的快乐
+热闹！太热闹了！我心里的小火苗都被点着了
+看你直播就像参加派对，每分钟都有新惊喜
+一进你直播间，所有的疲惫都被热情赶跑了
+你这直播太燃了，我边看边拍大腿，根本坐不住
+这就是我想要的快乐，简单直接，热闹又上头
+自从有了你的直播，我的生活都变得有滋有味了
+你这直播间的氛围，简直是我的快乐加油站
+看着你们这么热闹，我孤单的夜晚瞬间变得有意思了
+这直播间太会了，每一秒都是高潮，我根本不想眨眼
+进来就是一整个嗨，今天的幸福感都是你给的
+你这直播的气场太强了，我隔着屏幕都能感受到热血
+什么压力都没了，在你这直播间我只想快乐
+看你直播就像喝了一杯气泡水，咕嘟咕嘟全是快乐
+这气氛我服了，一个字：嗨！两个字：太嗨！
+你这直播间让我重新相信，快乐真的可以这么简单
+我今天的好心情全靠你这直播间撑着了
+越热闹越有劲儿，越看越上头，这直播间我追定了
+有你直播的日子，每一天都像过节，太幸福了
+一进来就想跟着大家一起嗨，这直播间魔力太大了
+你这直播间的气血值爆表，我看完整个人都精神了
+热闹有爱又有趣，这样的直播间我能看一整天
+
+#PK刺激
+听说迪士尼直播间天天神豪云集，我专门来见识见识！！
+来迪士尼直播间，看神仙打架，感受真正的PK刺激！！
+这PK太上头了！心跳直接拉满，根本停不下来！！
+迪士尼直播间氛围拉满，一起嗨起来好不好！
+这哪是直播间，简直是过山车，下一秒什么情况谁也不知道！
+想看刺激PK的宝宝们，迪士尼直播间走起！！
+今天这场PK太燃了，我手心都出汗了！！
+迪士尼直播间的PK，一秒都不敢眨眼！
+刚进来就被这氛围感染了，太嗨了太嗨了！！
+听说这里神豪多、场面大，我来开开眼界！
+这个直播间太会玩了，每一秒都是高潮！
+想体验心跳加速的感觉，来迪士尼直播间就对了！
+PK打得太精彩了，我直接站起来看！！
+迪士尼直播间永远不缺惊喜，每天都像过节一样热闹！
+这波逆转我人傻了，太刺激了吧！！
+来了就不想走，这个PK氛围谁懂啊！
+直播间人气爆棚，场面燃到不行，一起冲！！
+刺激！真的太刺激了！我的心脏有点受不了！
+迪士尼直播间，快乐和刺激一次给够！
+大家快来，这里的PK比追剧还精彩！！
+全程高能无尿点，迪士尼直播间名不虚传！
+听朋友推荐来的，果然名不虚传，太带劲了！
+这场面我只能说：值了！今天这趟来对了！
+氛围组已就位，迪士尼直播间一起嗨翻天！
+每一秒都在反转，PK还能这么好看的吗！！
+迪士尼直播间的快乐，谁来谁知道！
+进来先点个关注，这么好玩的直播间必须收藏！
+PK进入白热化，大家都别走开，精彩马上来！！
+这个直播间的能量太强了，我已经被圈粉了！
+想要刺激想要热闹，迪士尼直播间欢迎你！！
+今天的迪士尼直播间也是满满的高能时刻！
+一起守着看结果，这PK悬念拉满了！
+快来快来，错过这场PK你会后悔的！！
+这里的哥姐实力太强了，我来学习学习怎么冲！
+迪士尼直播间，刺激不停歇，快乐不打烊！
+
+@关注
+#关注
+哥姐们你们还能上我们就还能给你们点！
+姐妹们大号小号都一起给哥姐们点关注！
+大号点完切小号点，小号点完切小小号点，哥姐们你们就上吧！我们还能点！
+给男神们女神们点点关注‼️
+哥姐们你就上吧！我们将丧心病狂给你们点关注‼️
+给占榜的哥姐们点点关注➕➕ 大号小号中号一起点一点
+喜欢迪迪的宝贝们可以点点关注哦❤️✨欢迎加入迪家❤️✨也可以加下灯牌哟❤️✨
+瞄准哥姐们点点关注➕ 都是富婆 都是老板
+有没有哥姐带个头的，我们全员给你点关注，我大中小号全给你点上，作品全部点赞评论[打call]
+感谢哥哥姐姐们挺迪迪，切中号小号小小号迷你号给榜上哥姐们多点点关注啦➕➕
+哥姐们尽管上，我们给你点关注[打call]点啦点啦[打call]点啦点啦[打call][打call]
+谁上就给谁点关注，姐妹们大号小号一起点
+瞄准出手的哥姐点点关注
+感谢姐妹们帮迪迪点关注啊   宝宝们辛苦啦～
+
+#关注迪
+进来都是缘分，顺手点个关注，迪迪不会让你失望的
+点关注不要钱，还能解锁迪迪的隐藏笑点，不亏
+路过的哥姐点个关注吧，万一下次想找迪迪找不到呢
+听说点了关注的人今天运气都不会太差，我先点了
+关注迪迪，你只需要动一下手指，开心的事迪迪来负责
+你不点关注，迪迪会偷偷难过一晚上的，真的
+来都来了，点个关注再走，反正又不用跑步
+点关注这件事，早点点，早点安心，迪迪替你想好了
+左上角那个小小的关注，今晚有点被冷落了，快去哄哄它
+你猜迪迪待会儿要干嘛？点了关注的哥姐第一时间就知道
+关注一下嘛，下次迪迪开播，第一时间叫你来看热闹
+点了关注就不容易走丢，下次想找迪迪，一点就到
+都看到这了，还不关注一下，我替你有点着急
+点关注的哥姐，迪迪都记住了，下次见面直接是熟人
+悄悄告诉你，点了关注，迪迪的直播间会越看越有趣
+听说好运都藏在点关注的那一下里，不信你试试
+哥姐们，点关注就是对迪迪最大的支持，轻轻一点就好
+你关注我，我负责你的快乐，这笔买卖划算吧
+别划走别划走！先点个关注，后面还有好玩的
+今天不点关注，明天想起来还得重新找，多麻烦啊
+迪迪直播间的规矩：来了先点关注，再慢慢聊
+点个关注，让迪迪也体验一下被偏爱的感觉嘛
+你是不是也觉得迪迪这直播间越看越上头？那就关注吧
+点关注一点都不亏，万一哪天迪迪火了，你就是元老
+我不催你，我只是默默看着你，等你点那个关注
+关注迪迪的哥姐，都有一个共同点：眼光特别好
+你再不点关注，迪迪就要开始尬舞了，你确定不拦一下
+小声说：点了关注的哥姐，迪迪晚上睡觉都会想起你们
+好奇迪迪下一秒要整什么活？点关注，第一时间不错过
+点关注吧，大家都是一个直播间的，别让迪迪一个人孤单
+
+@拉票1
+#总榜
+总榜需要大家搭把手， 嘉年华🚀🚢✈️🚗🐰🍭一起干啦！
+总榜‼️ 有什么上什么 一起搭把手🫶 瞄准上票的哥姐们点点关注
+宝宝们助力人数上一上，一颗小心心也打出来
+总榜‼️还有没有哥姐大件搭把手【涨粉、照顾小主、人气票助力我们包到位】姐妹们大票散票一起打
+总榜有什么上什么，一起搭把手 💖 瞄准上票的哥姐点点关注➕➕
+总榜需要大家一起打，有没有哥姐嘉年华🚀预定一手🙇‍♀️ 急需一位哥姐帮迪迪带头🫶🫶
+还有没有出手千纸鹤的哥姐💕
+还有没有出手🚗的哥姐💕
+还有没有出手嘉年华的哥姐💕
+还有没有出手🚀的哥姐💕
+还有没有出手✈️的哥姐💕
+总榜‼️🚗🚗一人一辆 💖 长按可以6/10个连发
+总榜‼️棒棒糖🍭🍭一起推一推 💖 长按可以10/66/188/520/1314个连发
+总榜‼️小白兔🐰一人一只 💖 长按可以10/66个连发
+总榜‼️千纸鹤大队一人一个 💖 长按可以10/20/66个连发
+
+#领先
+领先不多‼️ 还有没有哥姐出手帮忙拉开差距的 💕💕
+尽量拉开差距‼️ 急需大件带头给大家信心，有没有哥姐🚗✈️🚢🚀嘉年华帮迪迪带个头的🫶🫶
+差距不大 ‼️一起守塔不要被偷了‼️‼️
+领先不多要拉开差距‼️ 急需大件带头给大家信心，有没有哥姐🚗✈️🚢🚀嘉年华帮迪迪带个头的🫶🫶
+守守守‼️对面有可能最后几秒会偷塔‼️ 一起守塔不要被偷啦‼️‼️
+守守守‼️对面有可能最后几秒连击嘉年华偷塔‼️ 一起守塔不要被偷啦‼️‼️
+领先就是现在‼️ 哥姐们全力加码，一鼓作气拉开差距💪
+差距不大‼️ 越是领先越要猛冲，别给对面机会‼️
+守塔守塔‼️ 对面最后几秒必偷塔，哥姐们我们一起守住🔥🔥
+领先不能停‼️ 嘉年华🚀🚢✈️🚗一起上，直接拉开断层💥
+稳住稳住‼️ 现在不拉开，最后几秒就危险了‼️
+对面随时偷塔‼️ 全员警戒，有票的一起打上去‼️
+急需大件带头‼️ 哥姐们搭把手，把差距拉开🫶🫶
+领先不多就是危险‼️ 一起搭把手，把领先优势守到底🔥
+最后几秒是关键‼️ 守好守好，每一位哥姐都不可缺‼️
+大家一起再冲一冲‼️ 让对面连追的信心都没有💥
+差距还不够安全‼️ 哥姐们再来一波，稳住优势
+守塔不要被偷‼️ 一起盯紧倒计时，随时守塔🔥
+对面还在追‼️ 我们加速甩开，有什么上什么💪
+关键时刻守住‼️ 别让到手的领先飞走了‼️
+一刻都不能松‼️ 对面蓄力偷塔，我们先把差距打大🔥
+守住守住‼️ 胜利就在眼前，哥姐们一起顶住💪
+大票小票一起上‼️ 把领先变成碾压💥
+最后冲刺‼️ 不留遗憾，把差距拉到最大🔥🔥
+
+#落后
+差的不多‼️ 还有没有哥姐出手嘉年华🚀🚢✈️搭把手帮帮迪迪
+快追上了‼️ 还有没有哥姐出手的
+就差一点点‼️‼️ 还有没有哥姐搭把手
+打过来了 ‼️ 打过来了 ‼️ 有没有哥姐出手推过去
+差距不大‼️ 需要大件带头给大家信心，有没有哥姐🚗✈️🚢🚀嘉年华帮迪迪带个头的🫶🫶
+差的不多‼️ 哥姐们一起冲，马上就追上了🚀
+快追上了‼️ 再来一波，直接反超💥
+就差一点点‼️‼️ 哥姐们搭把手，冲过去🔥
+打过来了‼️ 打过来了‼️ 趁势一鼓作气推过去💪
+差距不大‼️ 需要大件带头给大家信心，有哥姐在家吗🫶🫶
+不要放弃‼️ 差距在缩小，继续冲冲冲🔥
+就差临门一脚‼️ 大票散票一起推过去！
+急需大件带头‼️ 有哥姐出手嘉年华帮迪迪带个头吗🫶
+差距很小‼️ 一口气冲上去，对面扛不住了🔥
+哥姐们加把劲‼️ 离反超只差几步，一起冲冲冲‼️
+全员冲刺‼️ 大票小票一起打，追上对面💥
+气势起来了‼️ 趁现在一波推过去
+反超就在眼前‼️ 哥姐们别停，继续追
+还差一点点就推过去了‼️ 有什么一起上🫶🫶
+快快快‼️ 时间不多了，再来一位哥姐搭把手‼️
+我们追得上‼️ 哥姐们一起搭把手，一起推过去
+大件小件全上‼️ 先把差距推平
+还差一口气‼️ 一起拼了，不留遗憾🔥
+差距在缩小‼️ 越追越近，再使使劲‼️
+来一位哥姐带头‼️ 哥姐们一出手，大家很快跟上的🫶🫶
+最后十几秒‼️ 一起全力以赴，反超拿下💥
+
+#🚗缺榜
+很急很急！再来一位哥姐出手🚗🚗！
+急急急！还有没有哥姐出手🚗🚗占个榜的！
+时间越来越少了，瞄准占榜的哥姐点点关注，大号小号一起点点！
+时间不多了，还有没有哥姐出手🚗🚗占个榜的
+还缺人！需要再来一位哥姐🚗🚗出手！
+再不补就前功尽弃了，再来一位哥姐🚗🚗出手！
+都打到这了，缺一个榜全白打，哥姐们再补一补，还有没有哥姐出手🚗🚗顶榜帮帮迪迪！
+🚗🚗还缺人！再来一位没占过榜的哥姐出手🚗🚗帮帮忙
+最后几秒了，再来一位哥姐出手🚗🚗顶榜！
+给出手🚗🚗的哥姐们点关注，大号小号一起点！
+榜快占齐了，就差一点点，再来一位哥姐🚗🚗出手，榜马上就齐了！
+最后几秒了，🚗🚗再来一位，快快快
+时间不多了，再来一位哥姐出手🚗🚗搭把手！
+榜快占齐了，就差一点点，有没有哥姐能出手🚗🚗顶一下！
+再不补就前功尽弃了，哥姐们再补一补，还有没有哥姐出手🚗🚗顶榜帮帮迪迪！
+急急急！🚗🚗还缺一位，哥姐们看看能不能再补补！
+快占齐了，瞄准占榜的哥姐点点关注，大号小号一起点点！
+都打到这了，缺一个榜全白打，瞄准占榜的哥姐点点关注，大号小号一起点点！
+时间不多了，来一位哥姐🚗🚗出手带头，有哥姐带头其他哥姐占榜会很快的！
+榜快占齐了，就差一点点，哥姐们再补一补，还有没有哥姐出手🚗🚗顶榜帮帮迪迪！
+还缺人！再来一位没占过榜的哥姐出手🚗🚗帮帮迪迪！
+很急很急！有没有哥姐能出手🚗🚗顶一下！
+没占齐榜就输了，急需一位哥姐🚗🚗出手帮迪迪带头！
+时间越来越少了，来一位哥姐🚗🚗出手带头，有哥姐带头其他哥姐占榜会很快的！
+时间不多了，给出手🚗🚗的哥姐们点关注，大号小号一起点！
+谁上🚗🚗就给谁点关注，姐妹们大号小号一起点
+榜快占齐了，就差一点点，再来一位哥姐出手🚗🚗搭把手！
+
+#✈️榜
+很急很急！再来一位哥姐出手✈️✈️！
+急急急！还有没有哥姐出手✈️✈️占个榜的！
+时间越来越少了，瞄准占榜的哥姐点点关注，大号小号一起点点！
+时间不多了，还有没有哥姐出手✈️✈️占个榜的
+还缺人！需要再来一位哥姐✈️✈️出手！
+再不补就前功尽弃了，再来一位哥姐✈️✈️出手！
+都打到这了，缺一个榜全白打，哥姐们再补一补，还有没有哥姐出手✈️✈️顶榜帮帮迪迪！
+✈️✈️还缺人！再来一位没占过榜的哥姐出手✈️✈️帮帮忙
+最后几秒了，再来一位哥姐出手✈️✈️顶榜！
+给出手✈️✈️的哥姐们点关注，大号小号一起点！
+榜快占齐了，就差一点点，再来一位哥姐✈️✈️出手，榜马上就齐了！
+最后几秒了，✈️✈️再来一位，快快快
+时间不多了，再来一位哥姐出手✈️✈️搭把手！
+榜快占齐了，就差一点点，有没有哥姐能出手✈️✈️顶一下！
+再不补就前功尽弃了，哥姐们再补一补，还有没有哥姐出手✈️✈️顶榜帮帮迪迪！
+急急急！✈️✈️还缺一位，哥姐们看看能不能再补补！
+快占齐了，瞄准占榜的哥姐点点关注，大号小号一起点点！
+都打到这了，缺一个榜全白打，瞄准占榜的哥姐点点关注，大号小号一起点点！
+时间不多了，来一位哥姐✈️✈️出手带头，有哥姐带头其他哥姐占榜会很快的！
+榜快占齐了，就差一点点，哥姐们再补一补，还有没有哥姐出手✈️✈️顶榜帮帮迪迪！
+还缺人！再来一位没占过榜的哥姐出手✈️✈️帮帮迪迪！
+很急很急！有没有哥姐能出手✈️✈️顶一下！
+没占齐榜就输了，急需一位哥姐✈️✈️出手帮迪迪带头！
+时间越来越少了，来一位哥姐✈️✈️出手带头，有哥姐带头其他哥姐占榜会很快的！
+时间不多了，给出手✈️✈️的哥姐们点关注，大号小号一起点！
+谁上✈️✈️就给谁点关注，姐妹们大号小号一起点
+榜快占齐了，就差一点点，再来一位哥姐出手✈️✈️搭把手！
+
+#🚢榜
+很急很急！再来一位哥姐出手🚢🚢！
+急急急！还有没有哥姐出手🚢🚢占个榜的！
+时间越来越少了，瞄准占榜的哥姐点点关注，大号小号一起点点！
+时间不多了，还有没有哥姐出手🚢🚢占个榜的
+还缺人！需要再来一位哥姐🚢🚢出手！
+再不补就前功尽弃了，再来一位哥姐🚢🚢出手！
+都打到这了，缺一个榜全白打，哥姐们再补一补，还有没有哥姐出手🚢🚢顶榜帮帮迪迪！
+🚢🚢还缺人！再来一位没占过榜的哥姐出手🚢🚢帮帮忙
+最后几秒了，再来一位哥姐出手🚢🚢顶榜！
+给出手🚢🚢的哥姐们点关注，大号小号一起点！
+榜快占齐了，就差一点点，再来一位哥姐🚢🚢出手，榜马上就齐了！
+最后几秒了，🚢🚢再来一位，快快快
+时间不多了，再来一位哥姐出手🚢🚢搭把手！
+榜快占齐了，就差一点点，有没有哥姐能出手🚢🚢顶一下！
+再不补就前功尽弃了，哥姐们再补一补，还有没有哥姐出手🚢🚢顶榜帮帮迪迪！
+急急急！🚢🚢还缺一位，哥姐们看看能不能再补补！
+快占齐了，瞄准占榜的哥姐点点关注，大号小号一起点点！
+都打到这了，缺一个榜全白打，瞄准占榜的哥姐点点关注，大号小号一起点点！
+时间不多了，来一位哥姐🚢🚢出手带头，有哥姐带头其他哥姐占榜会很快的！
+榜快占齐了，就差一点点，哥姐们再补一补，还有没有哥姐出手🚢🚢顶榜帮帮迪迪！
+还缺人！再来一位没占过榜的哥姐出手🚢🚢帮帮迪迪！
+很急很急！有没有哥姐能出手🚢🚢顶一下！
+没占齐榜就输了，急需一位哥姐🚢🚢出手帮迪迪带头！
+时间越来越少了，来一位哥姐🚢🚢出手带头，有哥姐带头其他哥姐占榜会很快的！
+时间不多了，给出手🚢🚢的哥姐们点关注，大号小号一起点！
+谁上🚢🚢就给谁点关注，姐妹们大号小号一起点
+榜快占齐了，就差一点点，再来一位哥姐出手🚢🚢搭把手！
+
+#🚀榜
+很急很急！再来一位哥姐出手🚀🚀！
+急急急！还有没有哥姐出手🚀🚀占个榜的！
+时间越来越少了，瞄准占榜的哥姐点点关注，大号小号一起点点！
+时间不多了，还有没有哥姐出手🚀🚀占个榜的
+还缺人！需要再来一位哥姐🚀🚀出手！
+再不补就前功尽弃了，再来一位哥姐🚀🚀出手！
+都打到这了，缺一个榜全白打，哥姐们再补一补，还有没有哥姐出手🚀🚀顶榜帮帮迪迪！
+🚀🚀还缺人！再来一位没占过榜的哥姐出手🚀🚀帮帮忙
+最后几秒了，再来一位哥姐出手🚀🚀顶榜！
+给出手🚀🚀的哥姐们点关注，大号小号一起点！
+榜快占齐了，就差一点点，再来一位哥姐🚀🚀出手，榜马上就齐了！
+最后几秒了，🚀🚀再来一位，快快快
+时间不多了，再来一位哥姐出手🚀🚀搭把手！
+榜快占齐了，就差一点点，有没有哥姐能出手🚀🚀顶一下！
+再不补就前功尽弃了，哥姐们再补一补，还有没有哥姐出手🚀🚀顶榜帮帮迪迪！
+急急急！🚀🚀还缺一位，哥姐们看看能不能再补补！
+快占齐了，瞄准占榜的哥姐点点关注，大号小号一起点点！
+都打到这了，缺一个榜全白打，瞄准占榜的哥姐点点关注，大号小号一起点点！
+时间不多了，来一位哥姐🚀🚀出手带头，有哥姐带头其他哥姐占榜会很快的！
+榜快占齐了，就差一点点，哥姐们再补一补，还有没有哥姐出手🚀🚀顶榜帮帮迪迪！
+还缺人！再来一位没占过榜的哥姐出手🚀🚀帮帮迪迪！
+很急很急！有没有哥姐能出手🚀🚀顶一下！
+没占齐榜就输了，急需一位哥姐🚀🚀出手帮迪迪带头！
+时间越来越少了，来一位哥姐🚀🚀出手带头，有哥姐带头其他哥姐占榜会很快的！
+时间不多了，给出手🚀🚀的哥姐们点关注，大号小号一起点！
+谁上🚀🚀就给谁点关注，姐妹们大号小号一起点
+榜快占齐了，就差一点点，再来一位哥姐出手🚀🚀搭把手！
+
+#飞艇榜
+很急很急！再来一位哥姐出手飞艇！
+急急急！还有没有哥姐出手飞艇占个榜的！
+时间越来越少了，瞄准占榜的哥姐点点关注，大号小号一起点点！
+时间不多了，还有没有哥姐出手飞艇占个榜的
+还缺人！需要再来一位哥姐飞艇出手！
+再不补就前功尽弃了，再来一位哥姐飞艇出手！
+都打到这了，缺一个榜全白打，哥姐们再补一补，还有没有哥姐出手飞艇顶榜帮帮迪迪！
+飞艇还缺人！再来一位没占过榜的哥姐出手飞艇帮帮忙
+最后几秒了，再来一位哥姐出手飞艇顶榜！
+给出手飞艇的哥姐们点关注，大号小号一起点！
+榜快占齐了，就差一点点，再来一位哥姐飞艇出手，榜马上就齐了！
+最后几秒了，飞艇再来一位，快快快
+时间不多了，再来一位哥姐出手飞艇搭把手！
+榜快占齐了，就差一点点，有没有哥姐能出手飞艇顶一下！
+再不补就前功尽弃了，哥姐们再补一补，还有没有哥姐出手飞艇顶榜帮帮迪迪！
+急急急！飞艇还缺一位，哥姐们看看能不能再补补！
+快占齐了，瞄准占榜的哥姐点点关注，大号小号一起点点！
+都打到这了，缺一个榜全白打，瞄准占榜的哥姐点点关注，大号小号一起点点！
+时间不多了，来一位哥姐飞艇出手带头，有哥姐带头其他哥姐占榜会很快的！
+榜快占齐了，就差一点点，哥姐们再补一补，还有没有哥姐出手飞艇顶榜帮帮迪迪！
+还缺人！再来一位没占过榜的哥姐出手飞艇帮帮迪迪！
+很急很急！有没有哥姐能出手飞艇顶一下！
+没占齐榜就输了，急需一位哥姐飞艇出手帮迪迪带头！
+时间越来越少了，来一位哥姐飞艇出手带头，有哥姐带头其他哥姐占榜会很快的！
+时间不多了，给出手飞艇的哥姐们点关注，大号小号一起点！
+谁上飞艇就给谁点关注，姐妹们大号小号一起点
+榜快占齐了，就差一点点，再来一位哥姐出手飞艇搭把手！
+
+#嘉年华榜
+很急很急！再来一位哥姐出手嘉年华！
+急急急！还有没有哥姐出手嘉年华占个榜的！
+时间越来越少了，瞄准占榜的哥姐点点关注，大号小号一起点点！
+时间不多了，还有没有哥姐出手嘉年华占个榜的
+还缺人！需要再来一位哥姐嘉年华出手！
+再不补就前功尽弃了，再来一位哥姐嘉年华出手！
+都打到这了，缺一个榜全白打，哥姐们再补一补，还有没有哥姐出手嘉年华顶榜帮帮迪迪！
+嘉年华还缺人！再来一位没占过榜的哥姐出手嘉年华帮帮忙
+最后几秒了，再来一位哥姐出手嘉年华顶榜！
+给出手嘉年华的哥姐们点关注，大号小号一起点！
+榜快占齐了，就差一点点，再来一位哥姐嘉年华出手，榜马上就齐了！
+最后几秒了，嘉年华再来一位，快快快
+时间不多了，再来一位哥姐出手嘉年华搭把手！
+榜快占齐了，就差一点点，有没有哥姐能出手嘉年华顶一下！
+再不补就前功尽弃了，哥姐们再补一补，还有没有哥姐出手嘉年华顶榜帮帮迪迪！
+急急急！嘉年华还缺一位，哥姐们看看能不能再补补！
+快占齐了，瞄准占榜的哥姐点点关注，大号小号一起点点！
+都打到这了，缺一个榜全白打，瞄准占榜的哥姐点点关注，大号小号一起点点！
+时间不多了，来一位哥姐嘉年华出手带头，有哥姐带头其他哥姐占榜会很快的！
+榜快占齐了，就差一点点，哥姐们再补一补，还有没有哥姐出手嘉年华顶榜帮帮迪迪！
+还缺人！再来一位没占过榜的哥姐出手嘉年华帮帮迪迪！
+很急很急！有没有哥姐能出手嘉年华顶一下！
+没占齐榜就输了，急需一位哥姐嘉年华出手帮迪迪带头！
+时间越来越少了，来一位哥姐嘉年华出手带头，有哥姐带头其他哥姐占榜会很快的！
+时间不多了，给出手嘉年华的哥姐们点关注，大号小号一起点！
+谁上嘉年华就给谁点关注，姐妹们大号小号一起点
+榜快占齐了，就差一点点，再来一位哥姐出手嘉年华搭把手！
+
+@打榜
+#510总
+5+10+总榜  哥姐们在补一补，还有没有哥姐出手顶榜帮帮迪迪    (✪ω✪)
+比榜5+榜10+总榜 还没有哥姐搭把手
+方便的哥姐可以直接顶榜 ❗
+榜 5+10+总榜 还缺人‼️ 还有没有哥姐搭把手
+5+10+总榜  全体按迪迪说的补票，还有没有哥姐出手顶榜帮帮迪迪
+时间不多了再犹豫就来不及了，就是现在！哥姐在家的直接顶榜
+快快快，快占齐了，再来一位哥姐帮帮迪迪！
+很急很急！来一位哥姐帮迪迪带头，占榜会很快的！
+不要观望，能出手的先帮迪迪把榜占齐！！
+比榜5+榜10+总榜‼️ 还缺人 ‼️ 还有没有哥姐帮忙顶一手的
+这把PK打的是 “榜5+榜10+总榜“，急需一位哥急带头占榜！还有没有哥姐在家！
+
+#1020总
+10+20+总榜  哥姐们在补一补，还有没有哥姐出手顶榜帮帮迪迪    (✪ω✪)
+比榜10+榜20+总榜 还没有哥姐搭把手
+方便的哥姐可以直接顶榜 ❗
+榜 10+20+总榜 还缺人‼️ 还有没有哥姐搭把手
+10+20+总榜  全体按迪迪说的补票，还有没有哥姐出手顶榜帮帮迪迪
+时间不多了再犹豫就来不及了，就是现在！哥姐在家的直接顶榜
+快快快，快占齐了，再来一位哥姐帮帮迪迪！
+很急很急！来一位哥姐帮帮迪迪带头，占榜会很快的！
+不要观望，能出手的先帮迪迪把榜占齐！！
+比榜10+榜20+总榜‼️ 还缺人 ‼️ 还有没有哥姐帮忙顶一手的
+这把PK打的是 “榜10+榜20+总榜“，急需一位哥急带头占榜！还有没有哥姐在家！
+
+#榜20
+榜20  哥姐们在补一补，还有没有哥姐出手顶榜帮帮迪迪    (✪ω✪)
+比榜20 还没有哥姐搭把手
+方便的哥姐可以直接顶榜 ❗
+榜20 还缺人‼️ 还有没有哥姐搭把手
+榜20  全体按迪迪说的补票，还有没有哥姐出手顶榜帮帮迪迪
+时间不多了再犹豫就来不及了，就是现在！哥姐在家的直接顶榜
+快快快，快占齐了，再来一位哥姐帮帮迪迪！
+很急很急！来一位哥姐帮帮迪迪带头，占榜会很快的！
+不要观望，能出手的先帮迪迪把榜占齐！！
+比榜20‼️ 还缺人 ‼️ 还有没有哥姐帮忙顶一手的
+这把PK打的是 “榜20“，急需一位哥急带头占榜！还有没有哥姐在家！
+
+#榜30
+榜30  哥姐们在补一补，还有没有哥姐出手顶榜帮帮迪迪    (✪ω✪)
+比榜30 还没有哥姐搭把手
+方便的哥姐可以直接顶榜 ❗
+榜30 还缺人‼️ 还有没有哥姐搭把手
+榜30  全体按迪迪说的补票，还有没有哥姐出手顶榜帮帮迪迪
+时间不多了再犹豫就来不及了，就是现在！哥姐在家的直接顶榜
+快快快，快占齐了，再来一位哥姐帮帮迪迪！
+很急很急！来一位哥姐帮帮迪迪带头，占榜会很快的！
+不要观望，能出手的先帮迪迪把榜占齐！！
+比榜30‼️ 还缺人 ‼️ 还有没有哥姐帮忙顶一手的
+这把PK打的是 “榜30“，急需一位哥急带头占榜！还有没有哥姐在家！
+
+#榜50
+榜50  哥姐们在补一补，还有没有哥姐出手顶榜帮帮迪迪    (✪ω✪)
+比榜50 还没有哥姐搭把手
+方便的哥姐可以直接顶榜 ❗
+榜50 还缺人‼️ 还有没有哥姐搭把手
+榜50  全体按迪迪说的补票，还有没有哥姐出手顶榜帮帮迪迪
+时间不多了再犹豫就来不及了，就是现在！哥姐在家的直接顶榜
+快快快，快占齐了，再来一位哥姐帮帮迪迪！
+很急很急！来一位哥姐帮帮迪迪带头，占榜会很快的！
+不要观望，能出手的先帮迪迪把榜占齐！！
+比榜50‼️ 还缺人 ‼️ 还有没有哥姐帮忙顶一手的
+这把PK打的是 “榜50“，急需一位哥急带头占榜！还有没有哥姐在家！
+
+#榜100
+榜100  哥姐们在补一补，还有没有哥姐出手顶榜帮帮迪迪    (✪ω✪)
+比榜100 还没有哥姐搭把手
+方便的哥姐可以直接顶榜 ❗
+榜100 还缺人‼️ 还有没有哥姐搭把手
+榜100  全体按迪迪说的补票，还有没有哥姐出手顶榜帮帮迪迪
+时间不多了再犹豫就来不及了，就是现在！哥姐在家的直接顶榜
+快快快，快占齐了，再来一位哥姐帮帮迪迪！
+很急很急！来一位哥姐帮帮迪迪带头，占榜会很快的！
+不要观望，能出手的先帮迪迪把榜占齐！！
+比榜100‼️ 还缺人 ‼️ 还有没有哥姐帮忙顶一手的
+这把PK打的是 “榜100“，急需一位哥急带头占榜！还有没有哥姐在家！
+
+#榜200
+榜200  哥姐们在补一补，还有没有哥姐出手顶榜帮帮迪迪    (✪ω✪)
+比榜200 还没有哥姐搭把手
+方便的哥姐可以直接顶榜 ❗
+榜200 还缺人‼️ 还有没有哥姐搭把手
+榜200  全体按迪迪说的补票，还有没有哥姐出手顶榜帮帮迪迪
+时间不多了再犹豫就来不及了，就是现在！哥姐在家的直接顶榜
+快快快，快占齐了，再来一位哥姐帮帮迪迪！
+很急很急！来一位哥姐帮帮迪迪带头，占榜会很快的！
+不要观望，能出手的先帮迪迪把榜占齐！！
+比榜200‼️ 还缺人 ‼️ 还有没有哥姐帮忙顶一手的
+这把PK打的是 “榜200“，急需一位哥急带头占榜！还有没有哥姐在家！
+
+@感谢1
+#无属性
+谢谢上票的每一位哥姐，你们辛苦啦！
+感谢哥姐们的大力支持！！
+上票哥姐辛苦了❤️感谢支持迪迪
+感谢所有助力的哥姐们！哥姐们辛苦了
+给榜上哥姐们点点关注！哥姐们太帅了！谢谢哥姐们🙏
+哥姐们是最棒的！ 一起给哥姐点点关注！
+男神们女神们有劲有劲！
+哥姐们太棒了！
+男神女神们太有力气啦！
+感谢所有出手的哥姐们，你们破费了！
+
+#领先
+太🐮了！！哥姐们实力碾压全场，迪门的天花板就是你们！(づ ♡ ɜ ♡)づ
+拿下！拿下！！哥姐们这波操作太强了，迪门有你们稳了！
+帅爆炸了哥姐们！出手就是王者风范，迪门永远的底气！
+这波是什么神仙哥姐！财力实力双在线，迪迪太幸福了！(ง ♡ ɜ ♡)ง
+感谢哥姐们的豪气助力！一个字：稳！两个字：太稳！三个字：太强了！
+出手阔绰又有品位，哥姐们真的太有实力了！太有排面了！
+哥姐们这一波实力猛猛得我直接愣住，谢谢你们🙏
+刚看到榜单，哥姐们也太猛了吧！
+哥姐们出手是真的稳，我看得直呼过瘾！
+说真的，有你们在榜上，迪迪腰杆都硬了！
+谢谢每一位上票的哥姐，哥姐的托举我们全记都记在心里呢！
+哥姐们这实力，谁来都不好使！
+感谢哥姐们的助力，今天这PK你们功不可没！
+哥姐们太会了，超绝手速，直接鼓掌👏
+谢谢哥姐们不嫌麻烦，一票一票帮迪迪垒塔，爱你们！
+榜上的哥姐们今天也帅得发光，谢谢你们！
+哥姐们是真有排面，整个直播间都跟着拽起来了！
+谢谢哥姐捧场，迪迪有你们真的太有排面了！
+哥姐们这手速加实力，没谁了！谢谢谢谢！
+辛苦哥姐们了，忙了一天还惦记着给迪迪撑场面，太暖了！
+哥姐们厉害啊，说上就上，给我看呆了！
+谢谢哥姐们的豪气出手，太有面子了！
+哥姐们每次都在，每次都稳，真的太有安全感了！
+谢谢哥姐出手，这个面子迪迪记一辈子！
+哥姐们实力摆在这儿，这榜单太吓人了！
+感谢哥姐们的托举，迪迪越来越好也是因为有你们的托举！
+上票的哥姐们破费啦，爱你们😘
+哥姐们真的太给力了！
+谢谢哥姐们，你们一出手迪迪就知道稳了！
+哥姐们太大气了，迪迪嘴笨，但心里特别感谢！
+今天的榜单太亮眼了，全是神豪来的，谢谢啦！
+谢谢哥姐们陪迪迪一起拿下，有你们真好！
+
+#落后
+哥姐们！这把虽然输了，但迪迪一点都不丧，因为有你们在！
+哥姐们别灰心，咱们的实力摆在那，一次输赢定义不了我们！
+哥姐们别难过！你们已经拼尽全力了，迪迪看在眼里，暖在心里！
+输了也要昂首挺胸，因为咱们拼过、燃过、没怂过！
+哥姐们的实力有目共睹，输的只是这一把，气势咱们没输！
+哥姐们出手的每一下，迪迪都看得清清楚楚，心里热乎乎的！
+哥姐们尽力了，迪迪也尽力了，咱们问心无愧，下一把一起打回来！
+谢谢你们没有一句埋怨，全是满满的支持！
+谢谢每一位出手的哥姐，你们是迪迪最硬的底气！
+迪迪今天特别想说：你们真的太棒了，每一位都是我的骄傲！
+看着你们一票一票帮迪迪拼，迪迪心里又酸又暖，太感动了！
+咱们已经很棒了！这一路冲得热血又漂亮，谢谢哥姐们同行！
+谢谢你们愿意为迪迪拼，这份偏爱迪迪担得起也会珍惜！
+哥姐们太猛了，要不是你们，这把根本拼不到这个份上！
+下把再战，迪迪一定更努力，让哥姐们的付出更有价值！
+谢谢哥姐们的信任和陪伴，输也要输得漂漂亮亮！
+哥姐们的支持从来不是看输赢，这点迪迪比谁都懂，谢谢你们！
+没有白拼的力气，每一份助力都在让迪迪变得更强！
+这把虽然输了，但是我们看到了哥姐们最真的心意！
+咱们迪门的人心很齐，输了也不散，这就是最大的赢！
+哥姐们的实力迪迪从不怀疑，这把只是差一口气而已！
+哥姐们出手大方又靠谱，迪迪能遇到你们真的是福气！
+有你们托着，迪迪才能拼到最后一秒，真的非常感恩！
+哥姐们破费了，迪迪心里都记着，一定好好回报大家！
+谢谢哥姐们，有你们的地方，迪迪就有勇气再来一次！
+输了也要昂首挺胸，因为咱们拼过、燃过、没怂过！
+全员尽力，全力以赴，不留遗憾！谢谢哥姐们，下把我们赢回来！
+这把我们拼得很漂亮，感谢哥姐们的托举，下次一起打回来！！
+谢谢哥姐们陪我们奋战到底，不留遗憾就是胜利，下次再来！！
+我们尽力了，哥姐们已经做得很棒了，下次一起赢回来！
+这次差一点点，但我们一起努力了了！谢谢哥姐们，下次一起拿下！！
+PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一起打回来！！
+感谢所有助力的哥姐们，你们的每一票每一份礼物迪迪都记在心里，下次打回来！
+迪迪有你们真的很幸福，这次虽然没赢，但我们一起努力过，下次干回来！
+
+@氛围2
+#神豪云集
+听说迪士尼直播间天天神豪云集，我专门来见识见识！！
+这里的哥姐实力太强了，个个都是天花板级别！
+神豪哥姐一出手，排面直接拉满，太震撼了！
+今天直播间牌面太足了，全是实力哥姐在撑场！
+
+#开播
+迪迪开播啦！刚进来的宝宝们先点点关注不迷路❤️
+欢迎各位哥姐来到迪迪直播间，今天一起开心聊天玩起来！
+刚开播人气走一波，喜欢的宝贝点亮小心心支持一下迪迪✨
+
+@关注补充
+#关注无属性
+喜欢主播的宝宝们点个免费关注，下次开播不迷路呀❤️
+路过的哥姐顺手点点关注，每天都有快乐陪伴✨
+点关注不迷路，欢迎大家加入我们这个温暖的大家庭！
+
+@打榜补充
+#榜40
+榜40  哥姐们再补一补，还有没有哥姐出手顶榜帮帮迪迪 (✪ω✪)
+比榜40 还没有哥姐搭把手，方便的哥姐可以直接顶榜❗
+榜40 还缺人‼️ 时间不多了，来一位哥姐带头占榜！
+
+#榜70
+榜70  哥姐们再补一补，还有没有哥姐出手顶榜帮帮迪迪 (✪ω✪)
+比榜70 还没有哥姐搭把手，方便的哥姐可以直接顶榜❗
+榜70 还缺人‼️ 时间不多了，来一位哥姐带头占榜！
+
+#榜80
+榜80  哥姐们再补一补，还有没有哥姐出手顶榜帮帮迪迪 (✪ω✪)
+比榜80 还没有哥姐搭把手，方便的哥姐可以直接顶榜❗
+榜80 还缺人‼️ 时间不多了，来一位哥姐带头占榜！
+
+#10+100+总榜
+10+100+总榜 哥姐们再补一补，还有没有哥姐出手顶榜帮帮迪迪 (✪ω✪)
+比榜10+榜100+总榜 还没有哥姐搭把手，方便的哥姐可以直接顶榜❗
+榜10+100+总榜 还缺人‼️ 全体按迪迪说的补票，急需一位哥姐带头！
+
+#10W榜
+10W榜 哥姐们一起冲一冲，还有没有哥姐搭把手帮帮迪迪 (✪ω✪)
+比10W榜还差一点点，方便的哥姐可以直接出手顶一波❗
+10W榜冲刺中‼️ 有大件小件一起推一推，拿下这一把！
+
+@拉票补充
+#守塔
+守守守‼️对面有可能最后几秒会偷塔‼️ 一起守塔不要被偷啦‼️‼️
+最后40秒关键守塔‼️ 全员警戒，有票的一起打上去别被反超🔥🔥
+稳住稳住‼️ 盯紧倒计时守好塔，别让到手的胜利飞走了‼️
+
+@比分数
+#更接近10万分赢
+这把比更接近10万分赢！大家看准分数控好节奏，千万别超太多也别差太多！
+更接近10万分赢，精准控分时刻到了，哥姐们看迪迪口令出手！
+比更接近10万分赢，稳住分差就是胜利，大家一起盯紧屏幕！
+
+#更接近20万分赢
+这把比更接近20万分赢！大家看准分数控好节奏，精准卡点拿下！
+更接近20万分赢，关键时刻看控分，哥姐们跟着迪迪节奏来！
+比更接近20万分赢，稳稳卡住20万分线，胜利就在眼前！
+
+#更接近30万分赢
+这把比更接近30万分赢！大场面精准控分，哥姐们一起稳住节奏！
+更接近30万分赢，大家盯紧总分线，听迪迪指挥精准补票！
+比更接近30万分赢，稳扎稳打卡准分数，这把必须拿下！`;
+
+  function esc(s) {
+    return String(s || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  }
+  function pad(n) { return n < 10 ? "0" + n : "" + n; }
+
+  function parseTxtLib(text) {
+    const cats = {}, order = [];
+    let curGrp = "", curCat = null;
+    String(text || "").replace(/^\uFEFF/, "").split(/\r?\n/).forEach(line => {
+      const s = line.trim();
+      if (!s) return;
+      if (/^[@＠]/.test(s)) {
+        curGrp = s.replace(/^[@＠]\s*/, "").trim();
+        if (curGrp && !order.includes(curGrp)) order.push(curGrp);
+        curCat = null;
+        return;
       }
+      if (/^[#＃]/.test(s)) {
+        let cname = s.replace(/^[#＃]+\s*/, "").trim() || "未命名";
+        if (cats[cname] && (cats[cname].group || "") !== curGrp) {
+          cname = cname + "·" + (curGrp || "未分组");
+        }
+        if (!cats[cname]) cats[cname] = { phrases: [], min: 3, max: 6, group: curGrp };
+        curCat = cname;
+        return;
+      }
+      if (curCat) {
+        if (!cats[curCat].phrases.includes(s)) cats[curCat].phrases.push(s);
+      }
+    });
+    return { cats, order };
+  }
 
-      function loadStore() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (raw) {
-            const p = JSON.parse(raw);
-            if (p && typeof p === 'object') return p;
+  const PK_SCHEME_RULES = [
+    {
+      id: "p_busy_fallback", group: "常规场", name: "忙时模式 / 无人值守兜底",
+      pkType: "日常兜底", mode: "range", r1: 11, r2: 14, dur: 0,
+      cats: ["夸主播", "无属性", "太嗨了", "关注迪", "关注无属性"],
+      forbiddenCats: ["510总", "1020总", "榜20", "榜30", "榜40", "榜50", "榜70", "榜80", "榜100", "榜200", "10+100+总榜", "10W榜"],
+      stages: {
+        start: "@氛围#夸主播/@氛围#无属性/@氛围#太嗨了/@关注#关注迪/@关注#关注无属性（11~14条/分，每5~10分钟随机换目标）"
+      }
+    },
+    {
+      id: "p_open_live", group: "常规场", name: "开播暖场(3分钟转兜底)",
+      pkType: "开播", mode: "range", r1: 12, r2: 16, dur: 3,
+      cats: ["开播", "夸主播", "关注迪"],
+      stages: {
+        start: "@氛围#开播（运行3分钟后自动切入忙时模式/无人值守兜底）"
+      }
+    },
+    ...[
+      { id: "p_510z",   name: "榜5+榜10+总榜",  cat: "510总",       atTop: "前榜10" },
+      { id: "p_1020z",  name: "榜10+榜20+总榜", cat: "1020总",      atTop: "" },
+      { id: "p_b20",    name: "榜20",           cat: "榜20",        atTop: "" },
+      { id: "p_b30",    name: "榜30",           cat: "榜30",        atTop: "" },
+      { id: "p_b40",    name: "榜40",           cat: "榜40",        atTop: "" },
+      { id: "p_b50",    name: "榜50",           cat: "榜50",        atTop: "" },
+      { id: "p_b70",    name: "榜70",           cat: "榜70",        atTop: "" },
+      { id: "p_b80",    name: "榜80",           cat: "榜80",        atTop: "" },
+      { id: "p_b100",   name: "榜100",          cat: "榜100",       atTop: "" },
+      { id: "p_b200",   name: "榜200",          cat: "榜200",       atTop: "" },
+      { id: "p_10100z", name: "10+100+总榜",    cat: "10+100+总榜", atTop: "" }
+    ].map(item => ({
+      id: item.id,
+      group: "PK场·打榜",
+      name: item.name,
+      pkType: item.name,
+      mode: "range",
+      r1: 15,
+      r2: 20,
+      dur: 17,
+      cats: [item.cat, "PK刺激", "🚗缺榜", "✈️榜", "🚢榜", "🚀榜", "飞艇榜", "嘉年华榜", "无属性·感谢1", "关注"],
+      stages: {
+        pre: `${item.name}+@预定#相应礼物` + (item.id === "p_510z" ? "/@商务#广告/@商务#祝福视频/@商务#连小主" : ""),
+        start: `${item.name}+还缺人！+@拉礼物榜#自动识别礼物/@打榜#${item.cat}/@感谢#无属性·感谢/@关注#关注`,
+        ending: `@打榜#${item.cat}`,
+        after: (item.atTop ? `先艾特感谢${item.atTop}+` : "") + "@关注#关注/@感谢#无属性·感谢"
+      }
+    })),
+    {
+      id: "p_100w", group: "PK场·打榜", name: "100W+榜",
+      pkType: "100W+榜", mode: "range", r1: 15, r2: 20, dur: 17,
+      cats: ["10+100+总榜", "PK刺激", "无属性·感谢1", "关注"],
+      stages: {
+        start: "@打榜#10+100+总榜/@感谢#无属性·感谢/@关注#关注",
+        ending: "@打榜#10+100+总榜",
+        after: "@关注#关注/@感谢#无属性·感谢"
+      }
+    },
+    {
+      id: "p_10w", group: "PK场·打榜", name: "10W榜",
+      pkType: "10W榜", mode: "range", r1: 15, r2: 20, dur: 17,
+      cats: ["10W榜", "PK刺激", "无属性·感谢1", "关注"],
+      stages: {
+        start: "@打榜#10W榜/@感谢#无属性·感谢/@关注#关注",
+        ending: "@打榜#10W榜",
+        after: "@关注#关注/@感谢#无属性·感谢"
+      }
+    },
+    {
+      id: "p_zongbang", group: "PK场·总榜", name: "总榜",
+      pkType: "总榜", mode: "range", r1: 15, r2: 20, dur: 17,
+      cats: ["总榜", "领先", "落后", "守塔", "PK刺激", "无属性·感谢1", "关注"],
+      forbiddenCats: ["510总", "1020总", "榜20", "榜30", "榜40", "榜50", "榜70", "榜80", "榜100", "榜200", "10+100+总榜", "10W榜"],
+      stages: {
+        start: "@拉票#总榜/总榜+@拉票礼物（自动识别）/@感谢#无属性·感谢/@关注#关注",
+        ending: "快结束40秒：@拉票#守塔",
+        after: "结束后3分钟：先艾特感谢前榜5+@关注#关注/@感谢#无属性·感谢"
+      }
+    },
+    ...[10, 20, 30].map(w => ({
+      id: `p_score_${w}w`,
+      group: "PK场·比分数",
+      name: `更接近${w}万分赢`,
+      pkType: `更接近${w}万分赢`,
+      mode: "range",
+      r1: 14,
+      r2: 18,
+      dur: 17,
+      cats: [`更接近${w}万分赢`, "无属性·感谢1", "关注"],
+      stages: {
+        start: `@比分数#更接近${w}万分赢`,
+        after: "@关注#关注/@感谢#无属性·感谢"
+      }
+    }))
+  ];
+
+  // 规则辅助函数：
+  // 1) 任何非「忙时模式 / 无人值守兜底」方案最长运行 17 分钟，到期自动切回兜底且不设冷却时间
+  function normalizePresetRule(p) {
+    if (!p) return p;
+    if (p.id === "p_busy_fallback") {
+      p.dur = 0;
+    } else {
+      const d = Number(p.dur);
+      if (!d || d <= 0 || d > 17) p.dur = 17;
+    }
+    return p;
+  }
+
+  // 2) 严格钳制速度区间，无论如何不超过设置好的每分钟上限
+  function getEffectiveSpeedRange(acc, rawR1, rawR2) {
+    const cap = Math.max(1, Math.min(60, Number(acc.rateCapPerMin || (acc.cfg && acc.cfg.cap) || 15)));
+    let r1 = Number(rawR1);
+    let r2 = Number(rawR2);
+    if (!r1 || r1 <= 0) r1 = 11;
+    if (!r2 || r2 <= 0) r2 = 15;
+    if (r1 > cap) r1 = cap;
+    if (r2 > cap) r2 = cap;
+    if (r1 > r2) r1 = r2;
+    return { r1, r2, cap };
+  }
+
+  function createDefaultAccountData(accountId, label) {
+    const parsed = parseTxtLib(DEFAULT_LIB_TXT);
+    const catNames = Object.keys(parsed.cats);
+    return {
+      accountId,
+      label,
+      selected: true,
+      enabled: true,
+      sendMode: "real",
+      rateCapPerMin: 18,
+      giftThanksEnabled: true,
+      giftSmallComboEnabled: true,
+      giftMaxLen: 50,
+      giftCustomLib: "",
+      extraPhrases: "",
+      curGroup: "*",
+      groupOrder: parsed.order,
+      cur: parsed.cats["PK刺激"] ? "PK刺激" : (catNames[0] || "夸主播"),
+      mode: "random",
+      cats: parsed.cats,
+      preGroups: ["PK场·打榜", "PK场·总榜", "PK场·比分数", "常规场"],
+      curPreGroup: "PK场·打榜",
+      presets: JSON.parse(JSON.stringify(PK_SCHEME_RULES)).map(normalizePresetRule),
+      editPreId: "p_510z",
+      batchPreScope: "all",
+      batchPreR1: 11,
+      batchPreR2: 15,
+      batchCatScope: "all",
+      batchCatMin: 3,
+      batchCatMax: 6,
+      presetStartedAt: 0,
+      uiOpen: {
+        presetSec: true,
+        libSec: false,
+        presetCfgSec: false,
+        intervalSec: false,
+        detailSec: false,
+        groupMgrSec: false,
+        editSec: false,
+        targetSec: false,
+        planSec: false
+      },
+      cfg: {
+        target: 0,
+        cap: 15,
+        auto: true,
+        autoResume: true,
+        manualOn: true,
+        manualMin: 11,
+        manualMax: 15,
+        everyMin: 5,
+        everyMax: 10,
+        overtime: true,
+        manualLive: true,
+        rotOn: false,
+        tz: "local",
+        amS: "11:50",
+        amE: "15:00",
+        pmS: "18:50",
+        pmE: "00:30",
+        scope: { type: "cats", group: "", cats: ["夸主播", "关注迪", "总榜"], preset: "p_510z" },
+        plan: {
+          on: false,
+          cur: 0,
+          list: [
+            { name: "晚场标准安排", after: "stop", segs: [{ s: "p_busy_fallback", mode: "range", r1: 11, r2: 15, m: 15, end: false }, { s: "p_510z", mode: "range", r1: 15, r2: 20, m: 5, end: true }] }
+          ]
+        }
+      },
+      ledger: [],
+      searchQuery: "",
+      editAllMode: false
+    };
+  }
+
+  let app = {
+    apiUrl: "https://multi-account-sync.giftlabbyu.workers.dev",
+    syncKey: "",
+    activeTabIdx: 0,
+    accounts: [
+      createDefaultAccountData("acc_1", "朋友圈"),
+      createDefaultAccountData("acc_2", "H宝宝"),
+      createDefaultAccountData("acc_3", "炸弹")
+    ],
+    runtimeMap: {}
+  };
+
+  function log(msg, cls = "") {
+    const d = new Date();
+    const ts = [d.getHours(), d.getMinutes(), d.getSeconds()].map(pad).join(":");
+    const el = document.createElement("div");
+    el.innerHTML = `<span class="t-time">[${ts}]</span><span class="${cls}">${esc(msg)}</span>`;
+    $("console-log").appendChild(el);
+    $("console-log").scrollTop = $("console-log").scrollHeight;
+  }
+
+  function saveState() {
+    app.apiUrl = $("api-url").value.trim().replace(/\/+$/, "");
+    app.syncKey = $("sync-key").value.trim();
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        apiUrl: app.apiUrl,
+        syncKey: app.syncKey,
+        activeTabIdx: app.activeTabIdx,
+        accounts: app.accounts
+      }));
+    } catch (e) {}
+  }
+
+  function loadState() {
+    try {
+      const raw = JSON.parse(
+        localStorage.getItem(STORAGE_KEY) ||
+        localStorage.getItem("douyin_multi_tabs_console_v7_7") ||
+        localStorage.getItem("douyin_multi_tabs_console_v7_3") ||
+        localStorage.getItem("douyin_multi_tabs_console_v7") ||
+        localStorage.getItem("douyin_multi_tabs_console_v6") ||
+        "null"
+      );
+      if (raw && Array.isArray(raw.accounts) && raw.accounts.length) {
+        app.apiUrl = raw.apiUrl || app.apiUrl;
+        app.syncKey = raw.syncKey || "";
+        app.activeTabIdx = Math.min(raw.accounts.length - 1, Math.max(0, Number(raw.activeTabIdx) || 0));
+        app.accounts = raw.accounts.map(a => {
+          if (typeof a.giftThanksEnabled !== "boolean") a.giftThanksEnabled = true;
+          if (typeof a.giftSmallComboEnabled !== "boolean") a.giftSmallComboEnabled = true;
+          if (!Number(a.giftMaxLen) || Number(a.giftMaxLen) < 12) a.giftMaxLen = 50;
+          if (typeof a.giftCustomLib !== "string") a.giftCustomLib = "";
+          const defaultGroups = ["PK场·打榜", "PK场·总榜", "PK场·比分数", "常规场"];
+          if (!Array.isArray(a.preGroups) || !a.preGroups.length) {
+            a.preGroups = defaultGroups.slice();
+          } else {
+            defaultGroups.forEach(g => { if (!a.preGroups.includes(g)) a.preGroups.push(g); });
           }
-        } catch (e) {}
-        return {
-          url: 'https://multi-account-sync.giftlabbyu.workers.dev',
-          secret: '',
-          curAcc: 'acc_1',
-          accounts: { acc_1: emptyAccountState('acc_1'), acc_2: emptyAccountState('acc_2') }
-        };
-      }
-
-      const store = loadStore();
-      if (!store.accounts || !Object.keys(store.accounts).length) {
-        store.accounts = { acc_1: emptyAccountState('acc_1') };
-      }
-      if (!store.accounts[store.curAcc]) {
-        store.curAcc = Object.keys(store.accounts)[0];
-      }
-
-      function saveStore() {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch (e) {}
-      }
-
-      function curAcc() {
-        if (!store.accounts[store.curAcc]) {
-          store.accounts[store.curAcc] = emptyAccountState(store.curAcc);
-        }
-        const acc = store.accounts[store.curAcc];
-        if (!acc.config) acc.config = emptyAccountState(store.curAcc).config;
-        if (!Array.isArray(acc.config.presets) || !acc.config.presets.length) {
-          acc.config.presets = JSON.parse(JSON.stringify(DEFAULT_PRESETS));
-        }
-        if (!Array.isArray(acc.config.preGroups) || !acc.config.preGroups.length) {
-          acc.config.preGroups = DEFAULT_PRE_GROUPS.slice();
-        }
-        if (!acc.config.cats || typeof acc.config.cats !== 'object') {
-          acc.config.cats = {};
-        }
-        if (!Array.isArray(acc.logs)) acc.logs = [];
-        return acc;
-      }
-
-      function addLog(msg, level = 'ok') {
-        const acc = curAcc();
-        const d = new Date();
-        const ts = [d.getHours(), d.getMinutes(), d.getSeconds()].map((n) => (n < 10 ? '0' + n : '' + n)).join(':');
-        acc.logs.unshift({ line: '[' + ts + '] ' + msg, level });
-        if (acc.logs.length > 80) acc.logs.length = 80;
-        saveStore();
-        renderLogs();
-      }
-
-      function apiReq(method, path, body) {
-        const base = (store.url || '').trim().replace(/\/+$/, '');
-        if (!base) return Promise.reject(new Error('请先配置 Worker 地址'));
-        const headers = { 'Content-Type': 'application/json' };
-        if (store.secret) {
-          headers['X-Sync-Key'] = store.secret;
-          headers['Authorization'] = 'Bearer ' + store.secret;
-        }
-        return fetch(base + path, {
-          method,
-          headers,
-          body: body ? JSON.stringify(body) : undefined
-        }).then(async (res) => {
-          const txt = await res.text();
-          if (!res.ok) throw new Error('HTTP ' + res.status + (txt ? ': ' + txt.slice(0, 80) : ''));
-          try { return JSON.parse(txt || '{}'); } catch (e) { return {}; }
-        });
-      }
-
-      // 将表单当前值写回当前账号 config 对象
-      function collectFormToConfig() {
-        const acc = curAcc();
-        const cfg = acc.config;
-        cfg.sendMode = document.getElementById('cfg-send-mode').value;
-        cfg.giftThanksEnabled = document.getElementById('cfg-gift-on').checked;
-        cfg.giftSmallComboEnabled = document.getElementById('cfg-gift-small').checked;
-        const r1 = Math.max(0.5, Math.min(17, Number(document.getElementById('cfg-r1').value) || 14));
-        const r2 = Math.max(r1, Math.min(17, Number(document.getElementById('cfg-r2').value) || r1));
-        const cap = Math.max(1, Math.min(17, Number(document.getElementById('cfg-cap').value) || 15));
-        cfg.globalR1 = r1;
-        cfg.globalR2 = r2;
-        cfg.rateCapPerMin = cap;
-        cfg.amS = (document.getElementById('cfg-amS').value || '11:50').trim();
-        cfg.amE = (document.getElementById('cfg-amE').value || '15:00').trim();
-        cfg.pmS = (document.getElementById('cfg-pmS').value || '18:50').trim();
-        cfg.pmE = (document.getElementById('cfg-pmE').value || '00:30').trim();
-        return cfg;
-      }
-
-      // 仅用 1 次 POST /api/state 推送全量配置（含短语库 cats + 所有方案 presets）
-      async function saveAndPushFullConfig(extraCmdAct) {
-        const acc = curAcc();
-        const cfg = collectFormToConfig();
-        const now = Date.now();
-        cfg.updatedAt = now;
-        cfg.lastCmd = { act: extraCmdAct || 'sync_config', ts: now, from: 'console' };
-        saveStore();
-
-        try {
-          await apiReq('POST', '/api/state', {
-            accountId: acc.id,
-            config: cfg
-          });
-          const catCnt = Object.keys(cfg.cats || {}).length;
-          const preCnt = (cfg.presets || []).length;
-          addLog('已保存并推送 [' + acc.id + '] 全量配置（' + catCnt + '个短语栏目 + ' + preCnt + '套方案）', 'ok');
-          document.getElementById('conn-bar').textContent = '已同步 · ' + acc.id + ' · ' + new Date().toLocaleTimeString();
-        } catch (err) {
-          addLog('推送云端失败：' + err.message, 'err');
-        }
-      }
-
-      // 从云端 GET /api/state 拉取覆盖（短语库 + 所有方案 + 实时状态）
-      async function pullAndOverwriteFromCloud(quiet) {
-        const acc = curAcc();
-        try {
-          const data = await apiReq('GET', '/api/state?accountId=' + encodeURIComponent(acc.id));
-          if (data && data.runtime && typeof data.runtime === 'object') {
-            acc.runtime = Object.assign({}, acc.runtime, data.runtime);
-          }
-          if (data && data.config && typeof data.config === 'object') {
-            const incoming = data.config;
-            // 覆盖短语库
-            if (incoming.cats && typeof incoming.cats === 'object' && Object.keys(incoming.cats).length) {
-              acc.config.cats = JSON.parse(JSON.stringify(incoming.cats));
-              if (Array.isArray(incoming.groupOrder)) acc.config.groupOrder = incoming.groupOrder.slice();
-              if (typeof incoming.curCat === 'string' && incoming.curCat) acc.config.curCat = incoming.curCat;
-            }
-            // 覆盖所有方案
-            if (Array.isArray(incoming.presets) && incoming.presets.length) {
-              acc.config.presets = JSON.parse(JSON.stringify(incoming.presets));
-              if (Array.isArray(incoming.preGroups) && incoming.preGroups.length) {
-                acc.config.preGroups = incoming.preGroups.slice();
-              }
-              if (typeof incoming.curPreGroup === 'string' && incoming.curPreGroup) {
-                acc.config.curPreGroup = incoming.curPreGroup;
-              }
-            }
-            // 覆盖控速与开关
-            ['sendMode', 'giftThanksEnabled', 'giftSmallComboEnabled', 'globalR1', 'globalR2', 'rateCapPerMin', 'amS', 'amE', 'pmS', 'pmE', 'scope', 'presetId', 'presetName'].forEach((k) => {
-              if (incoming[k] !== undefined) acc.config[k] = incoming[k];
+          if (!Array.isArray(a.presets) || !a.presets.length) {
+            a.presets = JSON.parse(JSON.stringify(PK_SCHEME_RULES));
+          } else {
+            const existIds = new Set(a.presets.map(p => p.id));
+            JSON.parse(JSON.stringify(PK_SCHEME_RULES)).forEach(defP => {
+              if (!existIds.has(defP.id)) a.presets.push(defP);
             });
-            acc.config.updatedAt = Number(incoming.updatedAt || Date.now());
           }
-          saveStore();
-          renderAll();
-          document.getElementById('conn-bar').textContent = '已连接 · ' + acc.id + ' · ' + new Date().toLocaleTimeString();
-          if (!quiet) {
-            const catCnt = Object.keys(acc.config.cats || {}).length;
-            const preCnt = (acc.config.presets || []).length;
-            addLog('已从云端拉取覆盖 [' + acc.id + ']（' + catCnt + '个短语栏目 + ' + preCnt + '套方案）', 'ok');
+          a.presets = a.presets.map(normalizePresetRule);
+          if (!a.curPreGroup || !a.preGroups.includes(a.curPreGroup)) a.curPreGroup = a.preGroups[0];
+          if (!a.uiOpen || typeof a.uiOpen !== "object") {
+            a.uiOpen = {
+              presetSec: true, libSec: false, presetCfgSec: false,
+              intervalSec: false, detailSec: false, groupMgrSec: false,
+              editSec: false, targetSec: false, planSec: false
+            };
           }
-        } catch (err) {
-          document.getElementById('conn-bar').textContent = '连接异常：' + err.message;
-          if (!quiet) addLog('拉取云端失败：' + err.message, 'err');
-        }
-      }
-
-      // 快捷下发方案（更新 scope + 单次 /api/state 同步）
-      async function applyPresetAndSync(preset) {
-        const acc = curAcc();
-        const cfg = collectFormToConfig();
-        const r1 = preset.r1 ? Math.min(17, Number(preset.r1)) : cfg.globalR1;
-        const r2 = preset.r2 ? Math.min(17, Math.max(r1, Number(preset.r2))) : cfg.globalR2;
-        cfg.globalR1 = r1;
-        cfg.globalR2 = r2;
-        cfg.presetId = preset.id;
-        cfg.presetName = preset.name;
-        cfg.scope = { type: 'preset', group: '', cats: [], preset: preset.id };
-        const now = Date.now();
-        cfg.updatedAt = now;
-        cfg.lastCmd = { act: 'preset', name: preset.name, presetId: preset.id, r1, r2, ts: now, from: 'console' };
-        saveStore();
-        renderAll();
-
-        try {
-          await apiReq('POST', '/api/state', { accountId: acc.id, config: cfg });
-          addLog('已下发方案「' + preset.name + '」(' + r1 + '~' + r2 + '条/分) 并启动', 'ok');
-        } catch (err) {
-          addLog('下发方案失败：' + err.message, 'err');
-        }
-      }
-
-      // 遥控速加短语
-      async function sendQuickPhrases() {
-        const acc = curAcc();
-        const raw = (document.getElementById('quick-phrases').value || '').trim();
-        const list = raw.split(/\r?\n|\s*[|｜/]\s*/).map((s) => s.trim()).filter(Boolean);
-        if (!list.length) {
-          addLog('请先输入要速加的短语', 'warn');
-          return;
-        }
-        const cfg = collectFormToConfig();
-        const now = Date.now();
-        cfg.updatedAt = now;
-        cfg.lastCmd = { act: 'quick_add', phrases: list, ts: now, from: 'console' };
-        saveStore();
-        try {
-          await apiReq('POST', '/api/state', { accountId: acc.id, config: cfg });
-          document.getElementById('quick-phrases').value = '';
-          addLog('已下发遥控速加 ' + list.length + ' 条：' + list[0], 'ok');
-        } catch (err) {
-          addLog('遥控速加失败：' + err.message, 'err');
-        }
-      }
-
-      // 远程启停
-      async function sendRunCmd(act) {
-        const acc = curAcc();
-        const cfg = collectFormToConfig();
-        const now = Date.now();
-        cfg.updatedAt = now;
-        cfg.lastCmd = { act, ts: now, from: 'console' };
-        saveStore();
-        try {
-          await apiReq('POST', '/api/state', { accountId: acc.id, config: cfg });
-          addLog('已发送远程指令：' + (act === 'start' ? '启动运行' : '暂停运行'), 'ok');
-        } catch (err) {
-          addLog('发送启停指令失败：' + err.message, 'err');
-        }
-      }
-
-      function renderTabs() {
-        const box = document.getElementById('acc-tabs');
-        box.innerHTML = '';
-        Object.keys(store.accounts).forEach((id) => {
-          const a = store.accounts[id];
-          const rt = a.runtime || {};
-          const btn = document.createElement('button');
-          btn.className = 'acc-tab' + (id === store.curAcc ? ' on' : '');
-          const dotCls = rt.running ? 'dot running' : (rt.online ? 'dot online' : 'dot');
-          btn.innerHTML = '<span class="' + dotCls + '"></span>' + id;
-          btn.onclick = () => {
-            store.curAcc = id;
-            saveStore();
-            renderAll();
-            pullAndOverwriteFromCloud(true);
-          };
-          box.appendChild(btn);
+          if (!Number(a.presetStartedAt)) a.presetStartedAt = 0;
+          return a;
         });
       }
+    } catch (e) {}
+    $("api-url").value = app.apiUrl;
+    $("sync-key").value = app.syncKey;
+  }
 
-      function renderStatus() {
-        const acc = curAcc();
-        const rt = acc.runtime || {};
-        const cfg = acc.config || {};
-        document.getElementById('cur-acc-label').textContent = acc.id;
-        document.getElementById('st-run').textContent = rt.status || (rt.running ? '运行中' : (rt.online ? '已在线/待命' : '待拉取'));
-        const modeVal = cfg.sendMode || rt.sendMode || 'real';
-        document.getElementById('st-mode').textContent = modeVal === 'dry' ? '仅填入(测试)' : '真实发送';
-        document.getElementById('st-preset').textContent = rt.activePreset || cfg.presetName || '-';
-        document.getElementById('st-cnt').textContent = (rt.sent1m || 0) + ' / ' + (rt.sentTotal || 0);
-        const updStr = rt.updatedAt ? new Date(rt.updatedAt).toLocaleTimeString() : '无';
-        document.getElementById('st-last').textContent = '最近动态（' + updStr + '）：' + (rt.lastText || '等待油猴脚本上报...');
-      }
+  async function apiReq(path, method = "GET", body = null) {
+    saveState();
+    if (!app.apiUrl) throw new Error("请先填写云端接口地址");
+    const headers = { "Content-Type": "application/json" };
+    if (app.syncKey) {
+      headers["X-Sync-Key"] = app.syncKey;
+      headers["Authorization"] = "Bearer " + app.syncKey;
+    }
+    const opts = { method, headers };
+    if (body) opts.body = JSON.stringify(body);
+    const res = await fetch(`${app.apiUrl}${path}`, opts);
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 401) throw new Error("401 未授权：请在顶部「密钥(SYNC_KEY)」填入与云端一致的密码后再刷新");
+    if (!res.ok || data.ok === false) throw new Error(data.message || data.error || `HTTP ${res.status}`);
+    return data;
+  }
 
-      function renderPresets() {
-        const acc = curAcc();
-        const cfg = acc.config;
-        const groups = cfg.preGroups && cfg.preGroups.length ? cfg.preGroups : DEFAULT_PRE_GROUPS;
-        const gSel = document.getElementById('pre-group-sel');
-        const curGroup = groups.includes(cfg.curPreGroup) ? cfg.curPreGroup : groups[0];
-        cfg.curPreGroup = curGroup;
+  function getAcc() {
+    return app.accounts[app.activeTabIdx] || app.accounts[0];
+  }
 
-        gSel.innerHTML = groups.map((g) => '<option value="' + g.replace(/"/g, '&quot;') + '"' + (g === curGroup ? ' selected' : '') + '>' + g + '</option>').join('');
-        gSel.onchange = () => {
-          cfg.curPreGroup = gSel.value;
-          saveStore();
-          renderPresets();
-        };
-
-        const presets = cfg.presets || [];
-        document.getElementById('pre-count-tip').textContent = '已载入 ' + presets.length + ' 套方案';
-        const listEl = document.getElementById('preset-list');
-        listEl.innerHTML = '';
-        const filtered = presets.filter((p) => (p.group || '常规场') === curGroup);
-        filtered.forEach((p) => {
-          const b = document.createElement('button');
-          const isAct = cfg.presetId === p.id;
-          b.className = 'preset-btn' + (isAct ? ' active' : '');
-          b.textContent = p.name + (p.r1 ? ' (' + p.r1 + '~' + (p.r2 || p.r1) + ')' : '');
-          b.onclick = () => applyPresetAndSync(p);
-          listEl.appendChild(b);
+  function getActivePhrases(acc) {
+    const out = [];
+    const sc = acc.cfg.scope;
+    if (acc.cfg.auto) {
+      if (sc.type === "cur") {
+        if (acc.cats[acc.cur]) out.push(...acc.cats[acc.cur].phrases);
+      } else if (sc.type === "group") {
+        Object.keys(acc.cats).forEach(k => {
+          if ((acc.cats[k].group || "") === (sc.group || "")) out.push(...acc.cats[k].phrases);
         });
-
-        const catCount = Object.keys(cfg.cats || {}).length;
-        document.getElementById('cat-count-tip').textContent = '当前短语库：' + catCount + ' 栏目';
+      } else if (sc.type === "cats") {
+        (sc.cats || []).forEach(k => { if (acc.cats[k]) out.push(...acc.cats[k].phrases); });
+      } else if (sc.type === "preset") {
+        const pre = (acc.presets || []).find(p => p.id === sc.preset);
+        if (pre) (pre.cats || []).forEach(k => { if (acc.cats[k]) out.push(...acc.cats[k].phrases); });
       }
+    } else if (acc.cats[acc.cur]) {
+      out.push(...acc.cats[acc.cur].phrases);
+    }
+    const extra = String(acc.extraPhrases || "").split(/\r?\n|\s*[|｜/]\s*/).map(s => s.trim()).filter(Boolean);
+    return Array.from(new Set([...extra, ...out]));
+  }
 
-      function renderConfigForm() {
-        const cfg = curAcc().config;
-        document.getElementById('cfg-send-mode').value = cfg.sendMode || 'real';
-        document.getElementById('cfg-gift-on').checked = cfg.giftThanksEnabled !== false;
-        document.getElementById('cfg-gift-small').checked = cfg.giftSmallComboEnabled !== false;
-        document.getElementById('cfg-r1').value = cfg.globalR1 || 14;
-        document.getElementById('cfg-r2').value = cfg.globalR2 || 17;
-        document.getElementById('cfg-cap').value = cfg.rateCapPerMin || 15;
-        document.getElementById('cfg-amS').value = cfg.amS || '11:50';
-        document.getElementById('cfg-amE').value = cfg.amE || '15:00';
-        document.getElementById('cfg-pmS').value = cfg.pmS || '18:50';
-        document.getElementById('cfg-pmE').value = cfg.pmE || '00:30';
+  function buildFullConfigPayload(acc, srcAcc = null) {
+    const s = srcAcc || acc;
+    const phrases = getActivePhrases(s);
+    const rawPreset = (s.presets || []).find(p => p.id === (s.cfg.scope && s.cfg.scope.preset)) || null;
+    const activePreset = rawPreset ? normalizePresetRule(Object.assign({}, rawPreset)) : null;
+    const effSpeed = getEffectiveSpeedRange(acc, s.cfg.manualMin, s.cfg.manualMax);
+    const maxDurMin = activePreset ? (activePreset.id === "p_busy_fallback" ? 0 : Math.min(17, Number(activePreset.dur) || 17)) : 0;
+    return {
+      accountId: acc.accountId,
+      label: acc.label,
+      enabled: acc.enabled,
+      running: acc.enabled,
+      sendMode: acc.sendMode,
+      rateCapPerMin: effSpeed.cap,
+      giftThanksEnabled: acc.giftThanksEnabled !== false,
+      giftSmallComboEnabled: acc.giftSmallComboEnabled !== false,
+      giftMaxLen: Math.max(12, Math.min(100, Number(acc.giftMaxLen) || 50)),
+      giftAtMode: "none",
+      giftCustomLib: acc.giftCustomLib || "",
+      extraPhrases: s.extraPhrases || "",
+      globalR1: effSpeed.r1,
+      globalR2: effSpeed.r2,
+      auto: s.cfg.auto,
+      manualOn: s.cfg.manualOn,
+      cfg: JSON.parse(JSON.stringify(s.cfg || {})),
+      scope: s.cfg.scope,
+      presetName: activePreset ? activePreset.name : "",
+      presetId: activePreset ? activePreset.id : "",
+      pkType: activePreset ? (activePreset.pkType || activePreset.name) : "",
+      presetDur: maxDurMin,
+      maxPresetMinutes: maxDurMin,
+      fallbackPresetId: "p_busy_fallback",
+      fallbackPresetName: "忙时模式 / 无人值守兜底",
+      switchCooldownSec: 0,
+      presetStages: activePreset ? (activePreset.stages || {}) : {},
+      forbiddenCats: activePreset ? (activePreset.forbiddenCats || []) : [],
+      curCat: s.cur,
+      curGroup: s.curGroup || "*",
+      groupOrder: Array.isArray(s.groupOrder) ? s.groupOrder.slice() : [],
+      cats: JSON.parse(JSON.stringify(s.cats || {})),
+      curPreGroup: s.curPreGroup || "PK场·打榜",
+      preGroups: Array.isArray(s.preGroups) ? s.preGroups.slice() : [],
+      presets: JSON.parse(JSON.stringify((s.presets || []).map(normalizePresetRule))),
+      phrases
+    };
+  }
+
+  function makeCleanLastCmd(act, extra) {
+    const e = extra || {};
+    const cmd = {
+      act: String(act || "sync_config"),
+      ts: Number(e.ts) || Date.now()
+    };
+    if (e.mode !== undefined) cmd.mode = String(e.mode);
+    if (e.r1 !== undefined) cmd.r1 = Number(e.r1);
+    if (e.r2 !== undefined) cmd.r2 = Number(e.r2);
+    if (e.name !== undefined) cmd.name = String(e.name);
+    if (e.presetId !== undefined) cmd.presetId = String(e.presetId);
+    if (e.text !== undefined) cmd.text = String(e.text);
+    if (Array.isArray(e.phrases)) cmd.phrases = e.phrases.slice(0, 300);
+    return cmd;
+  }
+
+  async function sendCloudCommand(acc, payload) {
+    const cleanPayload = {};
+    Object.keys(payload || {}).forEach(k => {
+      if (k !== "payload" && k !== "lastCmd") cleanPayload[k] = payload[k];
+    });
+    const effSpeed = getEffectiveSpeedRange(acc, cleanPayload.r1 !== undefined ? cleanPayload.r1 : acc.cfg.manualMin, cleanPayload.r2 !== undefined ? cleanPayload.r2 : acc.cfg.manualMax);
+    if (cleanPayload.r1 !== undefined) cleanPayload.r1 = effSpeed.r1;
+    if (cleanPayload.r2 !== undefined) cleanPayload.r2 = effSpeed.r2;
+    const body = Object.assign({
+      accountId: acc.accountId,
+      ts: Date.now(),
+      sendMode: acc.sendMode,
+      rateCapPerMin: effSpeed.cap,
+      giftThanksEnabled: acc.giftThanksEnabled !== false,
+      giftSmallComboEnabled: acc.giftSmallComboEnabled !== false,
+      giftMaxLen: Math.max(12, Math.min(100, Number(acc.giftMaxLen) || 50)),
+      giftAtMode: "none",
+      giftCustomLib: acc.giftCustomLib || "",
+      globalR1: effSpeed.r1,
+      globalR2: effSpeed.r2,
+      fallbackPresetId: "p_busy_fallback",
+      switchCooldownSec: 0,
+      phrases: getActivePhrases(acc)
+    }, cleanPayload);
+
+    log(`[下发 -> ${acc.accountId}] act=${body.act || "sync"} mode=${body.sendMode} 实际速度=${body.globalR1}~${body.globalR2}(上限${effSpeed.cap}) 词数=${(body.phrases || []).length}`);
+    try {
+      const resp = await apiReq("/api/command", "POST", body);
+      log(`[云端受理 <- ${acc.accountId}] ${body.act || "sync"} 指令已写入队列`, "t-ok");
+      return resp;
+    } catch (e) {
+      log(`[降级同步 -> ${acc.accountId}] /api/command 不可用(${e.message})，改用 /api/account/config 写入配置与状态`, "t-warn");
+      const act = String(cleanPayload.act || "");
+      const cfgPayload = buildFullConfigPayload(acc);
+      if (act === "start" || act === "run") {
+        acc.enabled = true;
+        cfgPayload.enabled = true;
+        cfgPayload.running = true;
+        cfgPayload.lastCmd = makeCleanLastCmd("start", { ts: body.ts });
+      } else if (act === "stop" || act === "pause") {
+        acc.enabled = false;
+        cfgPayload.enabled = false;
+        cfgPayload.running = false;
+        cfgPayload.lastCmd = makeCleanLastCmd("stop", { ts: body.ts });
+      } else if (act === "send_mode") {
+        cfgPayload.sendMode = cleanPayload.mode || acc.sendMode;
+        cfgPayload.lastCmd = makeCleanLastCmd("send_mode", { mode: cfgPayload.sendMode, ts: body.ts });
+      } else if (act === "quick_add" || act === "preset" || act === "speed") {
+        const extraList = Array.isArray(cleanPayload.phrases)
+          ? cleanPayload.phrases
+          : String(cleanPayload.text || "").split(/\r?\n|\s*[|｜/]\s*/).map(s => s.trim()).filter(Boolean);
+        cfgPayload.phrases = Array.from(new Set([...extraList, ...getActivePhrases(acc)]));
+        cfgPayload.quickText = cleanPayload.text || "";
+        cfgPayload.lastCmd = makeCleanLastCmd(act, Object.assign({}, cleanPayload, { phrases: cfgPayload.phrases, ts: body.ts }));
+      } else {
+        cfgPayload.lastCmd = makeCleanLastCmd(act || "sync_config", { ts: body.ts });
       }
+      return await apiReq("/api/account/config", "POST", cfgPayload);
+    }
+  }
 
-      function renderLogs() {
-        const logs = curAcc().logs || [];
-        const box = document.getElementById('log-box');
-        if (!logs.length) {
-          box.innerHTML = '<div class="muted">暂无日志</div>';
-          return;
+  async function syncAccountToCloud(acc, sourceAccForPlan = null) {
+    const src = sourceAccForPlan || acc;
+    const cfgPayload = buildFullConfigPayload(acc, src);
+    cfgPayload.lastCmd = makeCleanLastCmd("sync_config", {
+      r1: cfgPayload.globalR1,
+      r2: cfgPayload.globalR2,
+      presetId: cfgPayload.presetId,
+      name: cfgPayload.presetName,
+      ts: Date.now()
+    });
+    log(`[配置同步 -> ${acc.accountId}] 同步方案/实际速度(${cfgPayload.globalR1}~${cfgPayload.globalR2}，上限${cfgPayload.rateCapPerMin})与发词池(${cfgPayload.phrases.length}条)...`);
+    await apiReq("/api/account/config", "POST", cfgPayload);
+    log(`[配置同步完成 <- ${acc.accountId}] 云端配置已更新`, "t-ok");
+  }
+
+  function renderTopBar() {
+    const selCount = app.accounts.filter(a => a.selected).length;
+    $("acc-sel-count").textContent = `已选 ${selCount} / ${app.accounts.length} 个账号`;
+
+    const chips = $("batch-acc-chips");
+    chips.innerHTML = app.accounts.map((a, idx) => {
+      const rt = app.runtimeMap[a.accountId] || {};
+      const alive = rt.updatedAt && (Date.now() - rt.updatedAt < 45000);
+      return `<label class="acc-chk-chip">
+        <input type="checkbox" data-bchk="${idx}" ${a.selected ? "checked" : ""} />
+        <span class="dot ${alive ? "on" : ""}"></span>
+        <b>${esc(a.label)}</b>
+        <span style="color:#8c96b8">(${esc(a.accountId)})</span>
+      </label>`;
+    }).join("");
+
+    chips.querySelectorAll("input[data-bchk]").forEach(el => {
+      el.onchange = () => {
+        app.accounts[Number(el.dataset.bchk)].selected = el.checked;
+        saveState();
+        renderTopBar();
+        if (Number(el.dataset.bchk) === app.activeTabIdx) renderWorkspace();
+      };
+    });
+
+    const tabs = $("tabs-bar");
+    tabs.innerHTML = app.accounts.map((a, idx) => {
+      const rt = app.runtimeMap[a.accountId] || {};
+      const alive = rt.updatedAt && (Date.now() - rt.updatedAt < 45000);
+      return `<button class="tab-btn ${idx === app.activeTabIdx ? "active" : ""}" data-tab="${idx}" title="双击标签或点右侧✏️可修改账号名称">
+        <span class="dot ${alive ? "on" : ""}"></span>
+        <span class="tab-label-txt" data-tabidx="${idx}">${esc(a.label)}</span>
+        <span class="badge">${esc(a.accountId)}</span>
+        <span class="tab-rename-btn" data-renidx="${idx}" title="修改账号名字" style="opacity:0.75;font-size:11px;padding:0 3px;border-radius:4px;background:rgba(255,255,255,0.08)">✏️</span>
+      </button>`;
+    }).join("");
+
+    function promptRenameAccount(idx) {
+      const target = app.accounts[idx];
+      if (!target) return;
+      const newName = prompt(`修改账号 [${target.accountId}] 的显示名字（方便记忆，如：小王号 / 主力氛围号）：`, target.label);
+      if (newName === null) return;
+      const trimmed = newName.trim();
+      if (!trimmed) return;
+      target.label = trimmed;
+      saveState();
+      renderTopBar();
+      renderWorkspace();
+      log(`已将 [${target.accountId}] 重命名为「${trimmed}」`, "t-ok");
+    }
+
+    tabs.querySelectorAll("button[data-tab]").forEach(btn => {
+      btn.onclick = (e) => {
+        if (e.target && e.target.classList && e.target.classList.contains("tab-rename-btn")) return;
+        app.activeTabIdx = Number(btn.dataset.tab);
+        saveState();
+        renderTopBar();
+        renderWorkspace();
+      };
+      btn.ondblclick = (e) => {
+        e.preventDefault();
+        promptRenameAccount(Number(btn.dataset.tab));
+      };
+    });
+
+    tabs.querySelectorAll(".tab-rename-btn").forEach(el => {
+      el.onclick = (e) => {
+        e.stopPropagation();
+        promptRenameAccount(Number(el.dataset.renidx));
+      };
+    });
+  }
+
+  function renderWorkspace() {
+    const acc = getAcc();
+    if (!acc.uiOpen) {
+      acc.uiOpen = {
+        presetSec: false, libSec: false, presetCfgSec: false,
+        intervalSec: false, detailSec: false, groupMgrSec: false,
+        editSec: false, targetSec: false, planSec: false
+      };
+    }
+    const rt = app.runtimeMap[acc.accountId] || {};
+    const alive = rt.updatedAt && (Date.now() - rt.updatedAt < 45000);
+    const catNames = Object.keys(acc.cats);
+    if (!acc.cats[acc.cur] && catNames.length) acc.cur = catNames[0];
+
+    const viewCats = catNames.filter(n => acc.curGroup === "*" || (acc.cats[n].group || "") === acc.curGroup);
+    const curCatObj = acc.cats[acc.cur] || { phrases: [], min: 3, max: 6, group: "" };
+    const totalPhrases = catNames.reduce((sum, k) => sum + (acc.cats[k].phrases || []).length, 0);
+
+    let grpHtml = `<button class="tm-grp ${acc.curGroup === "*" ? "on" : ""}" data-grp="*">全部(${catNames.length})</button>`;
+    acc.groupOrder.forEach(g => {
+      const cnt = catNames.filter(n => (acc.cats[n].group || "") === g).length;
+      grpHtml += `<button class="tm-grp ${acc.curGroup === g ? "on" : ""}" data-grp="${esc(g)}">${esc(g)}(${cnt})</button>`;
+    });
+    const ungroupedCnt = catNames.filter(n => !(acc.cats[n].group || "")).length;
+    if (ungroupedCnt) {
+      grpHtml += `<button class="tm-grp ${acc.curGroup === "" ? "on" : ""}" data-grp="">未分组(${ungroupedCnt})</button>`;
+    }
+
+    const catHtml = viewCats.map((n, i) => {
+      const len = (acc.cats[n].phrases || []).length;
+      return `<button class="tm-cat ${n === acc.cur ? "on" : ""}" data-cat="${esc(n)}">${i < 9 ? (i + 1) + "." : ""}${esc(n)}(${len})</button>`;
+    }).join("") || `<span class="tm-tip">该大栏目下暂无小栏目</span>`;
+
+    const preInGrp = (acc.presets || []).filter(p => p.group === acc.curPreGroup);
+    if (!preInGrp.some(p => p.id === acc.editPreId)) acc.editPreId = preInGrp[0] ? preInGrp[0].id : "";
+    const curPre = (acc.presets || []).find(p => p.id === acc.editPreId);
+
+    let scopeCatsHtml = "";
+    ["", ...acc.groupOrder].forEach(g => {
+      const list = catNames.filter(n => (acc.cats[n].group || "") === g);
+      if (!list.length) return;
+      scopeCatsHtml += `<div class="tm-tip" style="margin:4px 0 2px;font-weight:bold">${esc(g || "未分组")}</div>`;
+      list.forEach(n => {
+        const chk = (acc.cfg.scope.cats || []).includes(n);
+        scopeCatsHtml += `<label><input type="checkbox" data-sccat="${esc(n)}" ${chk ? "checked" : ""} /> ${esc(n)}(${acc.cats[n].phrases.length})</label>`;
+      });
+    });
+
+    let preCatsHtml = "";
+    if (curPre) {
+      ["", ...acc.groupOrder].forEach(g => {
+        const list = catNames.filter(n => (acc.cats[n].group || "") === g);
+        if (!list.length) return;
+        preCatsHtml += `<div class="tm-tip" style="margin:4px 0 2px;font-weight:bold">${esc(g || "未分组")}</div>`;
+        list.forEach(n => {
+          const chk = (curPre.cats || []).includes(n);
+          preCatsHtml += `<label><input type="checkbox" data-prcat="${esc(n)}" ${chk ? "checked" : ""} /> ${esc(n)}</label>`;
+        });
+      });
+    }
+
+    const planCur = acc.cfg.plan.list[acc.cfg.plan.cur] || acc.cfg.plan.list[0];
+    const segsHtml = (planCur.segs || []).map((sg, i) => `
+      <div class="tm-seg" data-segi="${i}">
+        <b>${i + 1}.</b>
+        <select class="sg-s">
+          <option value="" ${!sg.s ? "selected" : ""}>控速范围</option>
+          ${(acc.presets || []).map(p => `<option value="${esc(p.id)}" ${sg.s === p.id ? "selected" : ""}>${esc(p.name)}</option>`).join("")}
+        </select>
+        <select class="sg-mode">
+          <option value="target" ${sg.mode === "target" ? "selected" : ""}>按目标</option>
+          <option value="range" ${sg.mode === "range" ? "selected" : ""}>区间速度</option>
+          <option value="rest" ${sg.mode === "rest" ? "selected" : ""}>休息</option>
+        </select>
+        ${sg.mode === "range" ? `<span><input type="number" class="sg-r1" value="${sg.r1}" min="0.5" step="1"> ~ <input type="number" class="sg-r2" value="${sg.r2}" min="0.5" step="1"> 条/分</span>` : ""}
+        ${sg.end ? "" : `<span><input type="number" class="sg-m" value="${sg.m}" min="0.5" step="1"> 分钟</span>`}
+        <label><input type="checkbox" class="sg-end" ${sg.end ? "checked" : ""}> 到下播</label>
+        <button data-segact="del" data-segi="${i}">×</button>
+      </div>
+    `).join("") || `<div class="tm-tip">还没有分段，点下方「＋添加一段」</div>`;
+
+    const q = (acc.searchQuery || "").trim();
+    const detailRows = (curCatObj.phrases || [])
+      .map((p, i) => (!q || p.includes(q)) ? `<div class="tm-pr"><i>${i + 1}</i>${esc(p)}</div>` : "")
+      .join("") || `<div class="tm-tip">暂无匹配短语</div>`;
+
+    const ovRows = catNames.map(n => `
+      <tr data-ovcat="${esc(n)}" style="cursor:pointer;${n === acc.cur ? "color:#e8a33c" : ""}">
+        <td>${esc(n)} ${acc.cats[n].group ? `<small style="color:#8ab">[${esc(acc.cats[n].group)}]</small>` : ""}</td>
+        <td>${acc.cats[n].phrases.length}</td>
+        <td>${acc.cats[n].min}~${acc.cats[n].max}</td>
+      </tr>
+    `).join("");
+
+    const editAreaValue = acc.editAllMode
+      ? (() => {
+          const out = [];
+          catNames.filter(n => !(acc.cats[n].group || "")).forEach(n => out.push(`#${n}\n` + acc.cats[n].phrases.join("\n")));
+          acc.groupOrder.forEach(g => {
+            out.push(`@${g}`);
+            catNames.filter(n => (acc.cats[n].group || "") === g).forEach(n => out.push(`#${n}\n` + acc.cats[n].phrases.join("\n")));
+          });
+          return out.join("\n\n");
+        })()
+      : (curCatObj.phrases || []).join("\n");
+
+    const activePre = (acc.presets || []).find(p => acc.cfg.scope && acc.cfg.scope.type === "preset" && acc.cfg.scope.preset === p.id);
+    const effSpeedNow = getEffectiveSpeedRange(acc, acc.cfg.manualMin, acc.cfg.manualMax);
+    let activePreHtml = "";
+    if (activePre) {
+      const st = activePre.stages || {};
+      const lines = [];
+      if (st.pre) lines.push(`<b>【PK前】</b>${esc(st.pre)}`);
+      if (st.start) lines.push(`<b>【PK开始/运行】</b>${esc(st.start)}`);
+      if (st.ending) lines.push(`<b>【PK快结束】</b>${esc(st.ending)}`);
+      if (st.after) lines.push(`<b>【结束缓冲(30s~3m)】</b>${esc(st.after)}`);
+      if (activePre.forbiddenCats && activePre.forbiddenCats.length) {
+        lines.push(`<span style="color:#ffbe55"><b>【安全禁发护栏】</b>自动屏蔽：${esc(activePre.forbiddenCats.join("、"))}</span>`);
+      }
+      const isFallback = activePre.id === "p_busy_fallback";
+      const durTip = isFallback
+        ? " · 持续运行（兜底模式）"
+        : ` · 最长运行 ${Math.min(17, Number(activePre.dur) || 17)} 分钟（到期自动切入「忙时模式 / 无人值守兜底」，无冷却可随时切其他方案）`;
+      activePreHtml = `<div class="tm-box" style="margin-top:4px">当前生效方案：<b>${esc(activePre.name)}</b>（实际运行 <b>${effSpeedNow.r1}~${effSpeedNow.r2}</b> 条/分，1分上限 ${effSpeedNow.cap} 条${durTip}）${lines.length ? "\n" + lines.join("\n") : ""}</div>`;
+    }
+
+    const ws = $("active-workspace");
+    ws.innerHTML = `
+      <div class="ws-col">
+        <div class="acc-top-card">
+          <div class="acc-top-head">
+            <div class="row">
+              <input type="checkbox" id="w-acc-sel" ${acc.selected ? "checked" : ""} title="勾选纳入上方批量控制" style="width:16px;height:16px;accent-color:#3b82f6" />
+              <b style="font-size:15px;color:#ffd27d">${esc(acc.label)}</b>
+              <span class="badge">${esc(acc.accountId)}</span>
+            </div>
+            <span class="badge ${alive ? "ok" : ""}">${alive ? "执行端在线" : "待绑定/离线"}</span>
+          </div>
+
+          <div class="row">
+            <span>账号名字(可改):</span>
+            <input type="text" id="w-acc-label" value="${esc(acc.label)}" placeholder="输入易记名字" style="width:135px;border-color:#e8a33c" />
+            <span>发送模式:</span>
+            <select id="w-acc-mode">
+              <option value="real" ${acc.sendMode === "real" ? "selected" : ""}>真实发送</option>
+              <option value="dry" ${acc.sendMode === "dry" ? "selected" : ""}>仅填入(测试)</option>
+            </select>
+            <span>1分上限:</span>
+            <input type="number" id="w-acc-cap" value="${acc.rateCapPerMin}" min="1" max="60" />
+            <label><input type="checkbox" id="w-acc-en" ${acc.enabled ? "checked" : ""} /> 启用该号</label>
+            <label><input type="checkbox" id="w-acc-gift" ${acc.giftThanksEnabled ? "checked" : ""} /> 参与送礼感谢</label>
+            <label title="单价>9钻且<500钻的礼物连击才感谢"><input type="checkbox" id="w-acc-giftsmall" ${acc.giftSmallComboEnabled !== false ? "checked" : ""} /> 小礼物连击</label>
+            <span class="badge vip">大消3~5s·最高优先</span>
+          </div>
+
+          <div class="row">
+            <span style="min-width:110px">专属补充短语:</span>
+            <input type="text" id="w-acc-extra" value="${esc(acc.extraPhrases || "")}" placeholder="可选，多个短语用 | 分隔，同步时会自动合并进发词池" style="flex:1;min-width:180px" />
+          </div>
+
+          <div class="row">
+            <span style="min-width:110px">🎁自定义礼物库:</span>
+            <input type="text" id="w-acc-giftlib" value="${esc(acc.giftCustomLib || "")}" placeholder="更新/新增礼物钻石值，格式：礼物名=钻石值" style="flex:1;min-width:180px" />
+            <button class="go" id="w-btn-gift-sync">同步感谢设置</button>
+          </div>
+
+          <div class="row">
+            <button class="go" id="w-btn-sync">保存并同步到该号</button>
+            <button class="main" id="w-btn-start">▶ 启动</button>
+            <button id="w-btn-stop">⏹ 停止</button>
+            <input type="text" id="w-quick-txt" placeholder="输入速加短语，立刻插队发给 ${esc(acc.accountId)}..." style="flex:1;min-width:150px" />
+            <button class="main" id="w-btn-quick">下发速加</button>
+          </div>
+
+          <div class="status-mini">
+            <div>近1分已发: <b>${rt.sent1m ?? 0}</b> 条 | 累计: <b>${rt.sentTotal ?? 0}</b> 条 | 状态: <b>${esc(rt.status || "未上报")}</b></div>
+            <div>最近动态: ${esc(rt.lastText || "暂无")}</div>
+          </div>
+        </div>
+
+        <details class="tm-sec" data-uikey="presetSec" ${acc.uiOpen.presetSec ? "open" : ""} style="border-top:none;padding-top:0">
+          <summary>方案按钮与同步状态（展开后保持展开，手动点此收起 · 非兜底方案最长17分钟自动切回兜底）</summary>
+          <div class="tm-grps" id="tm-pbg">
+            ${acc.preGroups.map(g => `<button class="tm-grp ${g === acc.curPreGroup ? "on" : ""}" data-pg="${esc(g)}">${esc(g)}</button>`).join("")}
+          </div>
+          <div class="tm-cats" id="tm-pbs">
+            ${preInGrp.map(p => `<button class="tm-cat ${acc.cfg.scope && acc.cfg.scope.type === "preset" && acc.cfg.scope.preset === p.id ? "on" : ""}" data-runpre="${esc(p.id)}">${esc(p.name)}</button>`).join("") || `<span class="tm-tip">还没有方案，到下面「方案设置」里添加。</span>`}
+          </div>
+          ${activePreHtml}
+        </details>
+
+        <details class="tm-sec" data-uikey="libSec" ${acc.uiOpen.libSec ? "open" : ""}>
+          <summary>📚 短语库栏目（点这里收起 / 展开 · 共 ${acc.groupOrder.length} 大类 / ${catNames.length} 小类 / ${totalPhrases} 条）</summary>
+          <div class="tm-grps" id="tm-groups">${grpHtml}</div>
+          <div class="tm-cats" id="tm-cats">${catHtml}</div>
+        </details>
+
+        <div class="row">
+          <button class="main" id="tm-run">开始</button>
+          <button id="tm-fill">仅填入(测试)</button>
+          <button id="tm-once">发一条(测试)</button>
+          <label style="margin-left:8px"><input type="checkbox" id="tm-resume" ${acc.cfg.autoResume ? "checked" : ""}> 页面被刷新后自动恢复运行</label>
+        </div>
+
+        <details class="tm-sec" data-uikey="presetCfgSec" ${acc.uiOpen.presetCfgSec ? "open" : ""}>
+          <summary>方案设置</summary>
+          <div class="row">
+            大方案 <select id="tm-pgsel">${acc.preGroups.map(g => `<option value="${esc(g)}" ${g === acc.curPreGroup ? "selected" : ""}>${esc(g)}</option>`).join("")}</select>
+            <button class="go" id="tm-pgnew">添加</button>
+            <button id="tm-pgren">改名</button>
+            <button id="tm-pgdel">删除</button>
+          </div>
+          <div class="row" style="margin-top:6px">
+            小方案 <select id="tm-prsel">${preInGrp.map(p => `<option value="${esc(p.id)}" ${p.id === acc.editPreId ? "selected" : ""}>${esc(p.name)}</option>`).join("")}</select>
+            <button class="go" id="tm-prnew">添加</button>
+            <button id="tm-prcopy">复制</button>
+            <button id="tm-prren">改名</button>
+            <button id="tm-prdel">删除</button>
+          </div>
+          ${curPre ? `
+          <div style="margin-top:8px">
+            <div class="row">
+              速度 <select id="tm-prmode">
+                <option value="range" ${curPre.mode === "range" ? "selected" : ""}>区间速度</option>
+                <option value="target" ${curPre.mode === "target" ? "selected" : ""}>按目标控速</option>
+              </select>
+              <span style="${curPre.mode === "range" ? "" : "display:none"}">
+                <input type="number" id="tm-pr1" value="${curPre.r1 || 11}" min="0.5" step="1"> ~ <input type="number" id="tm-pr2" value="${curPre.r2 || 15}" min="0.5" step="1"> 条/分
+              </span>
+              发送时长 <input type="number" id="tm-prdur" value="${curPre.id === "p_busy_fallback" ? "" : Math.min(17, Number(curPre.dur) || 17)}" min="1" max="17" step="1" ${curPre.id === "p_busy_fallback" ? "disabled" : ""}> 分钟（${curPre.id === "p_busy_fallback" ? "兜底模式持续运行" : "上限17分钟，到期自动切回兜底"}）
+            </div>
+            <div class="tm-sc" id="tm-prcats" style="margin-top:6px">${preCatsHtml}</div>
+          </div>` : ""}
+          <div class="row" style="border-top:1px solid #333;padding-top:6px;margin-top:6px"><b>批量调整方案速度</b></div>
+          <div class="row" style="margin-top:4px">
+            速度 <input type="number" id="tm-bp1" value="${acc.batchPreR1}" min="0.5" step="1"> ~ <input type="number" id="tm-bp2" value="${acc.batchPreR2}" min="0.5" step="1"> 条/分
+            <button class="go" id="tm-bpapply">应用到全部区间方案</button>
+          </div>
+        </details>
+
+        <details class="tm-sec" data-uikey="intervalSec" ${acc.uiOpen.intervalSec ? "open" : ""}>
+          <summary>间隔设置</summary>
+          <div class="row">
+            当前栏目间隔 <input type="number" id="tm-min" value="${curCatObj.min}" min="2" step="0.1"> ~ <input type="number" id="tm-max" value="${curCatObj.max}" min="2" step="0.1"> 秒
+            <select id="tm-mode">
+              <option value="random" ${acc.mode === "random" ? "selected" : ""}>随机取词</option>
+              <option value="seq" ${acc.mode === "seq" ? "selected" : ""}>顺序取词</option>
+            </select>
+          </div>
+          <div class="row" style="margin-top:6px">
+            批量调整：
+            <select id="tm-bscope">
+              <option value="all">全部栏目</option>
+              <option value="grp">当前大栏目</option>
+              <option value="cat">当前栏目</option>
+            </select>
+            <input type="number" id="tm-bmin" value="${acc.batchCatMin}" min="2" step="0.1"> ~ <input type="number" id="tm-bmax" value="${acc.batchCatMax}" min="2" step="0.1"> 秒
+            <button class="go" id="tm-bapply">应用</button>
+          </div>
+        </details>
+
+        <details class="tm-sec" data-uikey="detailSec" ${acc.uiOpen.detailSec ? "open" : ""}>
+          <summary>栏目详情</summary>
+          <div style="font-size:12px;color:#fc9;margin-bottom:6px">栏目「${esc(acc.cur)}」· 大栏目：${esc(curCatObj.group || "未分组")} · ${curCatObj.phrases.length} 条 · 间隔 ${curCatObj.min}~${curCatObj.max} 秒</div>
+          <div class="row"><input type="text" id="tm-q" value="${esc(acc.searchQuery || "")}" style="width:100%" placeholder="在当前栏目里搜索短语"></div>
+          <div class="tm-sc" style="margin-top:6px">${detailRows}</div>
+          <details>
+            <summary style="cursor:pointer;font-size:12px;color:#cbd5e1">全部栏目一览（点一行切换栏目）</summary>
+            <div class="tm-sc"><table class="tm-tbl"><tr><th>栏目（共 ${catNames.length} 个）</th><th>短语</th><th>间隔</th></tr>${ovRows}</table></div>
+          </details>
+        </details>
+
+        <details class="tm-sec" data-uikey="groupMgrSec" ${acc.uiOpen.groupMgrSec ? "open" : ""}>
+          <summary>大栏目 / 栏目管理（含改名）</summary>
+          <div class="row">
+            <button id="tm-gadd">新建大栏目</button>
+            <button id="tm-gdel">删除当前大栏目</button>
+            <span>把栏目「<b>${esc(acc.cur)}</b>」移入</span>
+            <select id="tm-mvsel">
+              <option value="" ${!(curCatObj.group) ? "selected" : ""}>未分组</option>
+              ${acc.groupOrder.map(g => `<option value="${esc(g)}" ${curCatObj.group === g ? "selected" : ""}>${esc(g)}</option>`).join("")}
+            </select>
+            <button class="go" id="tm-mv">移入</button>
+          </div>
+        </details>
+
+        <details class="tm-sec" data-uikey="editSec" ${acc.uiOpen.editSec ? "open" : ""}>
+          <summary>短语编辑 / 导入导出（支持 .txt / .js，导入时可选合并或覆盖）</summary>
+          <textarea id="tm-edit" rows="6">${esc(editAreaValue)}</textarea>
+          <div class="row" style="margin-top:6px">
+            <button class="go" id="tm-save">保存</button>
+            <button id="tm-switch">${acc.editAllMode ? "回到单栏目" : "批量编辑全部"}</button>
+            <button id="tm-add">新增栏目</button>
+            <button id="tm-cren">改名</button>
+            <button id="tm-del">删除本栏目</button>
+          </div>
+          <div class="row" style="margin-top:6px">
+            <input type="file" id="tm-file" accept=".txt,.js" style="display:none" />
+            <button class="go" id="tm-import">📂 导入短语库 (.txt / .js)</button>
+            <button id="tm-export">导出全部短语库 (.txt)</button>
+            <button id="tm-lib">恢复默认短语库</button>
+          </div>
+        </details>
+      </div>
+
+      <div class="ws-col">
+        <details class="tm-sec" data-uikey="targetSec" ${acc.uiOpen.targetSec ? "open" : ""} style="border-top:none;padding-top:0">
+          <summary>目标与时段控制（默认 11~15 条/分 · 严格不超过每分钟上限）</summary>
+          <div class="row">
+            月目标 <input type="number" id="tm-target" value="${acc.cfg.target || ""}" min="0" step="100" style="width:80px"> 条
+            每分钟上限 <input type="number" id="tm-cap" value="${acc.cfg.cap}" min="1" max="60"> 条
+          </div>
+          <div class="row" style="margin-top:6px"><label><input type="checkbox" id="tm-auto" ${acc.cfg.auto ? "checked" : ""}> 按目标自动控速（只在直播时段发送）</label></div>
+          <div class="row" style="margin-top:6px">
+            <label><input type="checkbox" id="tm-manual" ${acc.cfg.manualOn ? "checked" : ""}> 手动指定速度</label>
+            每分钟 <input type="number" id="tm-mr1" value="${acc.cfg.manualMin}" min="0.5" max="60" step="1"> ~ <input type="number" id="tm-mr2" value="${acc.cfg.manualMax}" min="0.5" max="60" step="1"> 条
+          </div>
+          <div class="row" style="margin-top:6px">
+            每 <input type="number" id="tm-ev1" value="${acc.cfg.everyMin}" min="1" step="1"> ~ <input type="number" id="tm-ev2" value="${acc.cfg.everyMax}" min="1" step="1"> 分钟内随机换一次目标
+          </div>
+          <div class="row" style="margin-top:6px"><label><input type="checkbox" id="tm-over" ${acc.cfg.overtime ? "checked" : ""}> 超过直播时间继续运行（直到直播间关闭）</label></div>
+          <div class="row" style="margin-top:6px"><label><input type="checkbox" id="tm-manlive" ${acc.cfg.manualLive ? "checked" : ""}> 手动速度只在直播时段发送</label></div>
+          <div class="row" style="margin-top:6px"><label><input type="checkbox" id="tm-rot" ${acc.cfg.rotOn ? "checked" : ""}> 随机轮换间隔（每5~10分钟，全部栏目，3~7秒）</label></div>
+
+          <div class="row" style="margin-top:8px">
+            控速范围
+            <select id="tm-sctype">
+              <option value="cur" ${acc.cfg.scope.type === "cur" ? "selected" : ""}>当前栏目</option>
+              <option value="group" ${acc.cfg.scope.type === "group" ? "selected" : ""}>某个大栏目</option>
+              <option value="cats" ${acc.cfg.scope.type === "cats" ? "selected" : ""}>自选小栏目</option>
+              <option value="preset" ${acc.cfg.scope.type === "preset" ? "selected" : ""}>栏目方案</option>
+            </select>
+            <select id="tm-scgrp" style="${acc.cfg.scope.type === "group" ? "" : "display:none"}">
+              ${acc.groupOrder.map(g => `<option value="${esc(g)}" ${acc.cfg.scope.group === g ? "selected" : ""}>${esc(g)}</option>`).join("")}
+              <option value="" ${!acc.cfg.scope.group ? "selected" : ""}>未分组</option>
+            </select>
+            <select id="tm-scpre" style="${acc.cfg.scope.type === "preset" ? "" : "display:none"}">
+              ${(acc.presets || []).map(p => `<option value="${esc(p.id)}" ${acc.cfg.scope.preset === p.id ? "selected" : ""}>${esc(p.name)}</option>`).join("")}
+            </select>
+          </div>
+          <div class="tm-sc" id="tm-sccats" style="${acc.cfg.scope.type === "cats" ? "margin-top:6px" : "display:none"}">${scopeCatsHtml}</div>
+          <div class="row" id="tm-scbtns" style="${acc.cfg.scope.type === "cats" ? "" : "display:none"}">
+            <button id="tm-scall">全选</button>
+            <button id="tm-scnone">清空</button>
+          </div>
+          <div class="tm-tip">控速范围只在"按目标自动控速"开启时生效：范围内的栏目轮流发送（空栏目会跳过）；选"当前栏目"和以前一样。</div>
+
+          <div class="row" style="margin-top:6px">
+            时间按 <select id="tm-tz"><option value="local" ${acc.cfg.tz === "local" ? "selected" : ""}>设备本地时间</option><option value="bj" ${acc.cfg.tz === "bj" ? "selected" : ""}>北京时间</option></select>
+            午场 <input type="text" id="tm-amS" value="${esc(acc.cfg.amS)}" style="width:65px"> ~ <input type="text" id="tm-amE" value="${esc(acc.cfg.amE)}" style="width:65px">
+            晚场 <input type="text" id="tm-pmS" value="${esc(acc.cfg.pmS)}" style="width:65px"> ~ <input type="text" id="tm-pmE" value="${esc(acc.cfg.pmE)}" style="width:65px">
+          </div>
+          <div class="tm-box" style="margin-top:6px">当前有效发词池：共 <b>${getActivePhrases(acc).length}</b> 条 · 设置速度 <b>${acc.cfg.manualMin}~${acc.cfg.manualMax}</b> 条/分 · <b>实际运行速度 ${effSpeedNow.r1}~${effSpeedNow.r2} 条/分</b>（严格受1分上限 ${effSpeedNow.cap} 条约束）。</div>
+        </details>
+
+        <details class="tm-sec" data-uikey="planSec" ${acc.uiOpen.planSec ? "open" : ""}>
+          <summary>整场安排</summary>
+          <div class="row"><label><input type="checkbox" id="tm-plon" ${acc.cfg.plan.on ? "checked" : ""}> 启用整场安排</label></div>
+          <div class="row" style="margin-top:6px">
+            安排 <select id="tm-plsel">${acc.cfg.plan.list.map((x, i) => `<option value="${i}" ${i === acc.cfg.plan.cur ? "selected" : ""}>${esc(x.name)}（${x.segs.length}段）</option>`).join("")}</select>
+            <button id="tm-plnew">新建</button>
+            <button id="tm-pldel">删除</button>
+          </div>
+          <div class="tm-sc" id="tm-plsegs" style="margin-top:6px">${segsHtml}</div>
+          <div class="row">
+            <button class="go" id="tm-pladd">＋添加一段</button>
+            <button class="warn" id="tm-plrest">＋休息一段</button>
+            跑完后 <select id="tm-plafter">
+              <option value="stop" ${planCur.after === "stop" ? "selected" : ""}>自动停止</option>
+              <option value="loop" ${planCur.after === "loop" ? "selected" : ""}>从头循环</option>
+              <option value="hold" ${planCur.after === "hold" ? "selected" : ""}>保持最后一段</option>
+            </select>
+          </div>
+        </details>
+      </div>
+    `;
+
+    bindWorkspaceEvents(acc);
+  }
+
+  function bindWorkspaceEvents(acc) {
+    // 记忆每个折叠栏目的展开/收起状态，保证展开后除非手动收起否则重绘也保持展开
+    document.querySelectorAll("details.tm-sec[data-uikey]").forEach(el => {
+      el.ontoggle = () => {
+        if (!acc.uiOpen) acc.uiOpen = {};
+        acc.uiOpen[el.dataset.uikey] = el.open;
+        saveState();
+      };
+    });
+
+    $("w-acc-sel").onchange = () => { acc.selected = $("w-acc-sel").checked; saveState(); renderTopBar(); };
+    $("w-acc-label").oninput = () => {
+      acc.label = $("w-acc-label").value.trim() || acc.accountId;
+      saveState();
+      renderTopBar();
+      const headTitle = document.querySelector(".acc-top-head b");
+      if (headTitle) headTitle.textContent = acc.label;
+    };
+    $("w-acc-mode").onchange = () => { acc.sendMode = $("w-acc-mode").value; saveState(); };
+    $("w-acc-cap").onchange = () => {
+      const v = Math.max(1, Math.min(60, Number($("w-acc-cap").value || 15)));
+      acc.rateCapPerMin = v;
+      acc.cfg.cap = v;
+      saveState();
+      renderWorkspace();
+    };
+    $("w-acc-en").onchange = () => { acc.enabled = $("w-acc-en").checked; saveState(); };
+    $("w-acc-gift").onchange = () => { acc.giftThanksEnabled = $("w-acc-gift").checked; saveState(); };
+    if ($("w-acc-giftsmall")) {
+      $("w-acc-giftsmall").onchange = () => { acc.giftSmallComboEnabled = $("w-acc-giftsmall").checked; saveState(); };
+    }
+    $("w-acc-extra").onchange = () => { acc.extraPhrases = $("w-acc-extra").value; saveState(); renderWorkspace(); };
+    if ($("w-acc-giftlib")) {
+      $("w-acc-giftlib").onchange = () => {
+        acc.giftCustomLib = $("w-acc-giftlib").value.split("|").map(s => s.trim()).filter(Boolean).join("\n");
+        saveState();
+      };
+    }
+    if ($("w-btn-gift-sync")) {
+      $("w-btn-gift-sync").onclick = async () => {
+        acc.giftThanksEnabled = $("w-acc-gift").checked;
+        if ($("w-acc-giftsmall")) acc.giftSmallComboEnabled = $("w-acc-giftsmall").checked;
+        acc.giftCustomLib = ($("w-acc-giftlib").value || "").split("|").map(s => s.trim()).filter(Boolean).join("\n");
+        saveState();
+        try {
+          await syncAccountToCloud(acc);
+          await sendCloudCommand(acc, { act: "gift_thanks_toggle", enabled: acc.giftThanksEnabled });
+          log(`已同步 [${acc.label}] 送礼感谢设置（开关=${acc.giftThanksEnabled ? "开启" : "关闭"}，小礼物连击=${acc.giftSmallComboEnabled ? "开启" : "关闭"}）`, "t-ok");
+        } catch (e) {
+          log(`同步送礼感谢设置失败: ${e.message}`, "t-err");
         }
-        box.innerHTML = logs.map((x) => {
-          const cls = x.level === 'warn' ? 'log-warn' : (x.level === 'err' ? 'log-err' : 'log-ok');
-          const safe = String(x.line).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-          return '<div class="' + cls + '">' + safe + '</div>';
-        }).join('');
+      };
+    }
+
+    $("w-btn-sync").onclick = async () => {
+      try {
+        await syncAccountToCloud(acc);
+        log(`已将 [${acc.label}] 的配置与发词池(${getActivePhrases(acc).length}条)同步至云端`, "t-ok");
+      } catch (e) { log(`同步失败：${e.message}`, "t-err"); }
+    };
+    $("w-btn-start").onclick = $("tm-run").onclick = async () => {
+      try {
+        acc.enabled = true;
+        const activePre = (acc.presets || []).find(p => acc.cfg.scope && acc.cfg.scope.type === "preset" && acc.cfg.scope.preset === p.id);
+        acc.presetStartedAt = (activePre && activePre.id !== "p_busy_fallback") ? Date.now() : 0;
+        const effSpeed = getEffectiveSpeedRange(acc, acc.cfg.manualMin, acc.cfg.manualMax);
+        saveState();
+        await syncAccountToCloud(acc);
+        await sendCloudCommand(acc, {
+          act: "start",
+          sendMode: acc.sendMode,
+          presetName: activePre ? activePre.name : "",
+          presetId: activePre ? activePre.id : "",
+          dur: activePre ? (activePre.id === "p_busy_fallback" ? 0 : Math.min(17, Number(activePre.dur) || 17)) : 0,
+          scope: acc.cfg.scope,
+          r1: effSpeed.r1,
+          r2: effSpeed.r2
+        });
+        log(`已同步配置并向 [${acc.label}] 下发启动指令（实际速度 ${effSpeed.r1}~${effSpeed.r2} 条/分）`, "t-ok");
+      } catch (e) { log(`下发失败：${e.message}`, "t-err"); }
+    };
+    $("w-btn-stop").onclick = async () => {
+      try {
+        acc.enabled = false;
+        acc.presetStartedAt = 0;
+        saveState();
+        await sendCloudCommand(acc, { act: "stop" });
+        log(`已向 [${acc.label}] 下发停止指令`, "t-ok");
+      } catch (e) { log(`下发失败：${e.message}`, "t-err"); }
+    };
+    $("tm-fill").onclick = async () => {
+      const pool = (acc.cats[acc.cur] && acc.cats[acc.cur].phrases) || getActivePhrases(acc);
+      if (!pool.length) return log(`当前栏目「${acc.cur}」暂无短语可测试`, "t-warn");
+      const sample = pool[Math.floor(Math.random() * pool.length)];
+      try {
+        acc.sendMode = "dry";
+        $("w-acc-mode").value = "dry";
+        saveState();
+        await sendCloudCommand(acc, { act: "send_mode", mode: "dry" });
+        await sendCloudCommand(acc, { act: "quick_add", text: sample, dryOnly: true });
+        log(`已切换 [${acc.label}] 为「仅填入(测试)」并下发测试短语：${sample}`, "t-ok");
+      } catch (e) { log(`测试填入下发失败：${e.message}`, "t-err"); }
+    };
+    $("tm-once").onclick = async () => {
+      const pool = (acc.cats[acc.cur] && acc.cats[acc.cur].phrases) || getActivePhrases(acc);
+      if (!pool.length) return log(`当前栏目「${acc.cur}」暂无短语可发送`, "t-warn");
+      const sample = pool[Math.floor(Math.random() * pool.length)];
+      try {
+        await sendCloudCommand(acc, { act: "quick_add", text: sample });
+        log(`已向 [${acc.label}] 下发「发一条(测试)」短语：${sample}`, "t-ok");
+      } catch (e) { log(`发一条(测试)下发失败：${e.message}`, "t-err"); }
+    };
+    $("w-btn-quick").onclick = async () => {
+      const txt = ($("w-quick-txt").value || "").trim();
+      if (!txt) return log("请先输入速加短语内容", "t-warn");
+      try {
+        await sendCloudCommand(acc, { act: "quick_add", text: txt });
+        $("w-quick-txt").value = "";
+        log(`已向 [${acc.label}] 下发速加：${txt}`, "t-ok");
+      } catch (e) { log(`下发速加失败：${e.message}`, "t-err"); }
+    };
+    $("tm-resume").onchange = () => { acc.cfg.autoResume = $("tm-resume").checked; saveState(); };
+
+    document.querySelectorAll("#tm-groups button[data-grp]").forEach(b => {
+      b.onclick = () => {
+        acc.curGroup = b.dataset.grp;
+        const v = Object.keys(acc.cats).filter(n => acc.curGroup === "*" || (acc.cats[n].group || "") === acc.curGroup);
+        if (v.length && !v.includes(acc.cur)) acc.cur = v[0];
+        saveState(); renderWorkspace();
+      };
+    });
+    document.querySelectorAll("#tm-cats button[data-cat]").forEach(b => {
+      b.onclick = () => { acc.cur = b.dataset.cat; saveState(); renderWorkspace(); };
+    });
+
+    document.querySelectorAll("#tm-pbg button[data-pg]").forEach(b => {
+      b.onclick = () => { acc.curPreGroup = b.dataset.pg; saveState(); renderWorkspace(); };
+    });
+    // 点击任意方案按钮：不需要冷却时间，随时允许立即切换运行；非兜底方案统一受最长17分钟保护约束
+    document.querySelectorAll("#tm-pbs button[data-runpre]").forEach(b => {
+      b.onclick = async () => {
+        const pre = (acc.presets || []).find(p => p.id === b.dataset.runpre);
+        if (!pre) return;
+        normalizePresetRule(pre);
+        acc.enabled = true;
+        acc.cfg.auto = true;
+        acc.cfg.scope.type = "preset";
+        acc.cfg.scope.preset = pre.id;
+        if (pre.mode === "range" && pre.r1 > 0) {
+          acc.cfg.manualOn = true;
+          acc.cfg.manualMin = pre.r1;
+          acc.cfg.manualMax = pre.r2 || pre.r1;
+        }
+        const effSpeed = getEffectiveSpeedRange(acc, acc.cfg.manualMin, acc.cfg.manualMax);
+        const maxDurMin = pre.id === "p_busy_fallback" ? 0 : Math.min(17, Number(pre.dur) || 17);
+        acc.presetStartedAt = pre.id === "p_busy_fallback" ? 0 : Date.now();
+        saveState(); renderWorkspace();
+        try {
+          await syncAccountToCloud(acc);
+          await sendCloudCommand(acc, {
+            act: "preset",
+            enabled: true,
+            running: true,
+            name: pre.name,
+            pkType: pre.pkType || pre.name,
+            presetId: pre.id,
+            dur: maxDurMin,
+            maxPresetMinutes: maxDurMin,
+            fallbackPresetId: "p_busy_fallback",
+            switchCooldownSec: 0,
+            stages: pre.stages || {},
+            forbiddenCats: pre.forbiddenCats || [],
+            r1: effSpeed.r1,
+            r2: effSpeed.r2
+          });
+          const durMsg = maxDurMin > 0 ? `，最长${maxDurMin}分钟后自动切回兜底` : "，持续兜底运行";
+          log(`已切换至方案「${pre.name}」(${pre.group})，实际运行 ${effSpeed.r1}~${effSpeed.r2} 条/分${durMsg}`, "t-ok");
+        } catch (e) { log(`切换方案同步失败：${e.message}`, "t-err"); }
+      };
+    });
+
+    $("tm-pgsel").onchange = () => { acc.curPreGroup = $("tm-pgsel").value; saveState(); renderWorkspace(); };
+    $("tm-pgnew").onclick = () => {
+      const n = (prompt("新大方案名称：") || "").trim();
+      if (!n || acc.preGroups.includes(n)) return;
+      acc.preGroups.push(n); acc.curPreGroup = n; saveState(); renderWorkspace();
+    };
+    $("tm-pgren").onclick = () => {
+      const g = acc.curPreGroup, n = (prompt("改名为：", g) || "").trim();
+      if (!n || n === g) return;
+      acc.preGroups = acc.preGroups.map(x => x === g ? n : x);
+      acc.presets.forEach(p => { if (p.group === g) p.group = n; });
+      acc.curPreGroup = n; saveState(); renderWorkspace();
+    };
+    $("tm-pgdel").onclick = () => {
+      if (acc.preGroups.length <= 1) return alert("至少保留一个大方案");
+      const g = acc.curPreGroup;
+      acc.preGroups = acc.preGroups.filter(x => x !== g);
+      acc.presets = acc.presets.filter(p => p.group !== g);
+      acc.curPreGroup = acc.preGroups[0]; saveState(); renderWorkspace();
+    };
+    $("tm-prsel").onchange = () => { acc.editPreId = $("tm-prsel").value; saveState(); renderWorkspace(); };
+    $("tm-prnew").onclick = () => {
+      const n = (prompt("新小方案名称：") || "").trim();
+      if (!n) return;
+      const id = "p_" + Date.now();
+      acc.presets.push({ id, group: acc.curPreGroup, name: n, mode: "range", r1: 11, r2: 15, dur: 17, cats: [acc.cur] });
+      acc.editPreId = id; saveState(); renderWorkspace();
+    };
+    $("tm-prcopy").onclick = () => {
+      const cur = acc.presets.find(p => p.id === acc.editPreId);
+      if (!cur) return;
+      const id = "p_" + Date.now();
+      acc.presets.push(normalizePresetRule(Object.assign({}, cur, { id, name: cur.name + "2", cats: cur.cats.slice() })));
+      acc.editPreId = id; saveState(); renderWorkspace();
+    };
+    $("tm-prren").onclick = () => {
+      const cur = acc.presets.find(p => p.id === acc.editPreId);
+      if (!cur) return;
+      const n = (prompt("改名为：", cur.name) || "").trim();
+      if (n) { cur.name = n; saveState(); renderWorkspace(); }
+    };
+    $("tm-prdel").onclick = () => {
+      acc.presets = acc.presets.filter(p => p.id !== acc.editPreId);
+      saveState(); renderWorkspace();
+    };
+    if ($("tm-prmode")) {
+      $("tm-prmode").onchange = () => {
+        const cur = acc.presets.find(p => p.id === acc.editPreId);
+        if (cur) { cur.mode = $("tm-prmode").value; saveState(); renderWorkspace(); }
+      };
+      $("tm-pr1").onchange = $("tm-pr2").onchange = $("tm-prdur").onchange = () => {
+        const cur = acc.presets.find(p => p.id === acc.editPreId);
+        if (cur) {
+          cur.r1 = Number($("tm-pr1").value || 11);
+          cur.r2 = Number($("tm-pr2").value || 15);
+          if (cur.id !== "p_busy_fallback") {
+            const rawDur = Number($("tm-prdur").value || 17);
+            cur.dur = Math.max(1, Math.min(17, rawDur));
+            $("tm-prdur").value = cur.dur;
+          } else {
+            cur.dur = 0;
+          }
+          saveState();
+          renderWorkspace();
+        }
+      };
+      $("tm-prcats").onchange = () => {
+        const cur = acc.presets.find(p => p.id === acc.editPreId);
+        if (cur) {
+          cur.cats = Array.from($("tm-prcats").querySelectorAll("input:checked")).map(x => x.dataset.prcat);
+          saveState(); renderWorkspace();
+        }
+      };
+    }
+    $("tm-bpapply").onclick = () => {
+      const r1 = Number($("tm-bp1").value || 11), r2 = Number($("tm-bp2").value || 15);
+      acc.batchPreR1 = r1; acc.batchPreR2 = r2;
+      acc.presets.forEach(p => { if (p.mode === "range") { p.r1 = r1; p.r2 = r2; } });
+      saveState(); renderWorkspace();
+      log(`已将所有区间方案速度批量设为 ${r1}~${r2} 条/分（运行时严格不超过1分上限 ${acc.rateCapPerMin} 条）`, "t-ok");
+    };
+
+    $("tm-min").onchange = $("tm-max").onchange = () => {
+      acc.cats[acc.cur].min = Number($("tm-min").value || 3);
+      acc.cats[acc.cur].max = Number($("tm-max").value || 6);
+      saveState(); renderWorkspace();
+    };
+    $("tm-mode").onchange = () => { acc.mode = $("tm-mode").value; saveState(); };
+    $("tm-bapply").onclick = () => {
+      const sc = $("tm-bscope").value;
+      const mn = Number($("tm-bmin").value || 3), mx = Number($("tm-bmax").value || 6);
+      acc.batchCatMin = mn; acc.batchCatMax = mx;
+      Object.keys(acc.cats || {}).forEach(k => {
+        if (!acc.cats[k]) return;
+        if (sc === "all" || (sc === "grp" && (acc.cats[k].group || "") === acc.curGroup) || (sc === "cat" && k === acc.cur)) {
+          acc.cats[k].min = mn; acc.cats[k].max = mx;
+        }
+      });
+      saveState(); renderWorkspace();
+    };
+
+    $("tm-target").onchange = () => { acc.cfg.target = Number($("tm-target").value || 0); saveState(); };
+    $("tm-cap").onchange = () => {
+      const v = Math.max(1, Math.min(60, Number($("tm-cap").value || 15)));
+      acc.cfg.cap = v;
+      acc.rateCapPerMin = v;
+      saveState();
+      renderWorkspace();
+    };
+    $("tm-auto").onchange = () => { acc.cfg.auto = $("tm-auto").checked; saveState(); renderWorkspace(); };
+    $("tm-manual").onchange = () => { acc.cfg.manualOn = $("tm-manual").checked; saveState(); };
+    $("tm-mr1").onchange = $("tm-mr2").onchange = () => {
+      acc.cfg.manualMin = Number($("tm-mr1").value || 11);
+      acc.cfg.manualMax = Number($("tm-mr2").value || 15);
+      saveState(); renderWorkspace();
+    };
+    $("tm-ev1").onchange = $("tm-ev2").onchange = () => {
+      acc.cfg.everyMin = Number($("tm-ev1").value || 5);
+      acc.cfg.everyMax = Number($("tm-ev2").value || 10);
+      saveState();
+    };
+    $("tm-over").onchange = () => { acc.cfg.overtime = $("tm-over").checked; saveState(); };
+    $("tm-manlive").onchange = () => { acc.cfg.manualLive = $("tm-manlive").checked; saveState(); };
+    $("tm-rot").onchange = () => { acc.cfg.rotOn = $("tm-rot").checked; saveState(); };
+    $("tm-sctype").onchange = () => { acc.cfg.scope.type = $("tm-sctype").value; saveState(); renderWorkspace(); };
+    $("tm-scgrp").onchange = () => { acc.cfg.scope.group = $("tm-scgrp").value; saveState(); renderWorkspace(); };
+    $("tm-scpre").onchange = () => { acc.cfg.scope.preset = $("tm-scpre").value; saveState(); renderWorkspace(); };
+    $("tm-sccats").onchange = () => {
+      acc.cfg.scope.cats = Array.from($("tm-sccats").querySelectorAll("input:checked")).map(x => x.dataset.sccat);
+      saveState(); renderWorkspace();
+    };
+    $("tm-scall").onclick = () => { acc.cfg.scope.cats = Object.keys(acc.cats); saveState(); renderWorkspace(); };
+    $("tm-scnone").onclick = () => { acc.cfg.scope.cats = []; saveState(); renderWorkspace(); };
+    $("tm-tz").onchange = () => { acc.cfg.tz = $("tm-tz").value; saveState(); };
+    $("tm-amS").onchange = () => { acc.cfg.amS = $("tm-amS").value; saveState(); };
+    $("tm-amE").onchange = () => { acc.cfg.amE = $("tm-amE").value; saveState(); };
+    $("tm-pmS").onchange = () => { acc.cfg.pmS = $("tm-pmS").value; saveState(); };
+    $("tm-pmE").onchange = () => { acc.cfg.pmE = $("tm-pmE").value; saveState(); };
+
+    $("tm-plon").onchange = () => { acc.cfg.plan.on = $("tm-plon").checked; saveState(); };
+    $("tm-plsel").onchange = () => { acc.cfg.plan.cur = Number($("tm-plsel").value || 0); saveState(); renderWorkspace(); };
+    $("tm-plnew").onclick = () => {
+      const n = (prompt("新安排名称：") || "").trim();
+      if (!n) return;
+      acc.cfg.plan.list.push({ name: n, after: "stop", segs: [] });
+      acc.cfg.plan.cur = acc.cfg.plan.list.length - 1;
+      saveState(); renderWorkspace();
+    };
+    $("tm-pldel").onclick = () => {
+      if (acc.cfg.plan.list.length <= 1) return;
+      acc.cfg.plan.list.splice(acc.cfg.plan.cur, 1);
+      acc.cfg.plan.cur = 0; saveState(); renderWorkspace();
+    };
+    $("tm-pladd").onclick = () => {
+      acc.cfg.plan.list[acc.cfg.plan.cur].segs.push({ s: "", mode: "range", r1: 11, r2: 15, m: 5, end: false });
+      saveState(); renderWorkspace();
+    };
+    $("tm-plrest").onclick = () => {
+      acc.cfg.plan.list[acc.cfg.plan.cur].segs.push({ s: "", mode: "rest", r1: 11, r2: 15, m: 5, end: false });
+      saveState(); renderWorkspace();
+    };
+    $("tm-plafter").onchange = () => { acc.cfg.plan.list[acc.cfg.plan.cur].after = $("tm-plafter").value; saveState(); };
+    document.querySelectorAll("#tm-plsegs .tm-seg").forEach(row => {
+      const idx = Number(row.dataset.segi);
+      const sg = acc.cfg.plan.list[acc.cfg.plan.cur].segs[idx];
+      if (!sg) return;
+      const selS = row.querySelector(".sg-s");
+      const selM = row.querySelector(".sg-mode");
+      const inpR1 = row.querySelector(".sg-r1");
+      const inpR2 = row.querySelector(".sg-r2");
+      const inpM = row.querySelector(".sg-m");
+      const chkEnd = row.querySelector(".sg-end");
+      if (selS) selS.onchange = () => { sg.s = selS.value; saveState(); };
+      if (selM) selM.onchange = () => { sg.mode = selM.value; saveState(); renderWorkspace(); };
+      if (inpR1) inpR1.onchange = () => { sg.r1 = Number(inpR1.value || 11); saveState(); };
+      if (inpR2) inpR2.onchange = () => { sg.r2 = Number(inpR2.value || 15); saveState(); };
+      if (inpM) inpM.onchange = () => { sg.m = Number(inpM.value || 5); saveState(); };
+      if (chkEnd) chkEnd.onchange = () => { sg.end = chkEnd.checked; saveState(); renderWorkspace(); };
+    });
+    document.querySelectorAll("#tm-plsegs button[data-segact='del']").forEach(b => {
+      b.onclick = () => {
+        acc.cfg.plan.list[acc.cfg.plan.cur].segs.splice(Number(b.dataset.segi), 1);
+        saveState(); renderWorkspace();
+      };
+    });
+
+    $("tm-q").oninput = () => { acc.searchQuery = $("tm-q").value; saveState(); renderWorkspace(); };
+    document.querySelectorAll("tr[data-ovcat]").forEach(tr => {
+      tr.onclick = () => { acc.cur = tr.dataset.ovcat; saveState(); renderWorkspace(); };
+    });
+    $("tm-gadd").onclick = () => {
+      const n = (prompt("新大栏目名称：") || "").trim();
+      if (n && !acc.groupOrder.includes(n)) { acc.groupOrder.push(n); acc.curGroup = n; saveState(); renderWorkspace(); }
+    };
+    $("tm-gdel").onclick = () => {
+      if (acc.curGroup === "*" || !acc.curGroup) return;
+      const g = acc.curGroup;
+      Object.keys(acc.cats).forEach(k => { if (acc.cats[k].group === g) acc.cats[k].group = ""; });
+      acc.groupOrder = acc.groupOrder.filter(x => x !== g);
+      acc.curGroup = "*"; saveState(); renderWorkspace();
+    };
+    $("tm-mv").onclick = () => {
+      acc.cats[acc.cur].group = $("tm-mvsel").value;
+      saveState(); renderWorkspace();
+    };
+
+    $("tm-save").onclick = () => {
+      const val = $("tm-edit").value;
+      if (!acc.editAllMode) {
+        acc.cats[acc.cur].phrases = val.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      } else {
+        const parsed = parseTxtLib(val);
+        if (Object.keys(parsed.cats).length) {
+          acc.cats = parsed.cats;
+          acc.groupOrder = parsed.order;
+        }
       }
+      saveState(); renderWorkspace();
+      log(`已保存 [${acc.label}] 的短语编辑`, "t-ok");
+    };
+    $("tm-switch").onclick = () => { acc.editAllMode = !acc.editAllMode; saveState(); renderWorkspace(); };
+    $("tm-add").onclick = () => {
+      const n = (prompt("新栏目名称：") || "").trim();
+      if (!n || acc.cats[n]) return;
+      const g = acc.curGroup === "*" ? "" : acc.curGroup;
+      acc.cats[n] = { phrases: [], min: 3, max: 6, group: g };
+      acc.cur = n; saveState(); renderWorkspace();
+    };
+    $("tm-cren").onclick = () => {
+      const n = (prompt("改名为：", acc.cur) || "").trim();
+      if (!n || n === acc.cur || acc.cats[n]) return;
+      acc.cats[n] = acc.cats[acc.cur];
+      delete acc.cats[acc.cur];
+      acc.cur = n; saveState(); renderWorkspace();
+    };
+    $("tm-del").onclick = () => {
+      const keys = Object.keys(acc.cats);
+      if (keys.length <= 1) return;
+      delete acc.cats[acc.cur];
+      acc.cur = Object.keys(acc.cats)[0];
+      saveState(); renderWorkspace();
+    };
+    $("tm-import").onclick = () => $("tm-file").click();
+    $("tm-file").onchange = (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const fr = new FileReader();
+      fr.onload = () => {
+        let txt = String(fr.result || "");
+        const jsMatch = /LIB_TXT\s*=\s*`([\s\S]*?)`/.exec(txt);
+        if (jsMatch) txt = jsMatch[1];
+        const parsed = parseTxtLib(txt);
+        const newKeys = Object.keys(parsed.cats);
+        if (!newKeys.length) return log("未在文件中识别到 #栏目 格式内容", "t-err");
 
-      function renderAll() {
-        renderTabs();
-        renderStatus();
-        renderPresets();
-        renderConfigForm();
-        renderLogs();
+        const isMerge = confirm(
+          `已识别文件「${f.name}」（共 ${newKeys.length} 个栏目）。\n\n` +
+          `【确定】= 合并到现有短语库（保留原有栏目并自动去重追加）\n` +
+          `【取消】= 覆盖现有短语库（替换为新导入内容，原有方案按钮保持不变）`
+        );
+        if (isMerge) {
+          parsed.order.forEach(g => { if (!acc.groupOrder.includes(g)) acc.groupOrder.push(g); });
+          newKeys.forEach(k => {
+            if (!acc.cats[k]) {
+              acc.cats[k] = parsed.cats[k];
+            } else {
+              acc.cats[k].phrases = Array.from(new Set([...acc.cats[k].phrases, ...parsed.cats[k].phrases]));
+              if (parsed.cats[k].group) acc.cats[k].group = parsed.cats[k].group;
+            }
+          });
+          log(`已【合并】导入「${f.name}」到 [${acc.label}]（保留全部方案按钮）`, "t-ok");
+        } else {
+          // 覆盖短语库时，保留旧栏目的间隔设置（若同名），且绝不改动方案列表(presets/preGroups)
+          const oldCats = acc.cats || {};
+          newKeys.forEach(k => {
+            if (oldCats[k]) {
+              parsed.cats[k].min = oldCats[k].min || parsed.cats[k].min;
+              parsed.cats[k].max = oldCats[k].max || parsed.cats[k].max;
+            }
+          });
+          acc.cats = parsed.cats;
+          acc.groupOrder = parsed.order;
+          if (!acc.cats[acc.cur]) acc.cur = newKeys[0];
+          acc.curGroup = "*";
+          // 若当前自选栏目 scope 里有已不存在的栏目，自动剔除无效项，避免空引用
+          if (acc.cfg && acc.cfg.scope && Array.isArray(acc.cfg.scope.cats)) {
+            acc.cfg.scope.cats = acc.cfg.scope.cats.filter(c => !!acc.cats[c]);
+          }
+          log(`已【覆盖】导入「${f.name}」到 [${acc.label}]（共 ${newKeys.length} 个栏目，方案按钮完整保留）`, "t-ok");
+        }
+        e.target.value = "";
+        saveState(); renderWorkspace();
+      };
+      fr.readAsText(f, "utf-8");
+    };
+    $("tm-export").onclick = () => {
+      const out = [];
+      const catNames = Object.keys(acc.cats);
+      catNames.filter(n => !(acc.cats[n].group || "")).forEach(n => out.push(`#${n}\n` + acc.cats[n].phrases.join("\n")));
+      acc.groupOrder.forEach(g => {
+        out.push(`@${g}`);
+        catNames.filter(n => (acc.cats[n].group || "") === g).forEach(n => out.push(`#${n}\n` + acc.cats[n].phrases.join("\n")));
+      });
+      const blob = new Blob(["\uFEFF" + out.join("\n\n")], { type: "text/plain;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${acc.label}_短语库.txt`;
+      a.click();
+    };
+    $("tm-lib").onclick = () => {
+      const parsed = parseTxtLib(DEFAULT_LIB_TXT);
+      acc.cats = parsed.cats;
+      acc.groupOrder = parsed.order;
+      acc.cur = Object.keys(parsed.cats)[0];
+      acc.curGroup = "*";
+      saveState(); renderWorkspace();
+      log(`已为 [${acc.label}] 恢复内置默认短语库`, "t-ok");
+    };
+  }
+
+  $("btn-acc-sel-all").onclick = () => { app.accounts.forEach(a => a.selected = true); saveState(); renderTopBar(); renderWorkspace(); };
+  if ($("btn-batch-gift-on")) {
+    $("btn-batch-gift-on").onclick = () => runBatch("批量开启参与送礼感谢", async (a) => {
+      a.giftThanksEnabled = true;
+      await syncAccountToCloud(a);
+      await sendCloudCommand(a, { act: "gift_thanks_toggle", enabled: true });
+    });
+  }
+  if ($("btn-batch-gift-off")) {
+    $("btn-batch-gift-off").onclick = () => runBatch("批量关闭参与送礼感谢", async (a) => {
+      a.giftThanksEnabled = false;
+      await syncAccountToCloud(a);
+      await sendCloudCommand(a, { act: "gift_thanks_toggle", enabled: false });
+    });
+  }
+  $("btn-acc-sel-none").onclick = () => { app.accounts.forEach(a => a.selected = false); saveState(); renderTopBar(); renderWorkspace(); };
+
+  async function runBatch(name, fn) {
+    const targets = app.accounts.filter(a => a.selected);
+    if (!targets.length) return log("请先勾选至少一个账号再执行批量操作", "t-warn");
+    log(`开始对 ${targets.length} 个已选账号执行【${name}】...`);
+    for (const acc of targets) {
+      try { await fn(acc); } catch (e) { log(`[${acc.accountId}] ${name} 失败: ${e.message}`, "t-err"); }
+    }
+    saveState(); renderTopBar(); renderWorkspace();
+    log(`已完成【${name}】`, "t-ok");
+  }
+
+  $("btn-batch-start").onclick = () => runBatch("一键全开", async (acc) => {
+    acc.enabled = true;
+    await syncAccountToCloud(acc);
+    await sendCloudCommand(acc, { act: "start" });
+  });
+  $("btn-batch-stop").onclick = () => runBatch("一键全关", async (acc) => {
+    acc.enabled = false;
+    acc.presetStartedAt = 0;
+    await sendCloudCommand(acc, { act: "stop" });
+  });
+  $("btn-batch-real").onclick = () => runBatch("批量切真实发送", async (acc) => {
+    acc.sendMode = "real";
+    await sendCloudCommand(acc, { act: "send_mode", mode: "real" });
+  });
+  $("btn-batch-dry").onclick = () => runBatch("批量切仅填入测试", async (acc) => {
+    acc.sendMode = "dry";
+    await sendCloudCommand(acc, { act: "send_mode", mode: "dry" });
+  });
+  $("btn-batch-sync-plan").onclick = () => {
+    const srcAcc = getAcc();
+    return runBatch(`同步当前Tab(${srcAcc.label})的方案与节奏`, async (targetAcc) => {
+      targetAcc.cfg = JSON.parse(JSON.stringify(srcAcc.cfg));
+      targetAcc.cats = JSON.parse(JSON.stringify(srcAcc.cats));
+      targetAcc.groupOrder = srcAcc.groupOrder.slice();
+      targetAcc.sendMode = srcAcc.sendMode;
+      targetAcc.rateCapPerMin = srcAcc.rateCapPerMin;
+      targetAcc.presetStartedAt = srcAcc.presetStartedAt || 0;
+      targetAcc.giftThanksEnabled = srcAcc.giftThanksEnabled !== false;
+      targetAcc.giftSmallComboEnabled = srcAcc.giftSmallComboEnabled !== false;
+      targetAcc.giftMaxLen = Math.max(12, Math.min(100, Number(srcAcc.giftMaxLen) || 50));
+      targetAcc.giftCustomLib = srcAcc.giftCustomLib || "";
+      await syncAccountToCloud(targetAcc, srcAcc);
+    });
+  };
+
+  $("btn-add-acc").onclick = () => {
+    const n = app.accounts.length + 1;
+    app.accounts.push(createDefaultAccountData(`acc_${n}`, `${n}号·新账号`));
+    app.activeTabIdx = app.accounts.length - 1;
+    saveState(); renderTopBar(); renderWorkspace();
+  };
+
+  // 安全防失联守护：除「忙时模式 / 无人值守兜底」外，任何方案运行满 17 分钟自动切回「忙时模式 / 无人值守兜底」
+  async function checkPreset17MinAutoFallback() {
+    const now = Date.now();
+    for (let idx = 0; idx < app.accounts.length; idx++) {
+      const acc = app.accounts[idx];
+      if (!acc || !acc.enabled) continue;
+      const sc = acc.cfg && acc.cfg.scope;
+      if (!sc || sc.type !== "preset" || !sc.preset || sc.preset === "p_busy_fallback") continue;
+      if (!acc.presetStartedAt) {
+        acc.presetStartedAt = now;
+        saveState();
+        continue;
       }
+      const pre = (acc.presets || []).find(p => p.id === sc.preset);
+      const limitMin = pre ? Math.min(17, Number(pre.dur) || 17) : 17;
+      if (now - acc.presetStartedAt >= limitMin * 60 * 1000) {
+        const fallbackPre = (acc.presets || []).find(p => p.id === "p_busy_fallback");
+        const prevName = pre ? pre.name : sc.preset;
+        acc.cfg.scope.preset = "p_busy_fallback";
+        acc.presetStartedAt = 0;
+        if (fallbackPre && fallbackPre.mode === "range") {
+          acc.cfg.manualOn = true;
+          acc.cfg.manualMin = fallbackPre.r1 || 11;
+          acc.cfg.manualMax = fallbackPre.r2 || 14;
+        }
+        const effSpeed = getEffectiveSpeedRange(acc, acc.cfg.manualMin, acc.cfg.manualMax);
+        saveState();
+        if (idx === app.activeTabIdx) renderWorkspace();
+        log(`[安全防失联护栏] [${acc.label}] 方案「${prevName}」已满 ${limitMin} 分钟，自动切入「忙时模式 / 无人值守兜底」（无需冷却可随时手动选其他方案）`, "t-warn");
+        try {
+          await syncAccountToCloud(acc);
+          await sendCloudCommand(acc, {
+            act: "preset",
+            name: "忙时模式 / 无人值守兜底",
+            pkType: "日常兜底",
+            presetId: "p_busy_fallback",
+            dur: 0,
+            maxPresetMinutes: 0,
+            switchCooldownSec: 0,
+            stages: fallbackPre ? (fallbackPre.stages || {}) : {},
+            forbiddenCats: fallbackPre ? (fallbackPre.forbiddenCats || []) : [],
+            r1: effSpeed.r1,
+            r2: effSpeed.r2
+          });
+        } catch (e) {
+          log(`[${acc.accountId}] 自动切回兜底同步失败：${e.message}`, "t-err");
+        }
+      }
+    }
+  }
 
-      // 事件绑定
-      document.getElementById('btn-save-push').onclick = () => saveAndPushFullConfig('sync_config');
-      document.getElementById('btn-pull-overwrite').onclick = () => pullAndOverwriteFromCloud(false);
-      document.getElementById('cmd-start').onclick = () => sendRunCmd('start');
-      document.getElementById('cmd-stop').onclick = () => sendRunCmd('stop');
-      document.getElementById('cmd-refresh').onclick = () => pullAndOverwriteFromCloud(false);
-      document.getElementById('cmd-speed').onclick = () => saveAndPushFullConfig('speed');
-      document.getElementById('cmd-quick-add').onclick = sendQuickPhrases;
-      document.getElementById('btn-clear-log').onclick = () => {
-        curAcc().logs = [];
-        saveStore();
-        renderLogs();
-      };
+  async function refreshOverview(silent = false) {
+    try {
+      const data = await apiReq("/api/overview", "GET");
+      const list = Array.isArray(data.accounts) ? data.accounts : (Array.isArray(data) ? data : []);
+      list.forEach(item => {
+        if (!item) return;
+        const aid = item.accountId || item.id;
+        if (!aid) return;
+        const rt = item.runtime || item;
+        const prev = app.runtimeMap[aid] || {};
+        app.runtimeMap[aid] = Object.assign({}, prev, rt, {
+          updatedAt: rt.updatedAt || rt.ts || prev.updatedAt || Date.now()
+        });
+        if (Array.isArray(rt.syncLogs) && rt.syncLogs.length && !silent) {
+          rt.syncLogs.slice(0, 3).forEach(entry => {
+            log(`[回执 ${aid}] ${typeof entry === "string" ? entry : (entry.text || JSON.stringify(entry))}`, "t-ok");
+          });
+        }
+      });
+      $("conn-badge").textContent = "云端同步正常";
+      $("conn-badge").className = "badge ok";
+      renderTopBar();
+      const curAcc = getAcc();
+      const rt = app.runtimeMap[curAcc.accountId] || {};
+      const mini = document.querySelector(".status-mini");
+      if (mini) {
+        mini.innerHTML = `<div>近1分已发: <b>${rt.sent1m ?? 0}</b> 条 | 累计: <b>${rt.sentTotal ?? 0}</b> 条 | 状态: <b>${esc(rt.status || "未上报")}</b></div><div>最近动态: ${esc(rt.lastText || "暂无")}</div>`;
+      }
+      if (!silent) log("已拉取云端最新状态", "t-ok");
+    } catch (err) {
+      $("conn-badge").textContent = "连接异常";
+      $("conn-badge").className = "badge";
+      if (!silent) log(`拉取失败：${err.message}`, "t-err");
+    }
+  }
 
-      const modal = document.getElementById('conn-modal');
-      document.getElementById('btn-open-conn').onclick = () => {
-        document.getElementById('m-url').value = store.url || '';
-        document.getElementById('m-secret').value = store.secret || '';
-        document.getElementById('m-new-acc').value = '';
-        modal.classList.add('show');
-      };
-      document.getElementById('m-close').onclick = () => modal.classList.remove('show');
-      document.getElementById('m-add-acc').onclick = () => {
-        const nid = (document.getElementById('m-new-acc').value || '').trim();
-        if (!nid) return;
-        if (!store.accounts[nid]) store.accounts[nid] = emptyAccountState(nid);
-        store.curAcc = nid;
-        saveStore();
-        renderTabs();
-        addLog('已添加并切换到账号 ' + nid, 'ok');
-      };
-      document.getElementById('m-save').onclick = () => {
-        store.url = (document.getElementById('m-url').value || '').trim().replace(/\/+$/, '');
-        store.secret = (document.getElementById('m-secret').value || '').trim();
-        saveStore();
-        modal.classList.remove('show');
-        addLog('已保存 Worker 连接设置', 'ok');
-        pullAndOverwriteFromCloud(false);
-      };
+  function applyCloudPayloadToAccount(targetAcc, rawPayload) {
+    if (!targetAcc || !rawPayload || typeof rawPayload !== "object") return false;
+    const p = rawPayload.config && typeof rawPayload.config === "object"
+      ? Object.assign({}, rawPayload, rawPayload.config)
+      : rawPayload;
 
-      renderAll();
-      pullAndOverwriteFromCloud(true);
-      setInterval(() => {
-        if (!document.hidden) pullAndOverwriteFromCloud(true);
-      }, 10000);
-    })();
-  </script>
+    let applied = false;
+    if (p.cats && typeof p.cats === "object" && Object.keys(p.cats).length) {
+      targetAcc.cats = JSON.parse(JSON.stringify(p.cats));
+      applied = true;
+    }
+    if (Array.isArray(p.groupOrder) && p.groupOrder.length) {
+      targetAcc.groupOrder = p.groupOrder.slice();
+      applied = true;
+    }
+    if (typeof p.curGroup === "string" && p.curGroup) {
+      targetAcc.curGroup = p.curGroup;
+    }
+    const nextCurCat = p.curCat || p.cur;
+    if (typeof nextCurCat === "string" && nextCurCat && targetAcc.cats && targetAcc.cats[nextCurCat]) {
+      targetAcc.cur = nextCurCat;
+    }
+
+    if (Array.isArray(p.presets) && p.presets.length) {
+      targetAcc.presets = JSON.parse(JSON.stringify(p.presets)).map(normalizePresetRule);
+      applied = true;
+    }
+    if (Array.isArray(p.preGroups) && p.preGroups.length) {
+      targetAcc.preGroups = p.preGroups.slice();
+      applied = true;
+    }
+    if (typeof p.curPreGroup === "string" && p.curPreGroup) {
+      targetAcc.curPreGroup = p.curPreGroup;
+    }
+
+    if (p.cfg && typeof p.cfg === "object") {
+      targetAcc.cfg = Object.assign({}, targetAcc.cfg, JSON.parse(JSON.stringify(p.cfg)));
+      applied = true;
+    }
+    if (p.scope && typeof p.scope === "object") {
+      targetAcc.cfg.scope = Object.assign({}, targetAcc.cfg.scope, p.scope);
+    }
+    if (typeof p.sendMode === "string") targetAcc.sendMode = p.sendMode;
+    if (typeof p.enabled === "boolean") targetAcc.enabled = p.enabled;
+    if (typeof p.label === "string" && p.label.trim()) targetAcc.label = p.label.trim();
+    if (typeof p.extraPhrases === "string") targetAcc.extraPhrases = p.extraPhrases;
+    if (typeof p.giftThanksEnabled === "boolean") targetAcc.giftThanksEnabled = p.giftThanksEnabled;
+    if (typeof p.giftSmallComboEnabled === "boolean") targetAcc.giftSmallComboEnabled = p.giftSmallComboEnabled;
+    if (Number(p.giftMaxLen) >= 12) targetAcc.giftMaxLen = Math.min(100, Number(p.giftMaxLen));
+    if (typeof p.giftCustomLib === "string") targetAcc.giftCustomLib = p.giftCustomLib;
+    if (Number(p.rateCapPerMin) > 0) {
+      targetAcc.rateCapPerMin = Math.max(1, Math.min(60, Number(p.rateCapPerMin)));
+      targetAcc.cfg.cap = targetAcc.rateCapPerMin;
+    }
+    if (Number(p.globalR1) > 0) targetAcc.cfg.manualMin = Number(p.globalR1);
+    if (Number(p.globalR2) > 0) targetAcc.cfg.manualMax = Number(p.globalR2);
+
+    return applied;
+  }
+
+  async function pushFullConfigAndLibrary() {
+    const acc = getAcc();
+    saveState();
+    try {
+      const cfgPayload = buildFullConfigPayload(acc);
+      cfgPayload.lastCmd = makeCleanLastCmd("sync_full_config", {
+        r1: cfgPayload.globalR1,
+        r2: cfgPayload.globalR2,
+        presetId: cfgPayload.presetId,
+        name: cfgPayload.presetName,
+        ts: Date.now()
+      });
+      const catCnt = Object.keys(acc.cats || {}).length;
+      const preCnt = (acc.presets || []).length;
+      log(`[全量推送 -> ${acc.accountId}] 正在单次写入保存配置 + 短语库(${catCnt}栏目) + 全部方案(${preCnt}套)...`);
+      await apiReq("/api/account/config", "POST", cfgPayload);
+      $("conn-badge").textContent = "云端同步正常";
+      $("conn-badge").className = "badge ok";
+      log(`[全量推送成功 <- ${acc.accountId}] 已将配置、短语库(${catCnt}栏目)与全部方案(${preCnt}套)同步覆盖到云端`, "t-ok");
+    } catch (err) {
+      $("conn-badge").textContent = "连接异常";
+      $("conn-badge").className = "badge";
+      log(`保存配置并推送到云端失败：${err.message}`, "t-err");
+    }
+  }
+
+  async function pullAndOverwriteFullConfig() {
+    const acc = getAcc();
+    saveState();
+    try {
+      log(`[全量拉取 <- ${acc.accountId}] 正在从云端拉取最新配置、短语库与所有方案...`);
+      let data = null;
+      try {
+        data = await apiReq(`/api/account/config?accountId=${encodeURIComponent(acc.accountId)}`, "GET");
+      } catch (e1) {
+        data = await apiReq(`/api/state?accountId=${encodeURIComponent(acc.accountId)}`, "GET");
+      }
+      const candidate = (data && (data.config || data.data || data.account || data)) || null;
+      const ok = applyCloudPayloadToAccount(acc, candidate);
+      if (data && data.runtime && typeof data.runtime === "object") {
+        app.runtimeMap[acc.accountId] = Object.assign({}, app.runtimeMap[acc.accountId] || {}, data.runtime, {
+          updatedAt: data.runtime.updatedAt || data.runtime.ts || Date.now()
+        });
+      }
+      saveState();
+      renderTopBar();
+      renderWorkspace();
+      $("conn-badge").textContent = "云端同步正常";
+      $("conn-badge").className = "badge ok";
+      const catCnt = Object.keys(acc.cats || {}).length;
+      const preCnt = (acc.presets || []).length;
+      if (ok) {
+        log(`[全量覆盖完成 <- ${acc.accountId}] 已用云端数据覆盖本地短语库(${catCnt}栏目)、所有方案(${preCnt}套)与账号配置`, "t-ok");
+      } else {
+        log(`[全量拉取完成 <- ${acc.accountId}] 云端暂无独立全量配置快照，已刷新状态（本地保留 ${catCnt} 栏目 / ${preCnt} 套方案）`, "t-warn");
+      }
+    } catch (err) {
+      $("conn-badge").textContent = "连接异常";
+      $("conn-badge").className = "badge";
+      log(`从云端拉取覆盖失败：${err.message}`, "t-err");
+    }
+  }
+
+  $("btn-push-full").onclick = pushFullConfigAndLibrary;
+  $("btn-pull-full").onclick = pullAndOverwriteFullConfig;
+  $("btn-refresh").onclick = () => refreshOverview(false);
+  $("btn-clear-log").onclick = () => { $("console-log").innerHTML = ""; };
+
+  loadState();
+  renderTopBar();
+  renderWorkspace();
+  refreshOverview(true);
+  setInterval(() => {
+    checkPreset17MinAutoFallback();
+    if ($("auto-poll").checked) refreshOverview(true);
+  }, 5000);
+})();
+</script>
 </body>
 </html>

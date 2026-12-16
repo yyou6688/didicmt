@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>迪迪0011 多账号同页控评与同步控制台 v7.8.4</title>
+<title>迪迪0011 多账号同页控评与同步控制台 v7.8.5</title>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -409,7 +409,7 @@
   }
 
   // 规则辅助函数：
-  // 1) 任何非「忙时模式 / 无人值守兜底」方案最长运行 17 分钟，到期自动切回兜底且不设冷却时间
+  // 保留旧方案时长字段；实际兜底由设备870秒计时。
   function normalizePresetRule(p) {
     if (!p) return p;
     if (p.id === "p_busy_fallback") {
@@ -464,7 +464,7 @@
       batchCatScope: "all",
       batchCatMin: 3,
       batchCatMax: 6,
-      presetStartedAt: 0,
+      presetStartedAt: 0, deletedPresetIds: [], deletedPreGroups: [],
       uiOpen: {
         presetSec: true,
         libSec: false,
@@ -494,7 +494,8 @@
         amE: "15:00",
         pmS: "18:50",
         pmE: "00:30",
-        scope: { type: "cats", group: "", cats: [], preset: "" },
+        scope: { type: "cats", group: "", cats: [], preset: "", presetIds: [] },
+        fallbackId: "",
         plan: {
           on: false,
           cur: 0,
@@ -570,6 +571,14 @@
           if (!Array.isArray(a.preGroups)) a.preGroups=[];
           if (!Array.isArray(a.presets)) a.presets=[];
           a.presets = a.presets.map(normalizePresetRule);
+          a.deletedPresetIds=Array.isArray(a.deletedPresetIds)?a.deletedPresetIds:[];
+          a.deletedPreGroups=Array.isArray(a.deletedPreGroups)?a.deletedPreGroups:[];
+          a.deletedPresetIds=Array.from(new Set([...a.deletedPresetIds,...a.presets.filter(p=>a.deletedPreGroups.includes(p.group)).map(p=>p.id)]));
+          a.preGroups=a.preGroups.filter(g=>!a.deletedPreGroups.includes(g));
+          a.presets=a.presets.filter(p=>!a.deletedPresetIds.includes(p.id));
+          if(typeof a.cfg.fallbackId!=="string")a.cfg.fallbackId=a.presets.some(p=>p.id==="p_busy_fallback")?"p_busy_fallback":"";
+          a.cfg.scope.presetIds=Array.isArray(a.cfg.scope.presetIds)?a.cfg.scope.presetIds.filter(id=>a.presets.some(p=>p.id===id)):[];
+          if(!a.presets.some(p=>p.id===a.cfg.fallbackId))a.cfg.fallbackId="";
           if (!a.curPreGroup || !a.preGroups.includes(a.curPreGroup)) a.curPreGroup = a.preGroups[0] || "";
           if (!a.uiOpen || typeof a.uiOpen !== "object") {
             a.uiOpen = {
@@ -707,7 +716,7 @@
       saveState();checkBindings();
       const order=++controlOrder;
       const cmd={...command,toAccount:acc.accountId,t:Date.now(),sender:CONTROL_SENDER,order,id:CONTROL_SENDER+"-"+order};
-      const track=["preset","cancel_preset"].includes(cmd.action)||cmd.allowPreset===true;
+      const track=["preset","cancel_preset","scope_select","fallback_set","preset_delete","overwrite_config"].includes(cmd.action)||cmd.allowPreset===true||cmd.scopeIntent===true;
       if(track){acc.pendingPreset={id:cmd.id,sender:cmd.sender,order,at:Date.now()};saveState();}
       let err="";
       try {
@@ -722,10 +731,64 @@
     const job=serial.then(run,run);serial=job.catch(()=>{});return job;
   }
 
+  function validConfigPackage(p){
+      if(!p||p.schema!=='didi-config-v1'||!Number.isFinite(Number(p.savedAt))||!p.config||typeof p.config!=='object')return false;
+      const c=p.config,safe=k=>typeof k==='string'&&k.length>0&&!['__proto__','constructor','prototype'].includes(k);
+      if(!c.cats||typeof c.cats!=='object'||Array.isArray(c.cats)||!Array.isArray(c.presets)||!c.scope||!c.plan||!Array.isArray(c.plan.list)||!c.plan.list.length)return false;
+      return Object.entries(c.cats).every(([k,v])=>safe(k)&&v&&Array.isArray(v.phrases)&&v.phrases.every(x=>typeof x==='string'))
+        &&c.presets.every(p=>p&&safe(p.id)&&safe(p.name)&&Array.isArray(p.cats)&&p.cats.every(safe))
+        &&c.plan.list.every(p=>p&&Array.isArray(p.segs)&&p.segs.every(seg=>seg&&typeof seg==='object'));
+    }
+  function overwriteAccountConfig(acc,x){
+    if(!validConfigPackage({schema:'didi-config-v1',savedAt:Date.now(),config:x}))throw Error("无效配置包");
+    const c=JSON.parse(JSON.stringify(x));
+    acc.cats=c.cats;acc.presets=c.presets;acc.preGroups=Array.isArray(c.preGroups)?c.preGroups:Array.from(new Set(c.presets.map(p=>p.group).filter(Boolean)));
+    acc.curPreGroup=c.curPreGroup||acc.preGroups[0]||"";acc.groupOrder=c.groupOrder||[];acc.cur=c.curCat||Object.keys(c.cats)[0]||"";acc.mode=c.mode||"random";acc.deletedPresetIds=c.deletedPresetIds||[];acc.deletedPreGroups=c.deletedPreGroups||[];
+    for(const k of ["auto","manualOn","autoResume","target","cap","manualMin","manualMax","everyMin","everyMax","overtime","manualLive","rotOn","tz","amS","amE","pmS","pmE","scope","plan","fallbackId"])if(c[k]!==undefined)acc.cfg[k]=c[k];
+    acc.cfg.scope.presetIds=acc.cfg.scope.presetIds||[];acc.cfg.fallbackId=acc.cfg.fallbackId||"";
+    if(c.sendMode)acc.sendMode=c.sendMode;if(c.cap)acc.rateCapPerMin=c.cap;
+    for(const k of ["giftThanksEnabled","giftSmallComboEnabled","giftMaxLen","giftCustomLib","giftSettings","scriptSettings","extraPhrases"])if(c[k]!==undefined)acc[k]=c[k];
+    acc.scopeBeforePreset=null;acc.speedBeforePreset=null;acc.pendingPreset=null;acc.scopeSelectionPending=true;saveState();renderWorkspace();
+  }
+  async function configCloud(slot,pack){
+    if(!/^[a-zA-Z0-9_-]{1,48}$/.test(slot))throw Error("账号ID格式不正确");
+    const name="didi_config_"+slot+".json",found=[],errors=[];
+    if(workerReady()&&Date.now()>=workerUntil){
+      try{const j=pack?await apiReq("/api/account/config","POST",{accountId:slot,hybridConfigPackage:pack}):await apiReq("/api/poll?accountId="+encodeURIComponent(slot)+"&afterSeq=9007199254740991");
+        if(pack)return "Worker";const p=j.config?.hybridConfigPackage;if(validConfigPackage(p))found.push(p);
+      }catch(e){errors.push(e.message);}
+    }
+    if(backupReady()){
+      try{const j=await gistReq(pack?"PATCH":"GET",pack?{files:{[name]:{content:JSON.stringify(pack)}}}:undefined);
+        if(pack)return "Gist";const txt=await fileText(j.files?.[name]);if(txt){const p=JSON.parse(txt);if(validConfigPackage(p))found.push(p);}
+      }catch(e){errors.push(e.message);}
+    }
+    if(!pack&&found.length)return found.sort((a,b)=>b.savedAt-a.savedAt)[0];
+    throw Error((pack?"推送失败":"未找到有效配置包")+(errors.length?"："+errors.join("；"):"；请检查绑定和账号ID"));
+  }
+  let configTransferBusy=false;
+  async function configTransfer(acc,push){
+    if(configTransferBusy)return;
+    const slot=prompt(push?"推送到哪个云端账号ID？相同ID将覆盖云端包":"从哪个云端账号ID拉取配置包？",acc.accountId);if(!slot)return;
+    configTransferBusy=true;
+    try{
+      if(push){if(!confirm("推送当前账号完整配置到 "+slot+"？"))return;
+        const job=serial.then(()=>configCloud(slot,{schema:"didi-config-v1",savedAt:Date.now(),config:consoleConfig(acc)}));serial=job.catch(()=>{});const ch=await job;log("配置包已推送 "+slot+"（"+ch+"）","t-ok");
+      }else{const p=await configCloud(slot);if(!confirm("覆盖本控制台当前账号的短语库、方案和设置？来源 "+slot+"，"+Object.keys(p.config.cats).length+" 栏目，"+p.config.presets.length+" 方案。"))return;
+        overwriteAccountConfig(acc,p.config);log("本控制台当前账号配置已覆盖","t-ok");
+        if(confirm("是否同时覆盖该账号对应油猴设备的配置？")){const r=await deliver(acc,{type:"console_action",action:"overwrite_config",config:p.config,scopeIntent:true});log("覆盖指令已入队（"+r.channel+"），等待设备回执","t-ok");acc.scopeSelectionPending=false;saveState();}
+      }
+    }catch(e){log("配置包同步失败："+e.message,"t-err");}finally{configTransferBusy=false;}
+  }
   function getAcc() {
     return app.accounts[app.activeTabIdx] || app.accounts[0];
   }
 
+  function mixedCatNames(acc,sc){
+    const out=new Set((sc.cats||[]).filter(n=>acc.cats[n]));
+    for(const id of sc.presetIds||[]){const p=acc.presets.find(v=>v.id===id);if(p)(p.cats||[]).forEach(n=>{if(acc.cats[n]&&!(p.forbiddenCats||[]).includes(n))out.add(n);});}
+    return Array.from(out);
+  }
   function getActivePhrases(acc) {
     const out = [];
     const sc = acc.cfg.scope;
@@ -737,7 +800,7 @@
           if ((acc.cats[k].group || "") === (sc.group || "")) out.push(...acc.cats[k].phrases);
         });
       } else if (sc.type === "cats") {
-        (sc.cats || []).forEach(k => { if (acc.cats[k]) out.push(...acc.cats[k].phrases); });
+        mixedCatNames(acc,sc).forEach(k => { if (acc.cats[k]) out.push(...acc.cats[k].phrases); });
       } else if (sc.type === "preset") {
         const pre = (acc.presets || []).find(p => p.id === sc.preset);
         if (pre) (pre.cats || []).forEach(k => { if (acc.cats[k]) out.push(...acc.cats[k].phrases); });
@@ -755,7 +818,7 @@
     const rawPreset = (s.presets || []).find(p => p.id === (s.cfg.scope && s.cfg.scope.preset)) || null;
     const activePreset = rawPreset ? normalizePresetRule(Object.assign({}, rawPreset)) : null;
     const effSpeed = getEffectiveSpeedRange(acc, s.cfg.manualMin, s.cfg.manualMax);
-    const maxDurMin = activePreset ? (activePreset.id === "p_busy_fallback" ? 0 : Math.min(17, Number(activePreset.dur) || 17)) : 0;
+    const maxDurMin = activePreset ? (activePreset.id === s.cfg.fallbackId ? 0 : 14.5) : 0;
     return {
       accountId: acc.accountId,
       label: acc.label,
@@ -778,7 +841,7 @@
       pkType: activePreset ? (activePreset.pkType || activePreset.name) : "",
       presetDur: maxDurMin,
       maxPresetMinutes: maxDurMin,
-      fallbackPresetId: "p_busy_fallback",
+      fallbackPresetId: s.cfg.fallbackId||"",
       fallbackPresetName: "忙时模式 / 无人值守兜底",
       switchCooldownSec: 0,
       presetStages: activePreset ? (activePreset.stages || {}) : {},
@@ -795,16 +858,19 @@
       giftMaxLen:p.giftMaxLen,giftCustomLib:p.giftCustomLib,cap:p.rateCapPerMin,manualMin:p.globalR1,manualMax:p.globalR2,
       auto:cf.auto,manualOn:cf.manualOn,autoResume:cf.autoResume,target:cf.target,everyMin:cf.everyMin,everyMax:cf.everyMax,
       overtime:cf.overtime,manualLive:cf.manualLive,rotOn:cf.rotOn,tz:cf.tz,amS:cf.amS,amE:cf.amE,pmS:cf.pmS,pmE:cf.pmE,
-      scope:cf.scope,plan:cf.plan,presets:src.presets,cats:src.cats,curCat:src.cur,groupOrder:src.groupOrder,mode:src.mode,
+      scope:cf.scope,plan:cf.plan,presets:src.presets,preGroups:src.preGroups,curPreGroup:src.curPreGroup,fallbackId:cf.fallbackId||"",deletedPresetIds:src.deletedPresetIds||[],deletedPreGroups:src.deletedPreGroups||[],giftSettings:src.giftSettings,scriptSettings:src.scriptSettings,cats:src.cats,curCat:src.cur,groupOrder:src.groupOrder,mode:src.mode,
       extraPhrases:src.extraPhrases};
   }
   async function sendCloudCommand(acc,payload){
     const act=String(payload.act||"sync_config");
     const cmd={type:"console_action",action:act};
     if(payload.autoFallback)cmd.autoFallback=true;
+    if(payload.scopeIntent||acc.scopeSelectionPending&&["start","run","sync_config","config"].includes(act))cmd.scopeIntent=true;
+    if(act==="fallback_set")cmd.fallbackId=acc.cfg.fallbackId||"";
+    if(act==="preset_delete")cmd.presetId=payload.presetId;
     if(act==="preset"||((act==="start"||act==="run")&&acc.presetSelectPending))cmd.allowPreset=true;
     if(act==="cancel_preset")cmd.allowPreset=false;
-    if(["start","run","preset","sync_config","config","gift_thanks_toggle"].includes(act))cmd.config=consoleConfig(acc);
+    if(["start","run","preset","sync_config","config","gift_thanks_toggle","scope_select","fallback_set"].includes(act))cmd.config=consoleConfig(acc);
     if(act==="send_mode")cmd.mode=payload.mode||acc.sendMode;
     if(act==="gift_thanks_toggle")cmd.enabled=!!payload.enabled;
     if(act==="preset"){cmd.presetId=payload.presetId;cmd.name=payload.name;}
@@ -815,14 +881,14 @@
     if(act==="speed"){const r=getEffectiveSpeedRange(acc,payload.r1,payload.r2);cmd.r1=r.r1;cmd.r2=r.r2;}
     log("[下发 -> "+acc.accountId+"] "+act);
     const ret=await deliver(acc,cmd);
-    if(cmd.allowPreset){acc.presetSelectPending=false;saveState();}
+    if(cmd.allowPreset||cmd.scopeIntent||act==="scope_select"){acc.presetSelectPending=false;acc.scopeSelectionPending=false;saveState();}
     log("[云端受理 <- "+acc.accountId+"] "+act+" 已入队（"+ret.channel+"），等待设备回执","t-ok");
     return ret;
   }
   async function syncAccountToCloud(acc,src=null){
     const allowPreset=!!(acc.presetSelectPending||(src&&src.cfg?.scope?.type==="preset"));
-    const ret=await deliver(acc,{type:"console_action",action:"sync_config",config:consoleConfig(acc,src),allowPreset});
-    if(allowPreset){acc.presetSelectPending=false;saveState();}
+    const ret=await deliver(acc,{type:"console_action",action:"sync_config",config:consoleConfig(acc,src),allowPreset,scopeIntent:!!(acc.scopeSelectionPending||src)});
+    if(allowPreset||acc.scopeSelectionPending){acc.presetSelectPending=false;acc.scopeSelectionPending=false;saveState();}
     log("[配置同步 -> "+acc.accountId+"] 已入队（"+ret.channel+"），等待设备回执","t-ok");
     return ret;
   }
@@ -839,7 +905,7 @@
     const speed=acc.speedBeforePreset;
     if(speed){acc.cfg.auto=speed.auto;acc.cfg.manualOn=speed.on;acc.cfg.manualMin=speed.min;acc.cfg.manualMax=speed.max;if(acc.cats[speed.cur])acc.cur=speed.cur;}
     if(remote&&remote.scope&&remote.scope.type!=="preset"){
-      next.type=remote.scope.type;next.group=remote.scope.group||"";next.cats=(remote.scope.cats||[]).filter(n=>acc.cats[n]);
+      next.type=remote.scope.type;next.group=remote.scope.group||"";next.cats=(remote.scope.cats||[]).filter(n=>acc.cats[n]);next.presetIds=(remote.scope.presetIds||[]).filter(id=>acc.presets.some(p=>p.id===id));
       if(typeof remote.scope.auto==="boolean")acc.cfg.auto=remote.scope.auto;
       if(typeof remote.scope.manualOn==="boolean")acc.cfg.manualOn=remote.scope.manualOn;
       if(Array.isArray(remote.manual)&&remote.manual[0]>0){acc.cfg.manualMin=remote.manual[0];acc.cfg.manualMax=remote.manual[1]||remote.manual[0];}
@@ -965,6 +1031,11 @@
     const curPre = (acc.presets || []).find(p => p.id === acc.editPreId);
 
     let scopeCatsHtml = "";
+    if(acc.presets.length){
+      scopeCatsHtml+='<div class="tm-tip" style="margin:4px 0 2px;font-weight:bold">方案按钮</div>';
+      acc.presets.forEach(p=>{const n=mixedCatNames(acc,{presetIds:[p.id]}).reduce((sum,k)=>sum+acc.cats[k].phrases.length,0);
+        scopeCatsHtml+=`<label><input type="checkbox" data-scpreset="${esc(p.id)}" ${(acc.cfg.scope.presetIds||[]).includes(p.id)?"checked":""}> ${esc(p.name)}(${n})</label>`;});
+    }
     ["", ...acc.groupOrder].forEach(g => {
       const list = catNames.filter(n => (acc.cats[n].group || "") === g);
       if (!list.length) return;
@@ -1046,10 +1117,10 @@
       if (activePre.forbiddenCats && activePre.forbiddenCats.length) {
         lines.push(`<span style="color:#ffbe55"><b>【安全禁发护栏】</b>自动屏蔽：${esc(activePre.forbiddenCats.join("、"))}</span>`);
       }
-      const isFallback = activePre.id === "p_busy_fallback";
+      const isFallback = activePre.id === acc.cfg.fallbackId;
       const durTip = isFallback
         ? " · 持续运行（兜底模式）"
-        : ` · 最长运行 ${Math.min(17, Number(activePre.dur) || 17)} 分钟（到期自动切入「忙时模式 / 无人值守兜底」，无冷却可随时切其他方案）`;
+        : ` · 870秒后切入已设兜底（可随时手动切换）`;
       activePreHtml = `<div class="tm-box" style="margin-top:4px">当前生效方案：<b>${esc(activePre.name)}</b>（实际运行 <b>${effSpeedNow.r1}~${effSpeedNow.r2}</b> 条/分，1分上限 ${effSpeedNow.cap} 条${durTip}）${lines.length ? "\n" + lines.join("\n") : ""}</div>`;
     }
 
@@ -1108,13 +1179,15 @@
         </div>
 
         <details class="tm-sec" data-uikey="presetSec" ${acc.uiOpen.presetSec ? "open" : ""} style="border-top:none;padding-top:0">
-          <summary>方案按钮与同步状态（展开后保持展开，手动点此收起 · 非兜底方案最长17分钟自动切回兜底）</summary>
+          <summary>方案按钮与同步状态（展开后保持展开，手动点此收起 · 已配置兜底时870秒强制切换）</summary>
           <div class="tm-grps" id="tm-pbg">
             ${acc.preGroups.map(g => `<button class="tm-grp ${g === acc.curPreGroup ? "on" : ""}" data-pg="${esc(g)}">${esc(g)}</button>`).join("")}
           </div>
           <div class="tm-cats" id="tm-pbs">
             ${preInGrp.map(p => `<button class="tm-cat ${acc.cfg.scope && acc.cfg.scope.type === "preset" && acc.cfg.scope.preset === p.id ? "on" : ""}" data-runpre="${esc(p.id)}">${esc(p.name)}</button>`).join("") || `<span class="tm-tip">还没有方案，到下面「方案设置」里添加。</span>`}
           </div>
+          <div class="row" style="margin-top:4px">兜底方案 <select id="tm-fallback"><option value="">不启用兜底</option>${acc.presets.map(p=>`<option value="${esc(p.id)}" ${p.id===acc.cfg.fallbackId?"selected":""}>${esc(p.group+" / "+p.name)}</option>`).join("")}</select><button id="tm-fallback-save" class="go">保存并同步兜底</button></div>
+          <div class="tm-tip">870秒后自动切入所选兜底，直到手动切换；未设置则不强制。</div>
           <div class="row" style="margin-top:4px"><button id="tm-pcancel" class="warn">⏹ 取消方案</button><span class="tm-tip">再点一次高亮方案也可取消，恢复原控速范围与节奏。</span></div>
           ${activePreHtml}
         </details>
@@ -1157,7 +1230,7 @@
               <span style="${curPre.mode === "range" ? "" : "display:none"}">
                 <input type="number" id="tm-pr1" value="${curPre.r1 || 11}" min="0.5" step="1"> ~ <input type="number" id="tm-pr2" value="${curPre.r2 || 15}" min="0.5" step="1"> 条/分
               </span>
-              发送时长 <input type="number" id="tm-prdur" value="${curPre.id === "p_busy_fallback" ? "" : Math.min(17, Number(curPre.dur) || 17)}" min="1" max="17" step="1" ${curPre.id === "p_busy_fallback" ? "disabled" : ""}> 分钟（${curPre.id === "p_busy_fallback" ? "兜底模式持续运行" : "上限17分钟，到期自动切回兜底"}）
+              发送时长 <input type="number" id="tm-prdur" value="${curPre.id === acc.cfg.fallbackId ? "" : Math.min(17, Number(curPre.dur) || 17)}" min="1" max="17" step="1" ${curPre.id === acc.cfg.fallbackId ? "disabled" : ""}> 分钟（${curPre.id === acc.cfg.fallbackId ? "兜底模式持续运行" : "原方案时长设置保留；强制兜底计时固定870秒"}）
             </div>
             <div class="tm-sc" id="tm-prcats" style="margin-top:6px">${preCatsHtml}</div>
           </div>` : ""}
@@ -1228,6 +1301,7 @@
             <input type="file" id="tm-file" accept=".txt,.js" style="display:none" />
             <button class="go" id="tm-import">📂 导入短语库 (.txt / .js)</button>
             <button id="tm-export">导出全部短语库 (.txt)</button>
+            <button class="go" id="tm-pack-push">推送配置到云端</button><button class="warn" id="tm-pack-pull">从云端拉取覆盖</button>
           </div>
         </details>
       </div>
@@ -1270,7 +1344,7 @@
           <div class="tm-sc" id="tm-sccats" style="${acc.cfg.scope.type === "cats" ? "margin-top:6px" : "display:none"}">${scopeCatsHtml}</div>
           <div class="row" id="tm-scbtns" style="${acc.cfg.scope.type === "cats" ? "" : "display:none"}">
             <button id="tm-scall">全选</button>
-            <button id="tm-scnone">清空</button>
+            <button id="tm-scnone">清空</button><button class="go" id="tm-scapply">应用自选范围到设备</button>
           </div>
           <div class="tm-tip">控速范围只在"按目标自动控速"开启时生效：范围内的栏目轮流发送（空栏目会跳过）；选"当前栏目"和以前一样。</div>
 
@@ -1370,7 +1444,7 @@
       try {
         acc.enabled = true;
         const activePre = (acc.presets || []).find(p => acc.cfg.scope && acc.cfg.scope.type === "preset" && acc.cfg.scope.preset === p.id);
-        acc.presetStartedAt = (activePre && activePre.id !== "p_busy_fallback") ? Date.now() : 0;
+        acc.presetStartedAt = (activePre && activePre.id !== acc.cfg.fallbackId) ? Date.now() : 0;
         const effSpeed = getEffectiveSpeedRange(acc, acc.cfg.manualMin, acc.cfg.manualMax);
         saveState();
         await sendCloudCommand(acc, {
@@ -1378,7 +1452,7 @@
           sendMode: acc.sendMode,
           presetName: activePre ? activePre.name : "",
           presetId: activePre ? activePre.id : "",
-          dur: activePre ? (activePre.id === "p_busy_fallback" ? 0 : Math.min(17, Number(activePre.dur) || 17)) : 0,
+          dur: activePre ? (activePre.id === acc.cfg.fallbackId ? 0 : 14.5) : 0,
           scope: acc.cfg.scope,
           r1: effSpeed.r1,
           r2: effSpeed.r2
@@ -1443,7 +1517,11 @@
       b.onclick = () => { acc.curPreGroup = b.dataset.pg; saveState(); renderWorkspace(); };
     });
     $("tm-pcancel").onclick=()=>cancelConsolePreset(acc);
-    // 点击任意方案按钮：不需要冷却时间，随时允许立即切换运行；非兜底方案统一受最长17分钟保护约束
+    $("tm-fallback-save").onclick=async()=>{
+      acc.cfg.fallbackId=$("tm-fallback").value;saveState();renderWorkspace();
+      try{await sendCloudCommand(acc,{act:"fallback_set"});}catch(e){log("兜底设置同步失败："+e.message,"t-err");}
+    };
+    // 点击任意方案按钮：不需要冷却时间，随时允许立即切换运行；配置兜底后由设备870秒守护
     document.querySelectorAll("#tm-pbs button[data-runpre]").forEach(b => {
       b.onclick = async () => {
         const pre = (acc.presets || []).find(p => p.id === b.dataset.runpre);
@@ -1461,8 +1539,8 @@
           acc.cfg.manualMax = pre.r2 || pre.r1;
         }
         const effSpeed = getEffectiveSpeedRange(acc, acc.cfg.manualMin, acc.cfg.manualMax);
-        const maxDurMin = pre.id === "p_busy_fallback" ? 0 : Math.min(17, Number(pre.dur) || 17);
-        acc.presetStartedAt = pre.id === "p_busy_fallback" ? 0 : Date.now();
+        const maxDurMin = pre.id === acc.cfg.fallbackId ? 0 : 14.5;
+        acc.presetStartedAt = pre.id === acc.cfg.fallbackId ? 0 : Date.now();
         saveState(); renderWorkspace();
         try {
           await sendCloudCommand(acc, {
@@ -1474,14 +1552,14 @@
             presetId: pre.id,
             dur: maxDurMin,
             maxPresetMinutes: maxDurMin,
-            fallbackPresetId: "p_busy_fallback",
+            fallbackPresetId: acc.cfg.fallbackId||"",
             switchCooldownSec: 0,
             stages: pre.stages || {},
             forbiddenCats: pre.forbiddenCats || [],
             r1: effSpeed.r1,
             r2: effSpeed.r2
           });
-          const durMsg = maxDurMin > 0 ? `，最长${maxDurMin}分钟后自动切回兜底` : "，持续兜底运行";
+          const durMsg = maxDurMin > 0 ? (acc.cfg.fallbackId?"，870秒后自动切回兜底":"，未设置兜底") : "，持续兜底运行";
           log(`已切换至方案「${pre.name}」(${pre.group})，实际运行 ${effSpeed.r1}~${effSpeed.r2} 条/分${durMsg}`, "t-ok");
         } catch (e) { log(`切换方案同步失败：${e.message}`, "t-err"); }
       };
@@ -1491,11 +1569,13 @@
     $("tm-pgnew").onclick = () => {
       const n = (prompt("新大方案名称：") || "").trim();
       if (!n || acc.preGroups.includes(n)) return;
+      if((acc.deletedPreGroups||[]).includes(n))return alert("该大栏目已删除，请使用新名称，或通过完整配置覆盖恢复。");
       acc.preGroups.push(n); acc.curPreGroup = n; saveState(); renderWorkspace();
     };
     $("tm-pgren").onclick = () => {
       const g = acc.curPreGroup, n = (prompt("改名为：", g) || "").trim();
       if (!n || n === g) return;
+      if((acc.deletedPreGroups||[]).includes(n))return alert("该名称已删除，请使用新名称。");
       acc.preGroups = acc.preGroups.map(x => x === g ? n : x);
       acc.presets.forEach(p => { if (p.group === g) p.group = n; });
       acc.curPreGroup = n; saveState(); renderWorkspace();
@@ -1504,7 +1584,7 @@
       if (acc.preGroups.length <= 1) return alert("至少保留一个大方案");
       const g = acc.curPreGroup;
       acc.preGroups = acc.preGroups.filter(x => x !== g);
-      acc.presets = acc.presets.filter(p => p.group !== g);
+      acc.presets.filter(p=>p.group===g).map(p=>p.id).forEach(removeLocalPreset);
       acc.curPreGroup = acc.preGroups[0]; saveState(); renderWorkspace();
     };
     $("tm-prsel").onchange = () => { acc.editPreId = $("tm-prsel").value; saveState(); renderWorkspace(); };
@@ -1529,9 +1609,18 @@
       const n = (prompt("改名为：", cur.name) || "").trim();
       if (n) { cur.name = n; saveState(); renderWorkspace(); }
     };
-    $("tm-prdel").onclick = () => {
-      acc.presets = acc.presets.filter(p => p.id !== acc.editPreId);
-      saveState(); renderWorkspace();
+    function removeLocalPreset(id){
+      if(!id)return;
+      if(acc.cfg.scope.type==="preset"&&acc.cfg.scope.preset===id)restorePresetScope(acc);
+      acc.deletedPresetIds=Array.from(new Set([...(acc.deletedPresetIds||[]),id]));
+      acc.presets=acc.presets.filter(p=>p.id!==id);acc.cfg.scope.presetIds=(acc.cfg.scope.presetIds||[]).filter(v=>v!==id);
+      if(acc.cfg.fallbackId===id)acc.cfg.fallbackId="";
+      acc.cfg.plan.list.forEach(q=>q.segs.forEach(seg=>{if(seg.s===id)seg.s="";}));
+    }
+    $("tm-prdel").onclick = async () => {
+      const id=acc.editPreId,p=acc.presets.find(p=>p.id===id);if(!p||!confirm("删除方案「"+p.name+"」？"))return;
+      removeLocalPreset(id);saveState();renderWorkspace();
+      try{await sendCloudCommand(acc,{act:"preset_delete",presetId:id});}catch(e){log("方案删除同步失败："+e.message,"t-err");}
     };
     if ($("tm-prmode")) {
       $("tm-prmode").onchange = () => {
@@ -1543,7 +1632,7 @@
         if (cur) {
           cur.r1 = Number($("tm-pr1").value || 11);
           cur.r2 = Number($("tm-pr2").value || 15);
-          if (cur.id !== "p_busy_fallback") {
+          if (cur.id !== acc.cfg.fallbackId) {
             const rawDur = Number($("tm-prdur").value || 17);
             cur.dur = Math.max(1, Math.min(17, rawDur));
             $("tm-prdur").value = cur.dur;
@@ -1617,31 +1706,34 @@
       const v=$("tm-sctype").value;
       if(v==="preset"){rememberPresetScope(acc);acc.presetSelectPending=true;acc.cfg.scope.type=v;}
       else {if(acc.cfg.scope.type==="preset"){restorePresetScope(acc);acc.presetStartedAt=0;}acc.cfg.scope.type=v;acc.presetSelectPending=false;}
+      acc.scopeSelectionPending=true;if(v==="cats")acc.cfg.auto=true;
       saveState(); renderWorkspace();
     };
-    $("tm-scgrp").onchange = () => { acc.cfg.scope.group = $("tm-scgrp").value; saveState(); renderWorkspace(); };
-    $("tm-scpre").onchange = () => { acc.cfg.scope.preset = $("tm-scpre").value;acc.presetSelectPending=true; saveState(); renderWorkspace(); };
+    $("tm-scgrp").onchange = () => { acc.cfg.scope.group = $("tm-scgrp").value;acc.scopeSelectionPending=true; saveState(); renderWorkspace(); };
+    $("tm-scpre").onchange = () => { acc.cfg.scope.preset = $("tm-scpre").value;acc.scopeSelectionPending=true;acc.presetSelectPending=true; saveState(); renderWorkspace(); };
     // 只更新自选栏目的勾选状态及词池计数，不重建列表，保持滚动条与页面位置。
     const scopeList = $("tm-sccats");
     function saveScopeSelection() {
-      saveState();
+      acc.scopeSelectionPending=true;saveState();
       const poolCount = $("tm-scpool-count");
       if (poolCount) poolCount.textContent = String(getActivePhrases(acc).length);
     }
     scopeList.onchange = () => {
-      acc.cfg.scope.cats = Array.from(scopeList.querySelectorAll("input:checked")).map(x => x.dataset.sccat);
+      acc.cfg.scope.cats = Array.from(scopeList.querySelectorAll("input[data-sccat]:checked")).map(x => x.dataset.sccat);
+      acc.cfg.scope.presetIds=Array.from(scopeList.querySelectorAll("input[data-scpreset]:checked")).map(x=>x.dataset.scpreset);
       saveScopeSelection();
     };
     $("tm-scall").onclick = () => {
       acc.cfg.scope.cats = Object.keys(acc.cats);
-      scopeList.querySelectorAll("input[data-sccat]").forEach(x => { x.checked = true; });
+      acc.cfg.scope.presetIds=acc.presets.map(p=>p.id);scopeList.querySelectorAll("input[type=checkbox]").forEach(x => { x.checked = true; });
       saveScopeSelection();
     };
     $("tm-scnone").onclick = () => {
       acc.cfg.scope.cats = [];
-      scopeList.querySelectorAll("input[data-sccat]").forEach(x => { x.checked = false; });
+      acc.cfg.scope.presetIds=[];scopeList.querySelectorAll("input[type=checkbox]").forEach(x => { x.checked = false; });
       saveScopeSelection();
     };
+    $("tm-scapply").onclick=async()=>{acc.cfg.auto=true;saveState();try{await sendCloudCommand(acc,{act:"scope_select",scopeIntent:true});}catch(e){log("自选范围同步失败："+e.message,"t-err");}};
     $("tm-tz").onchange = () => { acc.cfg.tz = $("tm-tz").value; saveState(); };
     $("tm-amS").onchange = () => { acc.cfg.amS = $("tm-amS").value; saveState(); };
     $("tm-amE").onchange = () => { acc.cfg.amE = $("tm-amE").value; saveState(); };
@@ -1754,6 +1846,7 @@
       acc.cur = Object.keys(acc.cats)[0];
       saveState(); renderWorkspace();
     };
+    $("tm-pack-push").onclick=()=>configTransfer(acc,true);$("tm-pack-pull").onclick=()=>configTransfer(acc,false);
     $("tm-import").onclick = () => $("tm-file").click();
     $("tm-file").onchange = (e) => {
       const f = e.target.files && e.target.files[0];
@@ -1873,6 +1966,7 @@
       if(srcAcc.cfg.scope?.type==="preset")rememberPresetScope(targetAcc);
       targetAcc.cfg = JSON.parse(JSON.stringify(srcAcc.cfg));
       targetAcc.cats = JSON.parse(JSON.stringify(srcAcc.cats));
+      targetAcc.presets=JSON.parse(JSON.stringify(srcAcc.presets));targetAcc.preGroups=srcAcc.preGroups.slice();targetAcc.deletedPresetIds=[...(srcAcc.deletedPresetIds||[])];targetAcc.deletedPreGroups=[...(srcAcc.deletedPreGroups||[])];
       targetAcc.groupOrder = srcAcc.groupOrder.slice();
       targetAcc.sendMode = srcAcc.sendMode;
       targetAcc.rateCapPerMin = srcAcc.rateCapPerMin;
@@ -1892,66 +1986,12 @@
     saveState(); renderTopBar(); renderWorkspace();
   };
 
-  // 安全防失联守护：除「忙时模式 / 无人值守兜底」外，任何方案运行满 17 分钟自动切回「忙时模式 / 无人值守兜底」
-  async function checkPreset17MinAutoFallback() {
-    const now = Date.now();
-    for (let idx = 0; idx < app.accounts.length; idx++) {
-      const acc = app.accounts[idx];
-      if (!acc || !acc.enabled) continue;
-      if(acc.pendingPreset&&Date.now()-acc.pendingPreset.at<=720000)continue;
-      if(acc.pendingPreset){acc.pendingPreset=null;saveState();}
-      const sc = acc.cfg && acc.cfg.scope;
-      if (!sc || sc.type !== "preset" || !sc.preset || sc.preset === "p_busy_fallback") continue;
-      if (!acc.presetStartedAt) {
-        acc.presetStartedAt = now;
-        saveState();
-        continue;
-      }
-      const pre = (acc.presets || []).find(p => p.id === sc.preset);
-      const limitMin = pre ? Math.min(17, Number(pre.dur) || 17) : 17;
-      if (now - acc.presetStartedAt >= limitMin * 60 * 1000) {
-        const fallbackPre = (acc.presets || []).find(p => p.id === "p_busy_fallback");
-        const prevName = pre ? pre.name : sc.preset;
-        if(!fallbackPre){await cancelConsolePreset(acc);continue;}
-        acc.cfg.scope.preset = "p_busy_fallback";
-        acc.presetStartedAt = 0;
-        if (fallbackPre && fallbackPre.mode === "range") {
-          acc.cfg.manualOn = true;
-          acc.cfg.manualMin = fallbackPre.r1 || 11;
-          acc.cfg.manualMax = fallbackPre.r2 || 14;
-        }
-        const effSpeed = getEffectiveSpeedRange(acc, acc.cfg.manualMin, acc.cfg.manualMax);
-        saveState();
-        if (idx === app.activeTabIdx) renderWorkspace();
-        log(`[安全防失联护栏] [${acc.label}] 方案「${prevName}」已满 ${limitMin} 分钟，自动切入「忙时模式 / 无人值守兜底」（无需冷却可随时手动选其他方案）`, "t-warn");
-        try {
-          await sendCloudCommand(acc, {
-            act: "preset",
-            name: "忙时模式 / 无人值守兜底",
-            autoFallback:true,
-            pkType: "日常兜底",
-            presetId: "p_busy_fallback",
-            dur: 0,
-            maxPresetMinutes: 0,
-            switchCooldownSec: 0,
-            stages: fallbackPre ? (fallbackPre.stages || {}) : {},
-            forbiddenCats: fallbackPre ? (fallbackPre.forbiddenCats || []) : [],
-            r1: effSpeed.r1,
-            r2: effSpeed.r2
-          });
-        } catch (e) {
-          log(`[${acc.accountId}] 自动切回兜底同步失败：${e.message}`, "t-err");
-        }
-      }
-    }
-  }
-
   function normalizeRuntime(accountId,rt,channel){
     const d=rt.hybridStatus||rt;
     if(d.stats||d.ack||d.chan){
       return {accountId,updatedAt:Number(d.at)||Number(rt.updatedAt)||0,channel,
         sent1m:d.stats?.sent1m||0,sentTotal:d.stats?.total||0,status:d.running?"运行中":"已暂停",
-        lastText:d.ack?((d.ack.ok?"✔ ":"✘ ")+d.ack.msg):d.status||"",ack:d.ack,scope:d.scope,manual:d.manual,presetId:d.presetId,presetCancelled:d.presetCancelled,consoleOrder:d.consoleOrder||{}};
+        lastText:d.ack?((d.ack.ok?"✔ ":"✘ ")+d.ack.msg):d.status||"",ack:d.ack,scope:d.scope,manual:d.manual,presetId:d.presetId,presetCancelled:d.presetCancelled,fallbackId:d.fallbackId,fallbackSince:d.fallbackSince,deletedPresetIds:d.deletedPresetIds,deletedPreGroups:d.deletedPreGroups,consoleOrder:d.consoleOrder||{}};
     }
     return {...rt,accountId,channel,updatedAt:Number(rt.updatedAt||rt.ts)||0};
   }
@@ -1991,11 +2031,46 @@
           const pending=acc.pendingPreset;
           const confirmed=pending&&(r.ack?.id===pending.id||Number(r.consoleOrder?.[pending.sender+"_control"]||0)>=pending.order);
           if(confirmed||(pending&&Date.now()-pending.at>720000)){acc.pendingPreset=null;saveState();}
-          if(!acc.pendingPreset&&!acc.presetSelectPending&&r.scope&&Date.now()-r.updatedAt<330000){
+          if(!acc.pendingPreset&&!acc.presetSelectPending&&!acc.scopeSelectionPending&&r.scope&&Date.now()-r.updatedAt<330000){
+            if(typeof r.fallbackId==="string"&&r.fallbackId!==acc.cfg.fallbackId){acc.cfg.fallbackId=r.fallbackId;saveState();if(acc===getAcc())presetUIChanged=true;}
+            if(Array.isArray(r.deletedPreGroups)){
+              const groups=Array.from(new Set([...(acc.deletedPreGroups||[]),...r.deletedPreGroups]));
+              if(groups.length!==(acc.deletedPreGroups||[]).length||acc.preGroups.some(g=>groups.includes(g))||acc.presets.some(p=>groups.includes(p.group))){
+                const ids=acc.presets.filter(p=>groups.includes(p.group)).map(p=>p.id);
+                acc.deletedPreGroups=groups;acc.deletedPresetIds=Array.from(new Set([...(acc.deletedPresetIds||[]),...ids]));
+                if(acc.cfg.scope.type==="preset"&&ids.includes(acc.cfg.scope.preset))restorePresetScope(acc,r);
+                acc.presets=acc.presets.filter(p=>!ids.includes(p.id));acc.preGroups=acc.preGroups.filter(g=>!groups.includes(g));
+                if(!acc.preGroups.includes(acc.curPreGroup))acc.curPreGroup=acc.preGroups[0]||"";
+                if(ids.includes(acc.editPreId))acc.editPreId="";
+                acc.cfg.scope.presetIds=(acc.cfg.scope.presetIds||[]).filter(id=>!ids.includes(id));
+                if(ids.includes(acc.cfg.fallbackId))acc.cfg.fallbackId="";
+                acc.cfg.plan.list.forEach(q=>q.segs.forEach(seg=>{if(ids.includes(seg.s))seg.s="";}));
+                saveState();if(acc===getAcc())presetUIChanged=true;
+              }
+            }
+            if(Array.isArray(r.deletedPresetIds)){
+              const ids=Array.from(new Set([...(acc.deletedPresetIds||[]),...r.deletedPresetIds]));
+              if(ids.length!==(acc.deletedPresetIds||[]).length||acc.presets.some(p=>ids.includes(p.id))){
+                acc.deletedPresetIds=ids;acc.presets=acc.presets.filter(p=>!ids.includes(p.id));acc.cfg.scope.presetIds=(acc.cfg.scope.presetIds||[]).filter(id=>!ids.includes(id));
+                if(ids.includes(acc.cfg.fallbackId))acc.cfg.fallbackId="";
+                if(acc.cfg.scope.type==="preset"&&ids.includes(acc.cfg.scope.preset))restorePresetScope(acc,r);
+                saveState();if(acc===getAcc())presetUIChanged=true;
+              }
+            }
+            if(r.scope.type==="preset"&&r.presetId&&r.presetId===r.fallbackId&&acc.presets.some(p=>p.id===r.presetId)){
+              if(acc.cfg.scope.type!=="preset"||acc.cfg.scope.preset!==r.presetId){rememberPresetScope(acc);acc.cfg.scope={type:"preset",group:"",cats:[],preset:r.presetId,presetIds:[]};acc.cfg.auto=true;acc.cfg.manualOn=!!r.scope.manualOn;acc.cfg.plan.on=false;
+                if(r.manual?.[0]>0){acc.cfg.manualMin=r.manual[0];acc.cfg.manualMax=r.manual[1]||r.manual[0];}
+                saveState();if(acc===getAcc())presetUIChanged=true;}
+            }
+
+            if(r.scope.type==="cats"&&acc.cfg.scope.type!=="preset"){
+              const nc=(r.scope.cats||[]).filter(n=>acc.cats[n]),np=(r.scope.presetIds||[]).filter(id=>acc.presets.some(p=>p.id===id));
+              if(acc.cfg.scope.type!=="cats"||JSON.stringify(nc)!==JSON.stringify(acc.cfg.scope.cats||[])||JSON.stringify(np)!==JSON.stringify(acc.cfg.scope.presetIds||[])){acc.cfg.scope={type:"cats",group:"",cats:nc,preset:"",presetIds:np};saveState();if(acc===getAcc())presetUIChanged=true;}
+            }
             if(acc.cfg.scope?.type==="preset"&&r.scope.type!=="preset"&&(r.presetCancelled||confirmed||prev.scope?.type==="preset")){
               restorePresetScope(acc,r);saveState();if(acc===getAcc())presetUIChanged=true;
             }else if(acc.cfg.scope?.type==="preset"&&r.scope.type==="preset"&&r.presetId&&r.presetId!==acc.cfg.scope.preset&&acc.presets.some(p=>p.id===r.presetId)){
-              acc.cfg.scope.preset=r.presetId;acc.presetStartedAt=r.presetId==="p_busy_fallback"?0:Date.now();
+              acc.cfg.scope.preset=r.presetId;acc.presetStartedAt=r.presetId===acc.cfg.fallbackId?0:Date.now();
               if(r.manual?.[0]>0){acc.cfg.manualMin=r.manual[0];acc.cfg.manualMax=r.manual[1]||r.manual[0];}
               saveState();if(acc===getAcc())presetUIChanged=true;
             }
@@ -2024,9 +2099,7 @@
   renderTopBar();
   renderWorkspace();
   refreshOverview(true);
-  // 原17分钟守护仍每5秒本地检查；网络刷新独立节流。
-  let guardBusy=false;
-  setInterval(async()=>{if(guardBusy)return;guardBusy=true;try{await checkPreset17MinAutoFallback();}finally{guardBusy=false;}},5000);
+  // 870秒兜底由设备本地计时，控制台仅显示设备回执。
   setInterval(()=>{if($("auto-poll").checked&&!document.hidden)refreshOverview(true);},30000);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden&&$("auto-poll").checked)refreshOverview(true);});
 })();

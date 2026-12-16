@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>迪迪0011 多账号同页控评与同步控制台 v7.8.3</title>
+<title>迪迪0011 多账号同页控评与同步控制台 v7.8.4</title>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -262,7 +262,7 @@
     <input id="sync-key" type="password" style="width:130px" placeholder="无密钥可留空" />
     <button class="go" id="btn-refresh">立即拉取云端状态</button>
     <button id="btn-add-acc">+ 新增账号Tab</button>
-    <label><input type="checkbox" id="auto-poll" checked /> 每5秒刷新回执</label>
+    <label><input type="checkbox" id="auto-poll" checked /> 每15秒刷新回执（页面隐藏时自动暂停）</label>
     <span id="conn-badge" class="badge">未连接</span>
   </div>
 
@@ -280,12 +280,12 @@
       <button class="go" id="btn-batch-start">▶ 一键全开（批量启动）</button>
       <button class="main" id="btn-batch-stop">⏹ 一键全关（批量停止）</button>
       <button class="warn" id="btn-batch-real">🔥 批量切「真实发送」</button>
-      <button id="btn-batch-dry">🧪 批量切「仅填入测试」</button>
+      <button class="warn" id="btn-batch-dry">🧪 批量切「仅填入测试」</button>
       <button class="go" id="btn-batch-sync-plan">🔄 批量同步当前Tab的方案、控速范围与节奏到已选账号</button>
     </div>
     <div class="row">
       <button class="go" id="btn-batch-gift-on">🎁 批量开启「参与送礼感谢」</button>
-      <button id="btn-batch-gift-off">🚫 批量关闭「参与送礼感谢」</button>
+      <button class="warn" id="btn-batch-gift-off">🚫 批量关闭「参与送礼感谢」</button>
     </div>
   </div>
 
@@ -351,7 +351,7 @@
 这样的日子真的很幸福
 这样的直播间真的很难得
 每天抽空来看看就很满足
-这种陪伴的感觉真的很好
+这种陪伴的感觉真的很很好
 能在这里陪着真的很开心
 看你直播压力都没了呢
 一进来心情就变好了
@@ -767,7 +767,7 @@ PK进入白热化，大家都别走开，精彩马上来！！
 10+20+总榜  全体按迪迪说的补票，还有没有哥姐出手顶榜帮帮迪迪
 时间不多了再犹豫就来不及了，就是现在！哥姐在家的直接顶榜
 快快快，快占齐了，再来一位哥姐帮帮迪迪！
-很急很急！来一位哥姐帮迪迪带头，占榜会很快的！
+很急很急！来一位哥姐帮帮迪迪带头，占榜会很快的！
 不要观望，能出手的先帮迪迪把榜占齐！！
 比榜10+榜20+总榜‼️ 还缺人 ‼️ 还有没有哥姐帮忙顶一手的
 这把PK打的是 “榜10+榜20+总榜“，急需一位哥急带头占榜！还有没有哥姐在家！
@@ -780,7 +780,7 @@ PK进入白热化，大家都别走开，精彩马上来！！
 榜20  全体按迪迪说的补票，还有没有哥姐出手顶榜帮帮迪迪
 时间不多了再犹豫就来不及了，就是现在！哥姐在家的直接顶榜
 快快快，快占齐了，再来一位哥姐帮帮迪迪！
-很急很急！来一位哥姐帮迪迪带头，占榜会很快的！
+很急很急！来一位哥姐帮帮迪迪带头，占榜会很快的！
 不要观望，能出手的先帮迪迪把榜占齐！！
 比榜20‼️ 还缺人 ‼️ 还有没有哥姐帮忙顶一手的
 这把PK打的是 “榜20“，急需一位哥急带头占榜！还有没有哥姐在家！
@@ -793,7 +793,7 @@ PK进入白热化，大家都别走开，精彩马上来！！
 榜30  全体按迪迪说的补票，还有没有哥姐出手顶榜帮帮迪迪
 时间不多了再犹豫就来不及了，就是现在！哥姐在家的直接顶榜
 快快快，快占齐了，再来一位哥姐帮帮迪迪！
-很急很急！来一位哥姐帮迪迪带头，占榜会很快的！
+很急很急！来一位哥姐帮帮迪迪带头，占榜会很快的！
 不要观望，能出手的先帮迪迪把榜占齐！！
 比榜30‼️ 还缺人 ‼️ 还有没有哥姐帮忙顶一手的
 这把PK打的是 “榜30“，急需一位哥急带头占榜！还有没有哥姐在家！
@@ -806,7 +806,7 @@ PK进入白热化，大家都别走开，精彩马上来！！
 榜50  全体按迪迪说的补票，还有没有哥姐出手顶榜帮帮迪迪
 时间不多了再犹豫就来不及了，就是现在！哥姐在家的直接顶榜
 快快快，快占齐了，再来一位哥姐帮帮迪迪！
-很急很急！来一位哥姐帮迪迪带头，占榜会很快的！
+很急很急！来一位哥姐帮帮迪迪带头，占榜会很快的！
 不要观望，能出手的先帮迪迪把榜占齐！！
 比榜50‼️ 还缺人 ‼️ 还有没有哥姐帮忙顶一手的
 这把PK打的是 “榜50“，急需一位哥急带头占榜！还有没有哥姐在家！
@@ -819,7 +819,7 @@ PK进入白热化，大家都别走开，精彩马上来！！
 榜100  全体按迪迪说的补票，还有没有哥姐出手顶榜帮帮迪迪
 时间不多了再犹豫就来不及了，就是现在！哥姐在家的直接顶榜
 快快快，快占齐了，再来一位哥姐帮帮迪迪！
-很急很急！来一位哥姐帮迪迪带头，占榜会很快的！
+很急很急！来一位哥姐帮帮迪迪带头，占榜会很快的！
 不要观望，能出手的先帮迪迪把榜占齐！！
 比榜100‼️ 还缺人 ‼️ 还有没有哥姐帮忙顶一手的
 这把PK打的是 “榜100“，急需一位哥急带头占榜！还有没有哥姐在家！
@@ -832,7 +832,7 @@ PK进入白热化，大家都别走开，精彩马上来！！
 榜200  全体按迪迪说的补票，还有没有哥姐出手顶榜帮帮迪迪
 时间不多了再犹豫就来不及了，就是现在！哥姐在家的直接顶榜
 快快快，快占齐了，再来一位哥姐帮帮迪迪！
-很急很急！来一位哥姐帮迪迪带头，占榜会很快的！
+很急很急！来一位哥姐帮帮迪迪带头，占榜会很快的！
 不要观望，能出手的先帮迪迪把榜占齐！！
 比榜200‼️ 还缺人 ‼️ 还有没有哥姐帮忙顶一手的
 这把PK打的是 “榜200“，急需一位哥急带头占榜！还有没有哥姐在家！
@@ -1057,7 +1057,7 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
       mode: "range",
       r1: 15,
       r2: 20,
-      dur: 15,
+      dur: 17,
       cats: [item.cat, "PK刺激", "🚗缺榜", "✈️榜", "🚢榜", "🚀榜", "飞艇榜", "嘉年华榜", "无属性·感谢1", "关注"],
       stages: {
         pre: `${item.name}+@预定#相应礼物` + (item.id === "p_510z" ? "/@商务#广告/@商务#祝福视频/@商务#连小主" : ""),
@@ -1068,7 +1068,7 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
     })),
     {
       id: "p_100w", group: "PK场·打榜", name: "100W+榜",
-      pkType: "100W+榜", mode: "range", r1: 15, r2: 20, dur: 15,
+      pkType: "100W+榜", mode: "range", r1: 15, r2: 20, dur: 17,
       cats: ["10+100+总榜", "PK刺激", "无属性·感谢1", "关注"],
       stages: {
         start: "@打榜#10+100+总榜/@感谢#无属性·感谢/@关注#关注",
@@ -1078,7 +1078,7 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
     },
     {
       id: "p_10w", group: "PK场·打榜", name: "10W榜",
-      pkType: "10W榜", mode: "range", r1: 15, r2: 20, dur: 15,
+      pkType: "10W榜", mode: "range", r1: 15, r2: 20, dur: 17,
       cats: ["10W榜", "PK刺激", "无属性·感谢1", "关注"],
       stages: {
         start: "@打榜#10W榜/@感谢#无属性·感谢/@关注#关注",
@@ -1088,7 +1088,7 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
     },
     {
       id: "p_zongbang", group: "PK场·总榜", name: "总榜",
-      pkType: "总榜", mode: "range", r1: 15, r2: 20, dur: 15,
+      pkType: "总榜", mode: "range", r1: 15, r2: 20, dur: 17,
       cats: ["总榜", "领先", "落后", "守塔", "PK刺激", "无属性·感谢1", "关注"],
       forbiddenCats: ["510总", "1020总", "榜20", "榜30", "榜40", "榜50", "榜70", "榜80", "榜100", "榜200", "10+100+总榜", "10W榜"],
       stages: {
@@ -1105,7 +1105,7 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
       mode: "range",
       r1: 14,
       r2: 18,
-      dur: 15,
+      dur: 17,
       cats: [`更接近${w}万分赢`, "无属性·感谢1", "关注"],
       stages: {
         start: `@比分数#更接近${w}万分赢`,
@@ -1113,6 +1113,32 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
       }
     }))
   ];
+
+  // 规则辅助函数：
+  // 1) 任何非「忙时模式 / 无人值守兜底」方案最长运行 17 分钟，到期自动切回兜底且不设冷却时间
+  function normalizePresetRule(p) {
+    if (!p) return p;
+    if (p.id === "p_busy_fallback") {
+      p.dur = 0;
+    } else {
+      const d = Number(p.dur);
+      if (!d || d <= 0 || d > 17) p.dur = 17;
+    }
+    return p;
+  }
+
+  // 2) 严格钳制速度区间，无论如何不超过设置好的每分钟上限
+  function getEffectiveSpeedRange(acc, rawR1, rawR2) {
+    const cap = Math.max(1, Math.min(60, Number(acc.rateCapPerMin || (acc.cfg && acc.cfg.cap) || 15)));
+    let r1 = Number(rawR1);
+    let r2 = Number(rawR2);
+    if (!r1 || r1 <= 0) r1 = 11;
+    if (!r2 || r2 <= 0) r2 = 15;
+    if (r1 > cap) r1 = cap;
+    if (r2 > cap) r2 = cap;
+    if (r1 > r2) r1 = r2;
+    return { r1, r2, cap };
+  }
 
   function createDefaultAccountData(accountId, label) {
     const parsed = parseTxtLib(DEFAULT_LIB_TXT);
@@ -1136,22 +1162,34 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
       cats: parsed.cats,
       preGroups: ["PK场·打榜", "PK场·总榜", "PK场·比分数", "常规场"],
       curPreGroup: "PK场·打榜",
-      presets: JSON.parse(JSON.stringify(PK_SCHEME_RULES)),
+      presets: JSON.parse(JSON.stringify(PK_SCHEME_RULES)).map(normalizePresetRule),
       editPreId: "p_510z",
       batchPreScope: "all",
-      batchPreR1: 12,
-      batchPreR2: 18,
+      batchPreR1: 11,
+      batchPreR2: 15,
       batchCatScope: "all",
       batchCatMin: 3,
       batchCatMax: 6,
+      presetStartedAt: 0,
+      uiOpen: {
+        presetSec: false,
+        libSec: false,
+        presetCfgSec: false,
+        intervalSec: false,
+        detailSec: false,
+        groupMgrSec: false,
+        editSec: false,
+        targetSec: false,
+        planSec: false
+      },
       cfg: {
         target: 0,
         cap: 15,
         auto: true,
         autoResume: true,
         manualOn: true,
-        manualMin: 12,
-        manualMax: 18,
+        manualMin: 11,
+        manualMax: 15,
         everyMin: 5,
         everyMax: 10,
         overtime: true,
@@ -1167,7 +1205,7 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
           on: false,
           cur: 0,
           list: [
-            { name: "晚场标准安排", after: "stop", segs: [{ s: "p_busy_fallback", mode: "range", r1: 12, r2: 16, m: 15, end: false }, { s: "p_510z", mode: "range", r1: 15, r2: 20, m: 5, end: true }] }
+            { name: "晚场标准安排", after: "stop", segs: [{ s: "p_busy_fallback", mode: "range", r1: 11, r2: 15, m: 15, end: false }, { s: "p_510z", mode: "range", r1: 15, r2: 20, m: 5, end: true }] }
           ]
         }
       },
@@ -1230,6 +1268,19 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
           if (typeof a.giftSmallComboEnabled !== "boolean") a.giftSmallComboEnabled = true;
           if (!Number(a.giftMaxLen) || Number(a.giftMaxLen) < 12) a.giftMaxLen = 50;
           if (typeof a.giftCustomLib !== "string") a.giftCustomLib = "";
+          if (!Array.isArray(a.preGroups) || !a.preGroups.length) a.preGroups = ["PK场·打榜", "PK场·总榜", "PK场·比分数", "常规场"];
+          if (!Array.isArray(a.presets) || !a.presets.length) a.presets = JSON.parse(JSON.stringify(PK_SCHEME_RULES));
+          a.presets = a.presets.map(normalizePresetRule);
+          if (!a.uiOpen || typeof a.uiOpen !== "object") {
+            a.uiOpen = {
+              presetSec: false, libSec: false, presetCfgSec: false,
+              intervalSec: false, detailSec: false, groupMgrSec: false,
+              editSec: false, targetSec: false, planSec: false
+            };
+          }
+          // 第一次打开网页时折叠面板默认保持收起状态
+          Object.keys(a.uiOpen).forEach(k => { a.uiOpen[k] = false; });
+          if (!Number(a.presetStartedAt)) a.presetStartedAt = 0;
           return a;
         });
       }
@@ -1284,28 +1335,35 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
   function buildFullConfigPayload(acc, srcAcc = null) {
     const s = srcAcc || acc;
     const phrases = getActivePhrases(s);
-    const activePreset = (s.presets || []).find(p => p.id === (s.cfg.scope && s.cfg.scope.preset)) || null;
+    const rawPreset = (s.presets || []).find(p => p.id === (s.cfg.scope && s.cfg.scope.preset)) || null;
+    const activePreset = rawPreset ? normalizePresetRule(Object.assign({}, rawPreset)) : null;
+    const effSpeed = getEffectiveSpeedRange(acc, s.cfg.manualMin, s.cfg.manualMax);
+    const maxDurMin = activePreset ? (activePreset.id === "p_busy_fallback" ? 0 : Math.min(17, Number(activePreset.dur) || 17)) : 0;
     return {
       accountId: acc.accountId,
       label: acc.label,
       enabled: acc.enabled,
       running: acc.enabled,
       sendMode: acc.sendMode,
-      rateCapPerMin: acc.rateCapPerMin,
+      rateCapPerMin: effSpeed.cap,
       giftThanksEnabled: acc.giftThanksEnabled !== false,
       giftSmallComboEnabled: acc.giftSmallComboEnabled !== false,
       giftMaxLen: Math.max(12, Math.min(100, Number(acc.giftMaxLen) || 50)),
       giftAtMode: "none",
       giftCustomLib: acc.giftCustomLib || "",
-      globalR1: s.cfg.manualMin,
-      globalR2: s.cfg.manualMax,
+      globalR1: effSpeed.r1,
+      globalR2: effSpeed.r2,
       auto: s.cfg.auto,
       manualOn: s.cfg.manualOn,
       scope: s.cfg.scope,
       presetName: activePreset ? activePreset.name : "",
       presetId: activePreset ? activePreset.id : "",
       pkType: activePreset ? (activePreset.pkType || activePreset.name) : "",
-      presetDur: activePreset ? (activePreset.dur || 0) : 0,
+      presetDur: maxDurMin,
+      maxPresetMinutes: maxDurMin,
+      fallbackPresetId: "p_busy_fallback",
+      fallbackPresetName: "忙时模式 / 无人值守兜底",
+      switchCooldownSec: 0,
       presetStages: activePreset ? (activePreset.stages || {}) : {},
       forbiddenCats: activePreset ? (activePreset.forbiddenCats || []) : [],
       curCat: s.cur,
@@ -1334,21 +1392,27 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
     Object.keys(payload || {}).forEach(k => {
       if (k !== "payload" && k !== "lastCmd") cleanPayload[k] = payload[k];
     });
+    const effSpeed = getEffectiveSpeedRange(acc, cleanPayload.r1 !== undefined ? cleanPayload.r1 : acc.cfg.manualMin, cleanPayload.r2 !== undefined ? cleanPayload.r2 : acc.cfg.manualMax);
+    if (cleanPayload.r1 !== undefined) cleanPayload.r1 = effSpeed.r1;
+    if (cleanPayload.r2 !== undefined) cleanPayload.r2 = effSpeed.r2;
     const body = Object.assign({
       accountId: acc.accountId,
       ts: Date.now(),
       sendMode: acc.sendMode,
+      rateCapPerMin: effSpeed.cap,
       giftThanksEnabled: acc.giftThanksEnabled !== false,
       giftSmallComboEnabled: acc.giftSmallComboEnabled !== false,
       giftMaxLen: Math.max(12, Math.min(100, Number(acc.giftMaxLen) || 50)),
       giftAtMode: "none",
       giftCustomLib: acc.giftCustomLib || "",
-      globalR1: acc.cfg.manualMin,
-      globalR2: acc.cfg.manualMax,
+      globalR1: effSpeed.r1,
+      globalR2: effSpeed.r2,
+      fallbackPresetId: "p_busy_fallback",
+      switchCooldownSec: 0,
       phrases: getActivePhrases(acc)
     }, cleanPayload);
 
-    log(`[下发 -> ${acc.accountId}] act=${body.act || "sync"} mode=${body.sendMode} 速度=${body.globalR1}~${body.globalR2} 词数=${(body.phrases || []).length}`);
+    log(`[下发 -> ${acc.accountId}] act=${body.act || "sync"} mode=${body.sendMode} 实际速度=${body.globalR1}~${body.globalR2}(上限${effSpeed.cap}) 词数=${(body.phrases || []).length}`);
     try {
       const resp = await apiReq("/api/command", "POST", body);
       log(`[云端受理 <- ${acc.accountId}] ${body.act || "sync"} 指令已写入队列`, "t-ok");
@@ -1394,7 +1458,7 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
       name: cfgPayload.presetName,
       ts: Date.now()
     });
-    log(`[配置同步 -> ${acc.accountId}] 同步方案/速度(${cfgPayload.globalR1}~${cfgPayload.globalR2})与发词池(${cfgPayload.phrases.length}条)...`);
+    log(`[配置同步 -> ${acc.accountId}] 同步方案/实际速度(${cfgPayload.globalR1}~${cfgPayload.globalR2}，上限${cfgPayload.rateCapPerMin})与发词池(${cfgPayload.phrases.length}条)...`);
     await apiReq("/api/account/config", "POST", cfgPayload);
     log(`[配置同步完成 <- ${acc.accountId}] 云端配置已更新`, "t-ok");
   }
@@ -1406,7 +1470,7 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
     const chips = $("batch-acc-chips");
     chips.innerHTML = app.accounts.map((a, idx) => {
       const rt = app.runtimeMap[a.accountId] || {};
-      const alive = rt.updatedAt && (Date.now() - rt.updatedAt < 45000);
+      const alive = rt.updatedAt && (Date.now() - rt.updatedAt < 420000);
       return `<label class="acc-chk-chip">
         <input type="checkbox" data-bchk="${idx}" ${a.selected ? "checked" : ""} />
         <span class="dot ${alive ? "on" : ""}"></span>
@@ -1427,7 +1491,7 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
     const tabs = $("tabs-bar");
     tabs.innerHTML = app.accounts.map((a, idx) => {
       const rt = app.runtimeMap[a.accountId] || {};
-      const alive = rt.updatedAt && (Date.now() - rt.updatedAt < 45000);
+      const alive = rt.updatedAt && (Date.now() - rt.updatedAt < 420000);
       return `<button class="tab-btn ${idx === app.activeTabIdx ? "active" : ""}" data-tab="${idx}" title="双击标签或点右侧✏️可修改账号名称">
         <span class="dot ${alive ? "on" : ""}"></span>
         <span class="tab-label-txt" data-tabidx="${idx}">${esc(a.label)}</span>
@@ -1474,8 +1538,15 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
 
   function renderWorkspace() {
     const acc = getAcc();
+    if (!acc.uiOpen) {
+      acc.uiOpen = {
+        presetSec: false, libSec: false, presetCfgSec: false,
+        intervalSec: false, detailSec: false, groupMgrSec: false,
+        editSec: false, targetSec: false, planSec: false
+      };
+    }
     const rt = app.runtimeMap[acc.accountId] || {};
-    const alive = rt.updatedAt && (Date.now() - rt.updatedAt < 45000);
+    const alive = rt.updatedAt && (Date.now() - rt.updatedAt < 420000);
     const catNames = Object.keys(acc.cats);
     if (!acc.cats[acc.cur] && catNames.length) acc.cur = catNames[0];
 
@@ -1572,9 +1643,10 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
       : (curCatObj.phrases || []).join("\n");
 
     const activePre = (acc.presets || []).find(p => acc.cfg.scope && acc.cfg.scope.type === "preset" && acc.cfg.scope.preset === p.id);
+    const effSpeedNow = getEffectiveSpeedRange(acc, acc.cfg.manualMin, acc.cfg.manualMax);
     let activePreHtml = "";
-    if (activePre && activePre.stages) {
-      const st = activePre.stages;
+    if (activePre) {
+      const st = activePre.stages || {};
       const lines = [];
       if (st.pre) lines.push(`<b>【PK前】</b>${esc(st.pre)}`);
       if (st.start) lines.push(`<b>【PK开始/运行】</b>${esc(st.start)}`);
@@ -1583,7 +1655,11 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
       if (activePre.forbiddenCats && activePre.forbiddenCats.length) {
         lines.push(`<span style="color:#ffbe55"><b>【安全禁发护栏】</b>自动屏蔽：${esc(activePre.forbiddenCats.join("、"))}</span>`);
       }
-      activePreHtml = `<div class="tm-box" style="margin-top:4px">当前生效方案：<b>${esc(activePre.name)}</b>（${activePre.r1}~${activePre.r2}条/分${activePre.dur ? ` · 时长${activePre.dur}分钟` : " · 持续运行"}）\n${lines.join("\n")}</div>`;
+      const isFallback = activePre.id === "p_busy_fallback";
+      const durTip = isFallback
+        ? " · 持续运行（兜底模式）"
+        : ` · 最长运行 ${Math.min(17, Number(activePre.dur) || 17)} 分钟（到期自动切入「忙时模式 / 无人值守兜底」，无冷却可随时切其他方案）`;
+      activePreHtml = `<div class="tm-box" style="margin-top:4px">当前生效方案：<b>${esc(activePre.name)}</b>（实际运行 <b>${effSpeedNow.r1}~${effSpeedNow.r2}</b> 条/分，1分上限 ${effSpeedNow.cap} 条${durTip}）${lines.length ? "\n" + lines.join("\n") : ""}</div>`;
     }
 
     const ws = $("active-workspace");
@@ -1640,7 +1716,18 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
           </div>
         </div>
 
-        <details class="tm-sec" style="border-top:none;padding-top:0">
+        <details class="tm-sec" data-uikey="presetSec" ${acc.uiOpen.presetSec ? "open" : ""} style="border-top:none;padding-top:0">
+          <summary>方案按钮与同步状态（展开后保持展开，手动点此收起 · 非兜底方案最长17分钟自动切回兜底）</summary>
+          <div class="tm-grps" id="tm-pbg">
+            ${acc.preGroups.map(g => `<button class="tm-grp ${g === acc.curPreGroup ? "on" : ""}" data-pg="${esc(g)}">${esc(g)}</button>`).join("")}
+          </div>
+          <div class="tm-cats" id="tm-pbs">
+            ${preInGrp.map(p => `<button class="tm-cat ${acc.cfg.scope && acc.cfg.scope.type === "preset" && acc.cfg.scope.preset === p.id ? "on" : ""}" data-runpre="${esc(p.id)}">${esc(p.name)}</button>`).join("") || `<span class="tm-tip">还没有方案，到下面「方案设置」里添加。</span>`}
+          </div>
+          ${activePreHtml}
+        </details>
+
+        <details class="tm-sec" data-uikey="libSec" ${acc.uiOpen.libSec ? "open" : ""}>
           <summary>📚 短语库栏目（点这里收起 / 展开 · 共 ${acc.groupOrder.length} 大类 / ${catNames.length} 小类 / ${totalPhrases} 条）</summary>
           <div class="tm-grps" id="tm-groups">${grpHtml}</div>
           <div class="tm-cats" id="tm-cats">${catHtml}</div>
@@ -1653,18 +1740,7 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
           <label style="margin-left:8px"><input type="checkbox" id="tm-resume" ${acc.cfg.autoResume ? "checked" : ""}> 页面被刷新后自动恢复运行</label>
         </div>
 
-        <details class="tm-sec">
-          <summary>方案按钮（点一下就按它运行并同步到该账号）</summary>
-          <div class="tm-grps" id="tm-pbg">
-            ${acc.preGroups.map(g => `<button class="tm-grp ${g === acc.curPreGroup ? "on" : ""}" data-pg="${esc(g)}">${esc(g)}</button>`).join("")}
-          </div>
-          <div class="tm-cats" id="tm-pbs">
-            ${preInGrp.map(p => `<button class="tm-cat ${acc.cfg.scope && acc.cfg.scope.type === "preset" && acc.cfg.scope.preset === p.id ? "on" : ""}" data-runpre="${esc(p.id)}">${esc(p.name)}</button>`).join("") || `<span class="tm-tip">还没有方案，到下面「方案设置」里添加。</span>`}
-          </div>
-          ${activePreHtml}
-        </details>
-
-        <details class="tm-sec">
+        <details class="tm-sec" data-uikey="presetCfgSec" ${acc.uiOpen.presetCfgSec ? "open" : ""}>
           <summary>方案设置</summary>
           <div class="row">
             大方案 <select id="tm-pgsel">${acc.preGroups.map(g => `<option value="${esc(g)}" ${g === acc.curPreGroup ? "selected" : ""}>${esc(g)}</option>`).join("")}</select>
@@ -1687,9 +1763,9 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
                 <option value="target" ${curPre.mode === "target" ? "selected" : ""}>按目标控速</option>
               </select>
               <span style="${curPre.mode === "range" ? "" : "display:none"}">
-                <input type="number" id="tm-pr1" value="${curPre.r1 || 12}" min="0.5" step="1"> ~ <input type="number" id="tm-pr2" value="${curPre.r2 || 18}" min="0.5" step="1"> 条/分
+                <input type="number" id="tm-pr1" value="${curPre.r1 || 11}" min="0.5" step="1"> ~ <input type="number" id="tm-pr2" value="${curPre.r2 || 15}" min="0.5" step="1"> 条/分
               </span>
-              发送时长 <input type="number" id="tm-prdur" value="${curPre.dur || ""}" min="1" step="1"> 分钟（留空 = 一直到下播）
+              发送时长 <input type="number" id="tm-prdur" value="${curPre.id === "p_busy_fallback" ? "" : Math.min(17, Number(curPre.dur) || 17)}" min="1" max="17" step="1" ${curPre.id === "p_busy_fallback" ? "disabled" : ""}> 分钟（${curPre.id === "p_busy_fallback" ? "兜底模式持续运行" : "上限17分钟，到期自动切回兜底"}）
             </div>
             <div class="tm-sc" id="tm-prcats" style="margin-top:6px">${preCatsHtml}</div>
           </div>` : ""}
@@ -1700,7 +1776,7 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
           </div>
         </details>
 
-        <details class="tm-sec">
+        <details class="tm-sec" data-uikey="intervalSec" ${acc.uiOpen.intervalSec ? "open" : ""}>
           <summary>间隔设置</summary>
           <div class="row">
             当前栏目间隔 <input type="number" id="tm-min" value="${curCatObj.min}" min="2" step="0.1"> ~ <input type="number" id="tm-max" value="${curCatObj.max}" min="2" step="0.1"> 秒
@@ -1721,7 +1797,7 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
           </div>
         </details>
 
-        <details class="tm-sec">
+        <details class="tm-sec" data-uikey="detailSec" ${acc.uiOpen.detailSec ? "open" : ""}>
           <summary>栏目详情</summary>
           <div style="font-size:12px;color:#fc9;margin-bottom:6px">栏目「${esc(acc.cur)}」· 大栏目：${esc(curCatObj.group || "未分组")} · ${curCatObj.phrases.length} 条 · 间隔 ${curCatObj.min}~${curCatObj.max} 秒</div>
           <div class="row"><input type="text" id="tm-q" value="${esc(acc.searchQuery || "")}" style="width:100%" placeholder="在当前栏目里搜索短语"></div>
@@ -1732,7 +1808,7 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
           </details>
         </details>
 
-        <details class="tm-sec">
+        <details class="tm-sec" data-uikey="groupMgrSec" ${acc.uiOpen.groupMgrSec ? "open" : ""}>
           <summary>大栏目 / 栏目管理（含改名）</summary>
           <div class="row">
             <button id="tm-gadd">新建大栏目</button>
@@ -1746,7 +1822,7 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
           </div>
         </details>
 
-        <details class="tm-sec">
+        <details class="tm-sec" data-uikey="editSec" ${acc.uiOpen.editSec ? "open" : ""}>
           <summary>短语编辑 / 导入导出（支持 .txt / .js，导入时可选合并或覆盖）</summary>
           <textarea id="tm-edit" rows="6">${esc(editAreaValue)}</textarea>
           <div class="row" style="margin-top:6px">
@@ -1766,8 +1842,8 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
       </div>
 
       <div class="ws-col">
-        <details class="tm-sec" style="border-top:none;padding-top:0">
-          <summary>目标与速度</summary>
+        <details class="tm-sec" data-uikey="targetSec" ${acc.uiOpen.targetSec ? "open" : ""} style="border-top:none;padding-top:0">
+          <summary>目标与时段控制（默认 11~15 条/分 · 严格不超过每分钟上限）</summary>
           <div class="row">
             月目标 <input type="number" id="tm-target" value="${acc.cfg.target || ""}" min="0" step="100" style="width:80px"> 条
             每分钟上限 <input type="number" id="tm-cap" value="${acc.cfg.cap}" min="1" max="60"> 条
@@ -1812,10 +1888,10 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
             午场 <input type="text" id="tm-amS" value="${esc(acc.cfg.amS)}" style="width:65px"> ~ <input type="text" id="tm-amE" value="${esc(acc.cfg.amE)}" style="width:65px">
             晚场 <input type="text" id="tm-pmS" value="${esc(acc.cfg.pmS)}" style="width:65px"> ~ <input type="text" id="tm-pmE" value="${esc(acc.cfg.pmE)}" style="width:65px">
           </div>
-          <div class="tm-box" style="margin-top:6px">当前有效发词池：共 <b>${getActivePhrases(acc).length}</b> 条 · 速度区间 <b>${acc.cfg.manualMin}~${acc.cfg.manualMax}</b> 条/分 · 点击顶部「保存并同步到该号」即可下发到对应浏览器执行。</div>
+          <div class="tm-box" style="margin-top:6px">当前有效发词池：共 <b>${getActivePhrases(acc).length}</b> 条 · 设置速度 <b>${acc.cfg.manualMin}~${acc.cfg.manualMax}</b> 条/分 · <b>实际运行速度 ${effSpeedNow.r1}~${effSpeedNow.r2} 条/分</b>（严格受1分上限 ${effSpeedNow.cap} 条约束）。</div>
         </details>
 
-        <details class="tm-sec">
+        <details class="tm-sec" data-uikey="planSec" ${acc.uiOpen.planSec ? "open" : ""}>
           <summary>整场安排</summary>
           <div class="row"><label><input type="checkbox" id="tm-plon" ${acc.cfg.plan.on ? "checked" : ""}> 启用整场安排</label></div>
           <div class="row" style="margin-top:6px">
@@ -1826,7 +1902,7 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
           <div class="tm-sc" id="tm-plsegs" style="margin-top:6px">${segsHtml}</div>
           <div class="row">
             <button class="go" id="tm-pladd">＋添加一段</button>
-            <button id="tm-plrest">＋休息一段</button>
+            <button class="warn" id="tm-plrest">＋休息一段</button>
             跑完后 <select id="tm-plafter">
               <option value="stop" ${planCur.after === "stop" ? "selected" : ""}>自动停止</option>
               <option value="loop" ${planCur.after === "loop" ? "selected" : ""}>从头循环</option>
@@ -1841,6 +1917,15 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
   }
 
   function bindWorkspaceEvents(acc) {
+    // 记忆每个折叠栏目的展开/收起状态，保证展开后除非手动收起否则重绘也保持展开
+    document.querySelectorAll("details.tm-sec[data-uikey]").forEach(el => {
+      el.ontoggle = () => {
+        if (!acc.uiOpen) acc.uiOpen = {};
+        acc.uiOpen[el.dataset.uikey] = el.open;
+        saveState();
+      };
+    });
+
     $("w-acc-sel").onchange = () => { acc.selected = $("w-acc-sel").checked; saveState(); renderTopBar(); };
     $("w-acc-label").oninput = () => {
       acc.label = $("w-acc-label").value.trim() || acc.accountId;
@@ -1850,7 +1935,13 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
       if (headTitle) headTitle.textContent = acc.label;
     };
     $("w-acc-mode").onchange = () => { acc.sendMode = $("w-acc-mode").value; saveState(); };
-    $("w-acc-cap").onchange = () => { acc.rateCapPerMin = Number($("w-acc-cap").value || 18); saveState(); };
+    $("w-acc-cap").onchange = () => {
+      const v = Math.max(1, Math.min(60, Number($("w-acc-cap").value || 15)));
+      acc.rateCapPerMin = v;
+      acc.cfg.cap = v;
+      saveState();
+      renderWorkspace();
+    };
     $("w-acc-en").onchange = () => { acc.enabled = $("w-acc-en").checked; saveState(); };
     $("w-acc-gift").onchange = () => { acc.giftThanksEnabled = $("w-acc-gift").checked; saveState(); };
     if ($("w-acc-giftsmall")) {
@@ -1887,20 +1978,30 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
     };
     $("w-btn-start").onclick = $("tm-run").onclick = async () => {
       try {
+        acc.enabled = true;
+        const activePre = (acc.presets || []).find(p => acc.cfg.scope && acc.cfg.scope.type === "preset" && acc.cfg.scope.preset === p.id);
+        acc.presetStartedAt = (activePre && activePre.id !== "p_busy_fallback") ? Date.now() : 0;
+        const effSpeed = getEffectiveSpeedRange(acc, acc.cfg.manualMin, acc.cfg.manualMax);
+        saveState();
         await syncAccountToCloud(acc);
         await sendCloudCommand(acc, {
           act: "start",
           sendMode: acc.sendMode,
-          presetName: ((acc.presets || []).find(p => p.id === acc.cfg.scope.preset) || {}).name || "",
+          presetName: activePre ? activePre.name : "",
+          presetId: activePre ? activePre.id : "",
+          dur: activePre ? (activePre.id === "p_busy_fallback" ? 0 : Math.min(17, Number(activePre.dur) || 17)) : 0,
           scope: acc.cfg.scope,
-          r1: acc.cfg.manualMin,
-          r2: acc.cfg.manualMax
+          r1: effSpeed.r1,
+          r2: effSpeed.r2
         });
-        log(`已同步配置并向 [${acc.label}] 下发启动指令`, "t-ok");
+        log(`已同步配置并向 [${acc.label}] 下发启动指令（实际速度 ${effSpeed.r1}~${effSpeed.r2} 条/分）`, "t-ok");
       } catch (e) { log(`下发失败：${e.message}`, "t-err"); }
     };
     $("w-btn-stop").onclick = async () => {
       try {
+        acc.enabled = false;
+        acc.presetStartedAt = 0;
+        saveState();
         await sendCloudCommand(acc, { act: "stop" });
         log(`已向 [${acc.label}] 下发停止指令`, "t-ok");
       } catch (e) { log(`下发失败：${e.message}`, "t-err"); }
@@ -1953,10 +2054,13 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
     document.querySelectorAll("#tm-pbg button[data-pg]").forEach(b => {
       b.onclick = () => { acc.curPreGroup = b.dataset.pg; saveState(); renderWorkspace(); };
     });
+    // 点击任意方案按钮：不需要冷却时间，随时允许立即切换运行；非兜底方案统一受最长17分钟保护约束
     document.querySelectorAll("#tm-pbs button[data-runpre]").forEach(b => {
       b.onclick = async () => {
         const pre = (acc.presets || []).find(p => p.id === b.dataset.runpre);
         if (!pre) return;
+        normalizePresetRule(pre);
+        acc.enabled = true;
         acc.cfg.auto = true;
         acc.cfg.scope.type = "preset";
         acc.cfg.scope.preset = pre.id;
@@ -1965,6 +2069,9 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
           acc.cfg.manualMin = pre.r1;
           acc.cfg.manualMax = pre.r2 || pre.r1;
         }
+        const effSpeed = getEffectiveSpeedRange(acc, acc.cfg.manualMin, acc.cfg.manualMax);
+        const maxDurMin = pre.id === "p_busy_fallback" ? 0 : Math.min(17, Number(pre.dur) || 17);
+        acc.presetStartedAt = pre.id === "p_busy_fallback" ? 0 : Date.now();
         saveState(); renderWorkspace();
         try {
           await syncAccountToCloud(acc);
@@ -1973,14 +2080,18 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
             name: pre.name,
             pkType: pre.pkType || pre.name,
             presetId: pre.id,
-            dur: pre.dur || 0,
+            dur: maxDurMin,
+            maxPresetMinutes: maxDurMin,
+            fallbackPresetId: "p_busy_fallback",
+            switchCooldownSec: 0,
             stages: pre.stages || {},
             forbiddenCats: pre.forbiddenCats || [],
-            r1: acc.cfg.manualMin,
-            r2: acc.cfg.manualMax
+            r1: effSpeed.r1,
+            r2: effSpeed.r2
           });
           await sendCloudCommand(acc, { act: "start" });
-          log(`已切换至方案「${pre.name}」(${pre.group}) 并同步启动 [${acc.accountId}]`, "t-ok");
+          const durMsg = maxDurMin > 0 ? `，最长${maxDurMin}分钟后自动切回兜底` : "，持续兜底运行";
+          log(`已切换至方案「${pre.name}」(${pre.group})，实际运行 ${effSpeed.r1}~${effSpeed.r2} 条/分${durMsg}`, "t-ok");
         } catch (e) { log(`切换方案同步失败：${e.message}`, "t-err"); }
       };
     });
@@ -2010,14 +2121,14 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
       const n = (prompt("新小方案名称：") || "").trim();
       if (!n) return;
       const id = "p_" + Date.now();
-      acc.presets.push({ id, group: acc.curPreGroup, name: n, mode: "range", r1: 12, r2: 18, dur: 0, cats: [acc.cur] });
+      acc.presets.push({ id, group: acc.curPreGroup, name: n, mode: "range", r1: 11, r2: 15, dur: 17, cats: [acc.cur] });
       acc.editPreId = id; saveState(); renderWorkspace();
     };
     $("tm-prcopy").onclick = () => {
       const cur = acc.presets.find(p => p.id === acc.editPreId);
       if (!cur) return;
       const id = "p_" + Date.now();
-      acc.presets.push(Object.assign({}, cur, { id, name: cur.name + "2", cats: cur.cats.slice() }));
+      acc.presets.push(normalizePresetRule(Object.assign({}, cur, { id, name: cur.name + "2", cats: cur.cats.slice() })));
       acc.editPreId = id; saveState(); renderWorkspace();
     };
     $("tm-prren").onclick = () => {
@@ -2038,10 +2149,17 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
       $("tm-pr1").onchange = $("tm-pr2").onchange = $("tm-prdur").onchange = () => {
         const cur = acc.presets.find(p => p.id === acc.editPreId);
         if (cur) {
-          cur.r1 = Number($("tm-pr1").value || 12);
-          cur.r2 = Number($("tm-pr2").value || 18);
-          cur.dur = Number($("tm-prdur").value || 0);
+          cur.r1 = Number($("tm-pr1").value || 11);
+          cur.r2 = Number($("tm-pr2").value || 15);
+          if (cur.id !== "p_busy_fallback") {
+            const rawDur = Number($("tm-prdur").value || 17);
+            cur.dur = Math.max(1, Math.min(17, rawDur));
+            $("tm-prdur").value = cur.dur;
+          } else {
+            cur.dur = 0;
+          }
           saveState();
+          renderWorkspace();
         }
       };
       $("tm-prcats").onchange = () => {
@@ -2053,11 +2171,11 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
       };
     }
     $("tm-bpapply").onclick = () => {
-      const r1 = Number($("tm-bp1").value || 12), r2 = Number($("tm-bp2").value || 18);
+      const r1 = Number($("tm-bp1").value || 11), r2 = Number($("tm-bp2").value || 15);
       acc.batchPreR1 = r1; acc.batchPreR2 = r2;
       acc.presets.forEach(p => { if (p.mode === "range") { p.r1 = r1; p.r2 = r2; } });
       saveState(); renderWorkspace();
-      log(`已将所有区间方案速度批量设为 ${r1}~${r2} 条/分`, "t-ok");
+      log(`已将所有区间方案速度批量设为 ${r1}~${r2} 条/分（运行时严格不超过1分上限 ${acc.rateCapPerMin} 条）`, "t-ok");
     };
 
     $("tm-min").onchange = $("tm-max").onchange = () => {
@@ -2079,12 +2197,18 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
     };
 
     $("tm-target").onchange = () => { acc.cfg.target = Number($("tm-target").value || 0); saveState(); };
-    $("tm-cap").onchange = () => { acc.cfg.cap = Number($("tm-cap").value || 15); saveState(); };
+    $("tm-cap").onchange = () => {
+      const v = Math.max(1, Math.min(60, Number($("tm-cap").value || 15)));
+      acc.cfg.cap = v;
+      acc.rateCapPerMin = v;
+      saveState();
+      renderWorkspace();
+    };
     $("tm-auto").onchange = () => { acc.cfg.auto = $("tm-auto").checked; saveState(); renderWorkspace(); };
     $("tm-manual").onchange = () => { acc.cfg.manualOn = $("tm-manual").checked; saveState(); };
     $("tm-mr1").onchange = $("tm-mr2").onchange = () => {
-      acc.cfg.manualMin = Number($("tm-mr1").value || 12);
-      acc.cfg.manualMax = Number($("tm-mr2").value || 18);
+      acc.cfg.manualMin = Number($("tm-mr1").value || 11);
+      acc.cfg.manualMax = Number($("tm-mr2").value || 15);
       saveState(); renderWorkspace();
     };
     $("tm-ev1").onchange = $("tm-ev2").onchange = () => {
@@ -2125,11 +2249,11 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
       acc.cfg.plan.cur = 0; saveState(); renderWorkspace();
     };
     $("tm-pladd").onclick = () => {
-      acc.cfg.plan.list[acc.cfg.plan.cur].segs.push({ s: "", mode: "range", r1: 12, r2: 18, m: 5, end: false });
+      acc.cfg.plan.list[acc.cfg.plan.cur].segs.push({ s: "", mode: "range", r1: 11, r2: 15, m: 5, end: false });
       saveState(); renderWorkspace();
     };
     $("tm-plrest").onclick = () => {
-      acc.cfg.plan.list[acc.cfg.plan.cur].segs.push({ s: "", mode: "rest", r1: 12, r2: 18, m: 5, end: false });
+      acc.cfg.plan.list[acc.cfg.plan.cur].segs.push({ s: "", mode: "rest", r1: 11, r2: 15, m: 5, end: false });
       saveState(); renderWorkspace();
     };
     $("tm-plafter").onchange = () => { acc.cfg.plan.list[acc.cfg.plan.cur].after = $("tm-plafter").value; saveState(); };
@@ -2145,8 +2269,8 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
       const chkEnd = row.querySelector(".sg-end");
       if (selS) selS.onchange = () => { sg.s = selS.value; saveState(); };
       if (selM) selM.onchange = () => { sg.mode = selM.value; saveState(); renderWorkspace(); };
-      if (inpR1) inpR1.onchange = () => { sg.r1 = Number(inpR1.value || 12); saveState(); };
-      if (inpR2) inpR2.onchange = () => { sg.r2 = Number(inpR2.value || 18); saveState(); };
+      if (inpR1) inpR1.onchange = () => { sg.r1 = Number(inpR1.value || 11); saveState(); };
+      if (inpR2) inpR2.onchange = () => { sg.r2 = Number(inpR2.value || 15); saveState(); };
       if (inpM) inpM.onchange = () => { sg.m = Number(inpM.value || 5); saveState(); };
       if (chkEnd) chkEnd.onchange = () => { sg.end = chkEnd.checked; saveState(); renderWorkspace(); };
     });
@@ -2309,6 +2433,7 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
   });
   $("btn-batch-stop").onclick = () => runBatch("一键全关", async (acc) => {
     acc.enabled = false;
+    acc.presetStartedAt = 0;
     await sendCloudCommand(acc, { act: "stop" });
   });
   $("btn-batch-real").onclick = () => runBatch("批量切真实发送", async (acc) => {
@@ -2327,6 +2452,7 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
       targetAcc.groupOrder = srcAcc.groupOrder.slice();
       targetAcc.sendMode = srcAcc.sendMode;
       targetAcc.rateCapPerMin = srcAcc.rateCapPerMin;
+      targetAcc.presetStartedAt = srcAcc.presetStartedAt || 0;
       targetAcc.giftThanksEnabled = srcAcc.giftThanksEnabled !== false;
       targetAcc.giftSmallComboEnabled = srcAcc.giftSmallComboEnabled !== false;
       targetAcc.giftMaxLen = Math.max(12, Math.min(100, Number(srcAcc.giftMaxLen) || 50));
@@ -2342,9 +2468,65 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
     saveState(); renderTopBar(); renderWorkspace();
   };
 
+  // 安全防失联守护：除「忙时模式 / 无人值守兜底」外，任何方案运行满 17 分钟自动切回「忙时模式 / 无人值守兜底」
+  async function checkPreset17MinAutoFallback() {
+    const now = Date.now();
+    for (let idx = 0; idx < app.accounts.length; idx++) {
+      const acc = app.accounts[idx];
+      if (!acc || !acc.enabled) continue;
+      const sc = acc.cfg && acc.cfg.scope;
+      if (!sc || sc.type !== "preset" || !sc.preset || sc.preset === "p_busy_fallback") continue;
+      if (!acc.presetStartedAt) {
+        acc.presetStartedAt = now;
+        saveState();
+        continue;
+      }
+      const pre = (acc.presets || []).find(p => p.id === sc.preset);
+      const limitMin = pre ? Math.min(17, Number(pre.dur) || 17) : 17;
+      if (now - acc.presetStartedAt >= limitMin * 60 * 1000) {
+        const fallbackPre = (acc.presets || []).find(p => p.id === "p_busy_fallback");
+        const prevName = pre ? pre.name : sc.preset;
+        acc.cfg.scope.preset = "p_busy_fallback";
+        acc.presetStartedAt = 0;
+        if (fallbackPre && fallbackPre.mode === "range") {
+          acc.cfg.manualOn = true;
+          acc.cfg.manualMin = fallbackPre.r1 || 11;
+          acc.cfg.manualMax = fallbackPre.r2 || 14;
+        }
+        const effSpeed = getEffectiveSpeedRange(acc, acc.cfg.manualMin, acc.cfg.manualMax);
+        saveState();
+        if (idx === app.activeTabIdx) renderWorkspace();
+        log(`[安全防失联护栏] [${acc.label}] 方案「${prevName}」已满 ${limitMin} 分钟，自动切入「忙时模式 / 无人值守兜底」（无需冷却可随时手动选其他方案）`, "t-warn");
+        try {
+          await syncAccountToCloud(acc);
+          await sendCloudCommand(acc, {
+            act: "preset",
+            name: "忙时模式 / 无人值守兜底",
+            pkType: "日常兜底",
+            presetId: "p_busy_fallback",
+            dur: 0,
+            maxPresetMinutes: 0,
+            switchCooldownSec: 0,
+            stages: fallbackPre ? (fallbackPre.stages || {}) : {},
+            forbiddenCats: fallbackPre ? (fallbackPre.forbiddenCats || []) : [],
+            r1: effSpeed.r1,
+            r2: effSpeed.r2
+          });
+        } catch (e) {
+          log(`[${acc.accountId}] 自动切回兜底同步失败：${e.message}`, "t-err");
+        }
+      }
+    }
+  }
+
+  let overviewBusy = false, overviewFails = 0, lastOverviewAt = 0;
   async function refreshOverview(silent = false) {
+    if (silent && overviewBusy) return;
+    overviewBusy = true;
+    lastOverviewAt = Date.now();
     try {
       const data = await apiReq("/api/overview", "GET");
+      overviewFails = 0;
       const list = Array.isArray(data.accounts) ? data.accounts : (Array.isArray(data) ? data : []);
       list.forEach(item => {
         if (!item) return;
@@ -2372,9 +2554,12 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
       }
       if (!silent) log("已拉取云端最新状态", "t-ok");
     } catch (err) {
+      overviewFails = Math.min(overviewFails + 1, 5);
       $("conn-badge").textContent = "连接异常";
       $("conn-badge").className = "badge";
       if (!silent) log(`拉取失败：${err.message}`, "t-err");
+    } finally {
+      overviewBusy = false;
     }
   }
 
@@ -2385,7 +2570,16 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
   renderTopBar();
   renderWorkspace();
   refreshOverview(true);
-  setInterval(() => { if ($("auto-poll").checked) refreshOverview(true); }, 5000);
+  setInterval(() => {
+    checkPreset17MinAutoFallback();
+    if ($("auto-poll").checked && !document.hidden) {
+      const gap = 15000 * Math.pow(2, overviewFails);
+      if (Date.now() - lastOverviewAt >= Math.min(gap, 240000)) refreshOverview(true);
+    }
+  }, 5000);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && $("auto-poll").checked && Date.now() - lastOverviewAt > 15000) refreshOverview(true);
+  });
 })();
 </script>
 </body>

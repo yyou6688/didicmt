@@ -1971,7 +1971,7 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
             午场 <input type="text" id="tm-amS" value="${esc(acc.cfg.amS)}" style="width:65px"> ~ <input type="text" id="tm-amE" value="${esc(acc.cfg.amE)}" style="width:65px">
             晚场 <input type="text" id="tm-pmS" value="${esc(acc.cfg.pmS)}" style="width:65px"> ~ <input type="text" id="tm-pmE" value="${esc(acc.cfg.pmE)}" style="width:65px">
           </div>
-          <div class="tm-box" style="margin-top:6px">当前有效发词池：共 <b>${getActivePhrases(acc).length}</b> 条 · 设置速度 <b>${acc.cfg.manualMin}~${acc.cfg.manualMax}</b> 条/分 · <b>实际运行速度 ${effSpeedNow.r1}~${effSpeedNow.r2} 条/分</b>（严格受1分上限 ${effSpeedNow.cap} 条约束）。</div>
+          <div class="tm-box" style="margin-top:6px">当前有效发词池：共 <b id="tm-scpool-count">${getActivePhrases(acc).length}</b> 条 · 设置速度 <b>${acc.cfg.manualMin}~${acc.cfg.manualMax}</b> 条/分 · <b>实际运行速度 ${effSpeedNow.r1}~${effSpeedNow.r2} 条/分</b>（严格受1分上限 ${effSpeedNow.cap} 条约束）。</div>
         </details>
 
         <details class="tm-sec" data-uikey="planSec" ${acc.uiOpen.planSec ? "open" : ""}>
@@ -2311,12 +2311,27 @@ PK有输有赢很正常，迪迪有你们托举就是最大的底气！下把一
     };
     $("tm-scgrp").onchange = () => { acc.cfg.scope.group = $("tm-scgrp").value; saveState(); renderWorkspace(); };
     $("tm-scpre").onchange = () => { acc.cfg.scope.preset = $("tm-scpre").value;acc.presetSelectPending=true; saveState(); renderWorkspace(); };
-    $("tm-sccats").onchange = () => {
-      acc.cfg.scope.cats = Array.from($("tm-sccats").querySelectorAll("input:checked")).map(x => x.dataset.sccat);
-      saveState(); renderWorkspace();
+    // 只更新自选栏目的勾选状态及词池计数，不重建列表，保持滚动条与页面位置。
+    const scopeList = $("tm-sccats");
+    function saveScopeSelection() {
+      saveState();
+      const poolCount = $("tm-scpool-count");
+      if (poolCount) poolCount.textContent = String(getActivePhrases(acc).length);
+    }
+    scopeList.onchange = () => {
+      acc.cfg.scope.cats = Array.from(scopeList.querySelectorAll("input:checked")).map(x => x.dataset.sccat);
+      saveScopeSelection();
     };
-    $("tm-scall").onclick = () => { acc.cfg.scope.cats = Object.keys(acc.cats); saveState(); renderWorkspace(); };
-    $("tm-scnone").onclick = () => { acc.cfg.scope.cats = []; saveState(); renderWorkspace(); };
+    $("tm-scall").onclick = () => {
+      acc.cfg.scope.cats = Object.keys(acc.cats);
+      scopeList.querySelectorAll("input[data-sccat]").forEach(x => { x.checked = true; });
+      saveScopeSelection();
+    };
+    $("tm-scnone").onclick = () => {
+      acc.cfg.scope.cats = [];
+      scopeList.querySelectorAll("input[data-sccat]").forEach(x => { x.checked = false; });
+      saveScopeSelection();
+    };
     $("tm-tz").onchange = () => { acc.cfg.tz = $("tm-tz").value; saveState(); };
     $("tm-amS").onchange = () => { acc.cfg.amS = $("tm-amS").value; saveState(); };
     $("tm-amE").onchange = () => { acc.cfg.amE = $("tm-amE").value; saveState(); };

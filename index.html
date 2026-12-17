@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>迪迪0011 多账号同页控评与同步控制台 v7.8.5</title>
+<title>迪迪0011 多账号同页控评与同步控制台 v7.9.1</title>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -305,6 +305,17 @@
     .tm-grps, .tm-cats { gap: 3px; }
     .tm-box { padding: 5px; }
   }
+  .data-scroll{max-height:440px;overflow:auto;margin-top:10px}
+  .data-table{width:100%;border-collapse:collapse;white-space:nowrap}
+  .data-table th,.data-table td{padding:8px 10px;border-bottom:1px solid #34394c;text-align:left}
+  .data-table th{position:sticky;top:0;background:#24283a;z-index:1}
+  .data-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}
+  .data-form input,.data-form select{width:100%;min-width:0}
+  .start-strip{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+  .start-strip button{font-size:15px;min-height:42px;flex:1}
+  .data-note{font-size:12px;color:#aebbd7;margin:6px 0}
+  #tm-run[hidden]{display:none!important}
+  @media(max-width:600px){.data-form{grid-template-columns:1fr 1fr}.data-table th,.data-table td{padding:6px}.start-strip button{min-width:120px}}
 </style>
 </head>
 <body>
@@ -344,8 +355,10 @@
     </div>
     <div id="batch-acc-chips" class="acc-check-list"></div>
     <div class="row">
-      <button class="go" id="btn-batch-start">▶ 一键全开（批量启动）</button>
-      <button class="main" id="btn-batch-stop">⏹ 一键全关（批量停止）</button>
+      <button class="go" id="btn-batch-start">▶ 开始已选账号</button>
+      <button class="main" id="btn-batch-stop">⏹ 停止已选账号</button>
+    </div>
+    <details style="margin-top:8px"><summary>更多批量设置</summary><div class="row" style="margin-top:8px">
       <button class="warn" id="btn-batch-real">🔥 批量切「真实发送」</button>
       <button class="warn" id="btn-batch-dry">🧪 批量切「仅填入测试」</button>
       <button class="go" id="btn-batch-sync-plan">🔄 批量同步当前Tab的方案、控速范围与节奏到已选账号</button>
@@ -353,8 +366,47 @@
     <div class="row">
       <button class="go" id="btn-batch-gift-on">🎁 批量开启「参与送礼感谢」</button>
       <button class="warn" id="btn-batch-gift-off">🚫 批量关闭「参与送礼感谢」</button>
-    </div>
+    </div></details>
   </div>
+  <details class="panel" id="shared-consumer-panel">
+    <summary style="font-size:15px;font-weight:bold">大消档案 · 直播消费记录 / 性别管理</summary>
+    <div class="row" style="margin-top:10px">
+      <label>采集账号 <select id="obs-account"></select></label>
+      <label>直播日期 <input type="date" id="obs-date"></label>
+      <label>场次 <select id="obs-session"><option value="all">全天</option><option value="am">午场</option><option value="pm">晚场</option><option value="other">其他</option><option value="lifetime">本机累计</option></select></label>
+      <input id="obs-search" type="text" placeholder="搜索昵称 / 抖音号 / UID">
+      <label><input id="obs-big" type="checkbox"> 仅大消</label>
+      <label>大消阈值 <input id="obs-threshold" type="number" value="10000" min="1" style="width:95px"></label>
+      <button id="obs-refresh" class="go">刷新消费记录</button>
+    </div>
+    <div id="obs-status" class="data-note">等待脚本上传</div>
+    <div class="data-scroll"><table class="data-table"><thead><tr><th>消费者</th><th>抖音号 / UID</th><th>所选场次钻石</th><th>本机累计钻石</th><th>性别</th><th>操作</th></tr></thead><tbody id="obs-rows"></tbody></table></div>
+    <details id="shared-editor" style="margin-top:12px">
+      <summary>提前录入 / 编辑共享档案</summary>
+      <div class="data-form">
+        <label>抖音号<input id="shared-handle" type="text" maxlength="100"></label>
+        <label>昵称<input id="shared-name" type="text" maxlength="100"></label>
+        <label>真实UID（选填）<input id="shared-uid" type="text" maxlength="20" inputmode="numeric"></label>
+        <label>性别<select id="shared-gender"><option value="auto">自动（平台）</option><option value="male">男</option><option value="female">女</option><option value="unknown">不使用性别</option></select></label>
+      </div>
+      <div class="row" style="margin-top:8px"><label><input type="checkbox" id="shared-big" checked>手动标记大消</label><button class="go" id="shared-save-sync">保存并同步已选账号</button><button id="shared-save">仅保存</button><button id="shared-new">新增</button></div>
+      <div class="row" style="margin-top:8px"><button id="shared-cloud-read">从云端拉取共享档案</button><button id="shared-publish">发布共享档案</button><button id="shared-pull-selected">让已选账号拉取</button></div>
+      <div id="shared-status" class="data-note"></div>
+      <div id="shared-receipts" class="data-note"></div>
+      <div id="shared-list" class="data-scroll" style="max-height:220px"></div>
+    </details>
+    <div class="data-note">消费金额来自所选采集账号，不跨账号叠加同一直播间的重复观察。共享档案只同步昵称、抖音号、UID和手动设置。仅Worker主通道传输消费档案；不经Gist/ntfy。</div>
+  </details>
+  <details class="panel" id="daily-panel">
+    <summary style="font-size:15px;font-weight:bold">评论详细统计 · 按账号和日期</summary>
+    <div class="row" style="margin-top:10px">
+      <label>月份 <input type="month" id="daily-month"></label><label>账号 <select id="daily-account"></select></label>
+      <button id="daily-request">向已选账号请求上报</button><button id="daily-export">导出CSV</button>
+    </div>
+    <div id="daily-status" class="data-note"></div>
+    <div class="data-scroll"><table class="data-table"><thead><tr><th>日期</th><th>账号</th><th>实际提交/旧计数</th><th>午</th><th>晚</th><th>其他</th><th>感谢</th><th>速加</th><th>测试</th><th>口径</th></tr></thead><tbody id="daily-rows"></tbody></table></div>
+    <div class="data-note">日期沿用各设备的直播场次及其时区设置。旧版可能把测试计入历史；未上报不等于0。提交不等于最终公屏展示。</div>
+  </details>
 
   <details class="panel">
     <summary style="cursor:pointer;font-weight:bold;font-size:13px;color:#f1f5f9;user-select:none">控制台操作、远程指令下发与脚本执行回执日志</summary>
@@ -365,6 +417,7 @@
   </details>
 
   <div id="tabs-bar" class="tabs-bar"></div>
+  <div id="boot-status" style="padding:8px;color:#ffc98f">正在初始化账号工作区。如果一直空白，请用 Safari 打开实际控制台网页（不要使用文件预览）。</div>
   <div id="active-workspace" class="acc-workspace"></div>
 </div>
 
@@ -372,6 +425,11 @@
 (function () {
   const STORAGE_KEY = "douyin_multi_tabs_console_v7_8";
   const $ = (id) => document.getElementById(id);
+  function timeoutSignal(ms){
+    if(typeof AbortSignal!=="undefined"&&typeof AbortSignal.timeout==="function")return AbortSignal.timeout(ms);
+    if(typeof AbortController==="undefined")return undefined;
+    const ac=new AbortController();setTimeout(()=>ac.abort(),ms);return ac.signal;
+  }
 
   const DEFAULT_LIB_TXT = "";
 
@@ -434,6 +492,55 @@
     return { r1, r2, cap };
   }
 
+  const BIG_THANK_KEYS=['common','male','female','combo'];
+    function normalizeBigThanks(raw){
+      const src=raw&&typeof raw==='object'?raw:{},out={};
+      for(const k of BIG_THANK_KEYS){
+        const vals=Array.isArray(src[k])?src[k]:String(src[k]||'').split(/\r?\n/);
+        out[k]=Array.from(new Set(vals.filter(x=>typeof x==='string').map(x=>x.trim()).filter(x=>x&&x.length<=300))).slice(0,300);
+      }
+      return out;
+    }
+
+  function mergeBigThanks(a,b){
+    a=normalizeBigThanks(a);b=normalizeBigThanks(b);const out={};
+    for(const k of BIG_THANK_KEYS)out[k]=Array.from(new Set([...a[k],...b[k]])).slice(0,300);
+    return out;
+  }
+  function clone(v){return JSON.parse(JSON.stringify(v));}
+  // Copy scope references by group+name, not another account's preset ID.
+  // If any reference cannot resolve, retain target scope and report it.
+  function copyTargetTiming(src,dest){
+    const fields=['target','cap','auto','manualOn','manualMin','manualMax','everyMin','everyMax','overtime','manualLive','rotOn','tz','amS','amE','pmS','pmE'];
+    for(const k of fields)if(src.cfg[k]!==undefined)dest.cfg[k]=src.cfg[k];
+    dest.rateCapPerMin=src.rateCapPerMin;
+    const sc=clone(src.cfg.scope),missing=[];
+    const map=id=>{
+      if(!id)return '';
+      const p=src.presets.find(x=>x.id===id),q=p&&dest.presets.find(x=>x.group===p.group&&x.name===p.name);
+      if(!q)missing.push(p?p.group+'/'+p.name:id);
+      return q?q.id:'';
+    };
+    if(sc.type==='group'&&sc.group&&!dest.groupOrder.includes(sc.group))missing.push(sc.group);
+    if(sc.type==='cats')for(const k of sc.cats||[])if(!Object.prototype.hasOwnProperty.call(dest.cats,k))missing.push(k);
+    if(sc.type==='preset')sc.preset=map(sc.preset);
+    else sc.preset='';
+    sc.presetIds=(sc.presetIds||[]).map(map).filter(Boolean);
+    if(!missing.length){
+      dest.cfg.scope=sc;
+      dest.scopeBeforePreset=null;dest.speedBeforePreset=null;dest.presetStartedAt=0;
+      dest.scopeSelectionPending=true;dest.presetSelectPending=sc.type==='preset';
+    }
+    return missing;
+  }
+  function mergeConsoleLibrary(src,dest){
+    for(const g of src.groupOrder||[])if(!dest.groupOrder.includes(g))dest.groupOrder.push(g);
+    for(const [name,cat] of Object.entries(src.cats||{})){
+      if(['__proto__','prototype','constructor'].includes(name))continue;
+      if(!Object.prototype.hasOwnProperty.call(dest.cats,name))dest.cats[name]=clone(cat);
+      else dest.cats[name].phrases=Array.from(new Set([...(dest.cats[name].phrases||[]),...(cat.phrases||[])]));
+    }
+  }
   function createDefaultAccountData(accountId, label) {
     const parsed = parseTxtLib(DEFAULT_LIB_TXT);
     const catNames = Object.keys(parsed.cats);
@@ -473,7 +580,7 @@
         detailSec: false,
         groupMgrSec: false,
         editSec: false,
-        targetSec: false,
+        targetSec: true,
         planSec: false
       },
       cfg: {
@@ -584,7 +691,7 @@
             a.uiOpen = {
               presetSec: true, libSec: false, presetCfgSec: false,
               intervalSec: false, detailSec: false, groupMgrSec: false,
-              editSec: false, targetSec: false, planSec: false
+              editSec: false, targetSec: true, planSec: false
             };
           }
           if (!Number(a.presetStartedAt)) a.presetStartedAt = 0;
@@ -614,7 +721,7 @@
     if(Date.now()<workerUntil)throw Error("Worker 冷却中："+workerErr);
     let res, j;
     try{
-      res=await fetch(app.apiUrl+path,{method,cache:"no-store",headers:{"Content-Type":"application/json","X-Sync-Key":app.syncKey},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(12000)});
+      res=await fetch(app.apiUrl+path,{method,cache:"no-store",headers:{"Content-Type":"application/json","X-Sync-Key":app.syncKey},body:body?JSON.stringify(body):undefined,signal:timeoutSignal(12000)});
       j=await res.json();
       if(!res.ok||j.ok!==true)throw Error("HTTP "+res.status+" "+String(j.message||j.error||""));
       workerUntil=0;workerErr="";return j;
@@ -631,7 +738,7 @@
     const headers={Authorization:"Bearer "+app.gistToken,Accept:"application/vnd.github+json"};
     if(body)headers["Content-Type"]="application/json";
     if(conditional&&gistETag&&gistCache)headers["If-None-Match"]=gistETag;
-    const res=await fetch("https://api.github.com/gists/"+encodeURIComponent(app.gistId),{method,headers,body:body?JSON.stringify(body):undefined,cache:"no-store",signal:AbortSignal.timeout(15000)});
+    const res=await fetch("https://api.github.com/gists/"+encodeURIComponent(app.gistId),{method,headers,body:body?JSON.stringify(body):undefined,cache:"no-store",signal:timeoutSignal(15000)});
     if(res.status===304&&gistCache)return gistCache;
     if(!res.ok){if([401,403,429].includes(res.status))gistUntil=Date.now()+Math.max(300000,(Number(res.headers.get("Retry-After"))||0)*1000);throw Error("Gist HTTP "+res.status);}
     const j=await res.json();
@@ -640,7 +747,7 @@
   }
   async function fileText(f){
     if(!f)return "";
-    if(f.truncated&&f.raw_url){const r=await fetch(f.raw_url,{signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error("备用文件读取失败");return r.text();}
+    if(f.truncated&&f.raw_url){const r=await fetch(f.raw_url,{signal:timeoutSignal(15000)});if(!r.ok)throw Error("备用文件读取失败");return r.text();}
     return f.content||"";
   }
   async function readTopic(g,create){
@@ -663,7 +770,7 @@
       await gistReq("PATCH",{files});if(newTopic)topic=newTopic;queued=true;
     }catch(e){error=e.message;}
     if(topic&&new TextEncoder().encode(JSON.stringify(cmd)).length<3500){
-      try{const r=await fetch("https://ntfy.sh/"+encodeURIComponent(topic),{method:"POST",body:JSON.stringify(cmd),signal:AbortSignal.timeout(10000)});pushed=r.ok;}catch(e){}
+      try{const r=await fetch("https://ntfy.sh/"+encodeURIComponent(topic),{method:"POST",body:JSON.stringify(cmd),signal:timeoutSignal(10000)});pushed=r.ok;}catch(e){}
     }
     if(!queued&&!pushed)throw Error(error||"备用通道不可用");
     return {ok:true,channel:queued?(pushed?"Gist + ntfy":"Gist"):"ntfy"};
@@ -673,7 +780,7 @@
     if(b&&(!w||b.updatedAt>w.updatedAt)&&Date.now()-b.updatedAt<330000)return "backup";
     return "worker";
   }
-  const CONTROL_SENDER="c"+crypto.getRandomValues(new Uint32Array(2)).join("_");
+  const CONTROL_SENDER="c"+(typeof crypto!=="undefined"&&crypto.getRandomValues?crypto.getRandomValues(new Uint32Array(2)).join("_"):Date.now()+"_"+Math.floor(Math.random()*1e9));
   let controlOrder=0;
   const pendingDelivery=new Map();
   function trackDelivery(cmd,channel){
@@ -685,7 +792,7 @@
       const c=p.cmd, w=workerStates[c.toAccount], b=backupStates[c.toAccount];
       const states=[w,b].filter(Boolean);
       const ack=states.find(r=>r.ack?.id===id)?.ack;
-      const family=c.action==="quick_add"?"quick":"control";
+      const family=c.action==="quick_add"?"quick":["consumer_pull","stats_report"].includes(c.action)?"data":"control";
       if(ack){pendingDelivery.delete(id);continue;}
       if(states.some(r=>Number(r.consoleOrder?.[c.sender+"_"+family]||0)>c.order)){
         log("[回执 "+c.toAccount+"] 已处理更新指令，旧指令不再补发","t-warn");pendingDelivery.delete(id);continue;
@@ -747,7 +854,7 @@
     for(const k of ["auto","manualOn","autoResume","target","cap","manualMin","manualMax","everyMin","everyMax","overtime","manualLive","rotOn","tz","amS","amE","pmS","pmE","scope","plan","fallbackId"])if(c[k]!==undefined)acc.cfg[k]=c[k];
     acc.cfg.scope.presetIds=acc.cfg.scope.presetIds||[];acc.cfg.fallbackId=acc.cfg.fallbackId||"";
     if(c.sendMode)acc.sendMode=c.sendMode;if(c.cap)acc.rateCapPerMin=c.cap;
-    for(const k of ["giftThanksEnabled","giftSmallComboEnabled","giftMaxLen","giftCustomLib","giftSettings","scriptSettings","extraPhrases"])if(c[k]!==undefined)acc[k]=c[k];
+    for(const k of ["giftThanksEnabled","giftSmallComboEnabled","giftMaxLen","giftCustomLib","giftSettings","scriptSettings","extraPhrases","bigThanksLibrary"])if(c[k]!==undefined)acc[k]=c[k];
     acc.scopeBeforePreset=null;acc.speedBeforePreset=null;acc.pendingPreset=null;acc.scopeSelectionPending=true;saveState();renderWorkspace();
   }
   async function configCloud(slot,pack){
@@ -779,6 +886,24 @@
         if(confirm("是否同时覆盖该账号对应油猴设备的配置？")){const r=await deliver(acc,{type:"console_action",action:"overwrite_config",config:p.config,scopeIntent:true});log("覆盖指令已入队（"+r.channel+"），等待设备回执","t-ok");acc.scopeSelectionPending=false;saveState();}
       }
     }catch(e){log("配置包同步失败："+e.message,"t-err");}finally{configTransferBusy=false;}
+  }
+  function copyConsolePresets(src,dest){
+    let added=0,updated=0,conflicts=0;const missing=new Set();
+    for(const item of src.presets||[]){
+      const p=JSON.parse(JSON.stringify(item));
+      const same=dest.presets.find(x=>x.group===p.group&&x.name===p.name);
+      const idMatch=dest.presets.find(x=>x.id===p.id);
+      if(same){
+        const id=same.id;Object.assign(same,p,{id});updated++;
+        dest.deletedPresetIds=(dest.deletedPresetIds||[]).filter(x=>x!==id);
+      }else if(idMatch){conflicts++;continue;}
+      else{dest.presets.push(p);added++;dest.deletedPresetIds=(dest.deletedPresetIds||[]).filter(x=>x!==p.id);}
+      if(!dest.preGroups.includes(p.group))dest.preGroups.push(p.group);
+      dest.deletedPreGroups=(dest.deletedPreGroups||[]).filter(g=>g!==p.group);
+      for(const k of p.cats||[])if(!Object.prototype.hasOwnProperty.call(dest.cats,k))missing.add(k);
+    }
+    if(!dest.curPreGroup)dest.curPreGroup=dest.preGroups[0]||'';
+    return {added,updated,conflicts,missing:[...missing]};
   }
   function getAcc() {
     return app.accounts[app.activeTabIdx] || app.accounts[0];
@@ -859,7 +984,7 @@
       auto:cf.auto,manualOn:cf.manualOn,autoResume:cf.autoResume,target:cf.target,everyMin:cf.everyMin,everyMax:cf.everyMax,
       overtime:cf.overtime,manualLive:cf.manualLive,rotOn:cf.rotOn,tz:cf.tz,amS:cf.amS,amE:cf.amE,pmS:cf.pmS,pmE:cf.pmE,
       scope:cf.scope,plan:cf.plan,presets:src.presets,preGroups:src.preGroups,curPreGroup:src.curPreGroup,fallbackId:cf.fallbackId||"",deletedPresetIds:src.deletedPresetIds||[],deletedPreGroups:src.deletedPreGroups||[],giftSettings:src.giftSettings,scriptSettings:src.scriptSettings,cats:src.cats,curCat:src.cur,groupOrder:src.groupOrder,mode:src.mode,
-      extraPhrases:src.extraPhrases};
+      extraPhrases:src.extraPhrases,...(src.bigThanksLibrary!==undefined?{bigThanksLibrary:normalizeBigThanks(src.bigThanksLibrary)}:{})};
   }
   async function sendCloudCommand(acc,payload){
     const act=String(payload.act||"sync_config");
@@ -945,6 +1070,7 @@
       };
     });
 
+    if($('obs-account'))fillDataAccounts();
     const tabs = $("tabs-bar");
     tabs.innerHTML = app.accounts.map((a, idx) => {
       const rt = app.runtimeMap[a.accountId] || {};
@@ -999,7 +1125,7 @@
       acc.uiOpen = {
         presetSec: false, libSec: false, presetCfgSec: false,
         intervalSec: false, detailSec: false, groupMgrSec: false,
-        editSec: false, targetSec: false, planSec: false
+        editSec: false, targetSec: true, planSec: false
       };
     }
     const rt = app.runtimeMap[acc.accountId] || {};
@@ -1137,6 +1263,10 @@
             <span class="badge ${alive ? "ok" : ""}">${alive ? "执行端在线" : "待绑定/离线"}</span>
           </div>
 
+          <div class="start-strip">
+            <button class="main" id="w-btn-start">▶ ${acc.sendMode==="dry"?"开始仅填入测试":"开始评论（自动同步）"}</button>
+            <button id="w-btn-stop">⏹ 停止评论</button>
+          </div>
           <div class="row">
             <span>账号名字(可改):</span>
             <input type="text" id="w-acc-label" value="${esc(acc.label)}" placeholder="输入易记名字" style="width:135px;border-color:#e8a33c" />
@@ -1166,8 +1296,7 @@
 
           <div class="row">
             <button class="go" id="w-btn-sync">保存并同步到该号</button>
-            <button class="main" id="w-btn-start">▶ 启动</button>
-            <button id="w-btn-stop">⏹ 停止</button>
+
             <input type="text" id="w-quick-txt" placeholder="输入速加短语，立刻插队发给 ${esc(acc.accountId)}..." style="flex:1;min-width:150px" />
             <button class="main" id="w-btn-quick">下发速加</button>
           </div>
@@ -1178,6 +1307,15 @@
           </div>
         </div>
 
+        <details class="tm-sec" data-uikey="bigThanksSec" ${acc.uiOpen.bigThanksSec?"open":""}>
+          <summary>🎁 大消专属感谢短语库</summary>
+          <div class="tm-tip">一行一条，支持 {@用户}、{昵称}、{称呼}、{礼物}、{数量}；独立于普通短语库。未设置性别使用通用库，空库使用原感谢库。</div>
+          ${[['common','通用感谢'],['male','男性感谢'],['female','女性感谢'],['combo','连击感谢']].map(([k,label])=>`<label style="display:block;margin-top:6px">${label}<textarea id="big-thanks-${k}" rows="4" style="display:block;width:100%" placeholder="每行一条">${esc(normalizeBigThanks(acc.bigThanksLibrary)[k].join("\n"))}</textarea></label>`).join("")}
+          <div class="row"><button class="go" id="big-thanks-save">保存本账号短语库</button><button id="big-thanks-sync" class="go">同步本账号短语库到设备</button></div>
+          <div class="row"><button id="big-thanks-copy">复制到已选其他账号（合并）</button><button id="big-thanks-overwrite">复制到已选其他账号（覆盖）</button><button class="go" id="big-thanks-sync-selected">同步已选账号各自短语库到设备</button></div>
+          <div class="row"><input type="file" id="big-thanks-file" accept=".json,.txt" style="display:none"><button id="big-thanks-import">导入感谢库</button><button id="big-thanks-export">导出感谢库</button></div>
+          <div class="tm-tip">复制只改控制台；同步单独发送感谢库，不启动、停止或修改其他参数。等待设备执行回执。</div>
+        </details>
         <details class="tm-sec" data-uikey="presetSec" ${acc.uiOpen.presetSec ? "open" : ""} style="border-top:none;padding-top:0">
           <summary>方案按钮与同步状态（展开后保持展开，手动点此收起 · 已配置兜底时870秒强制切换）</summary>
           <div class="tm-grps" id="tm-pbg">
@@ -1189,6 +1327,7 @@
           <div class="row" style="margin-top:4px">兜底方案 <select id="tm-fallback"><option value="">不启用兜底</option>${acc.presets.map(p=>`<option value="${esc(p.id)}" ${p.id===acc.cfg.fallbackId?"selected":""}>${esc(p.group+" / "+p.name)}</option>`).join("")}</select><button id="tm-fallback-save" class="go">保存并同步兜底</button></div>
           <div class="tm-tip">870秒后自动切入所选兜底，直到手动切换；未设置则不强制。</div>
           <div class="row" style="margin-top:4px"><button id="tm-pcancel" class="warn">⏹ 取消方案</button><span class="tm-tip">再点一次高亮方案也可取消，恢复原控速范围与节奏。</span></div>
+          <div class="row"><button id="tm-copy-presets" class="go">复制本号方案到已选其他账号（仅控制台）</button></div>
           ${activePreHtml}
         </details>
 
@@ -1199,9 +1338,8 @@
         </details>
 
         <div class="row">
-          <button class="main" id="tm-run">开始</button>
-          <button id="tm-fill">仅填入(测试)</button>
-          <button id="tm-once">发一条(测试)</button>
+          <button class="main" id="tm-run">开始（同上方启动）</button>
+          <button id="tm-fill">仅填入(测试)</button><button id="tm-once">发一条(测试)</button>
           <label style="margin-left:8px"><input type="checkbox" id="tm-resume" ${acc.cfg.autoResume ? "checked" : ""}> 页面被刷新后自动恢复运行</label>
         </div>
 
@@ -1301,6 +1439,7 @@
             <input type="file" id="tm-file" accept=".txt,.js" style="display:none" />
             <button class="go" id="tm-import">📂 导入短语库 (.txt / .js)</button>
             <button id="tm-export">导出全部短语库 (.txt)</button>
+            <button id="tm-copy-library">复制普通短语库到已选其他账号（合并）</button>
             <button class="go" id="tm-pack-push">推送配置到云端</button><button class="warn" id="tm-pack-pull">从云端拉取覆盖</button>
           </div>
         </details>
@@ -1353,6 +1492,7 @@
             午场 <input type="text" id="tm-amS" value="${esc(acc.cfg.amS)}" style="width:65px"> ~ <input type="text" id="tm-amE" value="${esc(acc.cfg.amE)}" style="width:65px">
             晚场 <input type="text" id="tm-pmS" value="${esc(acc.cfg.pmS)}" style="width:65px"> ~ <input type="text" id="tm-pmE" value="${esc(acc.cfg.pmE)}" style="width:65px">
           </div>
+          <div class="row"><button class="go" id="tm-copy-target">复制本号目标与时段设置到已选其他账号（仅控制台）</button></div>
           <div class="tm-box" style="margin-top:6px">当前有效发词池：共 <b id="tm-scpool-count">${getActivePhrases(acc).length}</b> 条 · 设置速度 <b>${acc.cfg.manualMin}~${acc.cfg.manualMax}</b> 条/分 · <b>实际运行速度 ${effSpeedNow.r1}~${effSpeedNow.r2} 条/分</b>（严格受1分上限 ${effSpeedNow.cap} 条约束）。</div>
         </details>
 
@@ -1399,7 +1539,7 @@
       const headTitle = document.querySelector(".acc-top-head b");
       if (headTitle) headTitle.textContent = acc.label;
     };
-    $("w-acc-mode").onchange = () => { acc.sendMode = $("w-acc-mode").value; saveState(); };
+    $("w-acc-mode").onchange = () => { acc.sendMode = $("w-acc-mode").value; $("w-btn-start").textContent=acc.sendMode==="dry"?"▶ 开始仅填入测试":"▶ 开始评论（自动同步）";saveState(); };
     $("w-acc-cap").onchange = () => {
       const v = Math.max(1, Math.min(60, Number($("w-acc-cap").value || 15)));
       acc.rateCapPerMin = v;
@@ -1434,6 +1574,59 @@
       };
     }
 
+    function storeBigEditor(){
+      const raw={};for(const k of BIG_THANK_KEYS)raw[k]=$("big-thanks-"+k).value;
+      acc.bigThanksLibrary=normalizeBigThanks(raw);saveState();
+    }
+    for(const k of BIG_THANK_KEYS)$("big-thanks-"+k).oninput=storeBigEditor;
+    $("big-thanks-save").onclick=()=>{storeBigEditor();log("大消专属感谢库已保存（"+acc.label+"）","t-ok");};
+    async function sendBigLibrary(a){
+      if(a.bigThanksLibrary===undefined){log(a.label+" 尚未配置独立感谢库，未覆盖设备","t-warn");return;}
+      const r=await deliver(a,{type:"console_action",action:"big_thanks_library",library:normalizeBigThanks(a.bigThanksLibrary)});
+      log(a.label+" 感谢库指令已下发（"+r.channel+"），等待设备回执","t-ok");
+    }
+    $("big-thanks-sync").onclick=async()=>{storeBigEditor();try{await sendBigLibrary(acc);}catch(e){log(e.message,"t-err");}};
+    $("big-thanks-sync-selected").onclick=async()=>{storeBigEditor();for(const a of app.accounts.filter(x=>x.selected)){try{await sendBigLibrary(a);}catch(e){log(a.label+" "+e.message,"t-err");}}};
+    for(const [id,overwrite] of [['big-thanks-copy',false],['big-thanks-overwrite',true]])$(id).onclick=()=>{
+      storeBigEditor();const targets=app.accounts.filter(a=>a!==acc&&a.selected);
+      if(!targets.length)return alert("请先勾选其他账号");
+      if(!confirm((overwrite?"覆盖":"合并")+"到 "+targets.map(a=>a.label).join("、")+" 的大消感谢库？仅修改控制台。"))return;
+      for(const a of targets)a.bigThanksLibrary=overwrite?clone(acc.bigThanksLibrary):mergeBigThanks(a.bigThanksLibrary,acc.bigThanksLibrary);
+      saveState();log("大消感谢库已复制到 "+targets.length+" 个账号（仅控制台）","t-ok");
+    };
+    $("big-thanks-import").onclick=()=>$("big-thanks-file").click();
+    $("big-thanks-file").onchange=async e=>{
+      const f=e.target.files&&e.target.files[0];if(!f)return;
+      try{
+        const text=await f.text();let raw;
+        if(f.name.toLowerCase().endsWith(".json")){raw=JSON.parse(text);if(!raw||typeof raw!=="object"||!BIG_THANK_KEYS.some(k=>Array.isArray(raw[k])))throw Error("无效感谢库格式");}
+        else raw={common:text};
+        storeBigEditor();
+        if(confirm("确定覆盖四个栏目？取消则合并导入。"))acc.bigThanksLibrary=normalizeBigThanks(raw);
+        else acc.bigThanksLibrary=mergeBigThanks(acc.bigThanksLibrary,raw);
+        saveState();renderWorkspace();
+      }catch(e){alert("导入失败："+e.message);}
+    };
+    $("big-thanks-export").onclick=()=>{storeBigEditor();const url=URL.createObjectURL(new Blob([JSON.stringify(acc.bigThanksLibrary,null,2)],{type:"application/json;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="大消感谢库_"+acc.accountId+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+    $("tm-copy-target").onclick=()=>{
+      const targets=app.accounts.filter(a=>a!==acc&&a.selected);
+      if(!targets.length)return alert("请先勾选其他账号");
+      if(!confirm("复制本号目标、时段和控速范围到 "+targets.map(a=>a.label).join("、")+"？不下发设备。缺少方案或栏目时保留目标原控速范围。"))return;
+      const warnings=[];for(const a of targets){const m=copyTargetTiming(acc,a);if(m.length)warnings.push(a.label+" 缺少 "+m.join("、"));}
+      saveState();log("目标与时段设置已复制（仅控制台）","t-ok");if(warnings.length)alert(warnings.join("\n")+"\n请先复制缺少的方案/短语库，再复制控速范围。");
+    };
+    $("tm-copy-library").onclick=()=>{
+      const targets=app.accounts.filter(a=>a!==acc&&a.selected);if(!targets.length)return alert("请先勾选其他账号");
+      if(!confirm("合并普通短语库到所选其他账号？保留目标原有短语和间隔，不下发设备。"))return;
+      for(const a of targets)mergeConsoleLibrary(acc,a);saveState();log("普通短语库已合并（仅控制台）","t-ok");
+    };
+    $("tm-copy-presets").onclick=()=>{
+      const targets=app.accounts.filter(a=>a!==acc&&a.selected);
+      if(!targets.length)return alert("先勾选其他需要复制方案的账号");
+      if(!confirm("将 "+acc.label+" 的 "+acc.presets.length+" 个方案合并到 "+targets.map(a=>a.label).join("、")+"？同组同名方案更新；不改变短语库、兜底选择或设备运行，不下发任何指令。"))return;
+      const warnings=[];for(const t of targets){const r=copyConsolePresets(acc,t);log("[仅控制台 "+t.label+"] 新增 "+r.added+" / 更新 "+r.updated+" / 冲突跳过 "+r.conflicts+" / 缺少栏目 "+r.missing.join("、"),"t-ok");if(r.missing.length)warnings.push(t.label+" 缺少栏目："+r.missing.join("、"));}if(warnings.length)alert("方案已复制，但以下栏目需自行导入对应短语库：\n"+warnings.join("\n"));
+      saveState();renderWorkspace();renderTopBar();
+    };
     $("w-btn-sync").onclick = async () => {
       try {
         await syncAccountToCloud(acc);
@@ -1475,7 +1668,7 @@
       const sample = pool[Math.floor(Math.random() * pool.length)];
       try {
         acc.sendMode = "dry";
-        $("w-acc-mode").value = "dry";
+        $("w-acc-mode").value = "dry";$("w-btn-start").textContent="▶ 开始仅填入测试";
         saveState();
         await sendCloudCommand(acc, { act: "quick_add", text: sample, dryOnly: true });
         log(`已切换 [${acc.label}] 为「仅填入(测试)」并下发测试短语：${sample}`, "t-ok");
@@ -1986,11 +2179,190 @@
     saveState(); renderTopBar(); renderWorkspace();
   };
 
+  const DATA_SLOT='didi_shared_consumers_v1', SHARED_STORE='didi_console_shared_profiles_v1', DAILY_STORE='didi_console_daily_archive_v1';
+  function readDataStore(key,def){try{return JSON.parse(localStorage.getItem(key)||'null')||def;}catch(e){return def;}}
+  let sharedProfiles=readDataStore(SHARED_STORE,[]),dailyArchive=readDataStore(DAILY_STORE,{});
+  if(!Array.isArray(sharedProfiles))sharedProfiles=[];
+  if(!dailyArchive||Array.isArray(dailyArchive)||typeof dailyArchive!=='object')dailyArchive={};
+  let sharedEditing=-1,sharedBusy=false,obsBusy=false,obsCache=new Map(),obsError='',sharedPublishedRevision=Number(readDataStore('didi_console_shared_revision_v1',0))||0;
+  function saveDataStore(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){log('本地档案存储失败：'+e.message,'t-err');return false;}}
+  const validUid=v=>typeof v==='string'&&/^[1-9][0-9]{0,19}$/.test(v);
+  const normalHandle=v=>String(v||'').trim().replace(/^[@＠]/,'').trim();
+  function validSharedPack(p){return p?.schema==='didi-consumer-profiles-v1'&&Number.isSafeInteger(p.savedAt)&&Array.isArray(p.profiles)&&p.profiles.length<=500&&p.profiles.every(x=>x&&typeof x.uid==='string'&&(!x.uid||validUid(x.uid))&&typeof x.handle==='string'&&x.handle.length<=100&&typeof x.name==='string'&&x.name.length<=100&&(x.uid||x.handle.trim())&&['auto','male','female','unknown'].includes(x.gender)&&typeof x.manualBig==='boolean');}
+  async function dataReq(path,method='GET',body){
+    saveState();checkBindings();
+    if(!workerReady()||!/^https:\/\/[a-z0-9.-]+(?::[0-9]+)?$/i.test(app.apiUrl))throw Error('请配置Worker HTTPS与密钥');
+    const res=await fetch(app.apiUrl+path,{method,cache:'no-store',headers:{'Content-Type':'application/json','X-Sync-Key':app.syncKey},body:body===undefined?undefined:JSON.stringify(body),signal:timeoutSignal(15000)});
+    const j=await res.json();if(!res.ok||j.ok!==true)throw Error('档案接口 HTTP '+res.status);return j;
+  }
+  const dataPoll=slot=>'/api/poll?accountId='+encodeURIComponent(slot)+'&afterSeq=9007199254740991';
+  function mergeSharedRows(base,incoming){
+    const rows=base.map(x=>({...x}));
+    for(const x of incoming){
+      const h=normalHandle(x.handle).toLowerCase(),at=rows.findIndex(y=>x.uid&&y.uid===x.uid||h&&normalHandle(y.handle).toLowerCase()===h);
+      if(at<0){rows.push({...x});continue;}
+      const y=rows[at];if(x.uid&&y.uid&&x.uid!==y.uid)throw Error('抖音号对应不同真实UID，请人工核对');
+      const newer=(Number(x.modifiedAt)||0)>=(Number(y.modifiedAt)||0)?x:y,older=newer===x?y:x;
+      rows[at]={...older,...newer,uid:x.uid||y.uid,handle:newer.handle||older.handle};
+    }
+    if(rows.length>500)throw Error('共享手动档案最多500条，请整理后再发布');
+    return rows;
+  }
+  function editShared(x={},idx=-1){
+    sharedEditing=idx;$('shared-editor').open=true;
+    $('shared-handle').value=x.handle||'';$('shared-name').value=x.name||'';$('shared-uid').value=x.uid||'';
+    $('shared-uid').readOnly=!!x.uid;$('shared-gender').value=x.gender||'auto';$('shared-big').checked=x.manualBig!==false;
+    $('shared-status').textContent=idx>=0?'正在编辑共享档案':'新增或从采集档案建立共享设置';
+  }
+  function renderSharedList(){
+    const box=$('shared-list');box.innerHTML='';
+    for(const [i,p] of sharedProfiles.entries()){
+      const row=document.createElement('div');row.className='row';row.style.margin='4px 0';
+      const t=document.createElement('span');t.textContent=(p.name||p.handle||p.uid)+' · '+(p.handle||'无抖音号')+' · '+(p.uid||'待绑定UID')+' · '+genderLabel(p.gender)+(p.manualBig?' · 手动大消':'');
+      const b=document.createElement('button');b.textContent='编辑';b.onclick=()=>editShared(p,i);row.append(t,b);box.appendChild(row);
+    }
+    if(!sharedProfiles.length)box.textContent='没有共享手动档案';renderSharedReceipts();
+  }
+  function renderSharedReceipts(){
+    $('shared-receipts').textContent=app.accounts.map(a=>{
+      const m=app.runtimeMap[a.accountId]?.consumerShare;
+      return a.label+'：'+(m?.revision&&m.revision>=sharedPublishedRevision?'已拉取'+(m.result?.conflicts?'（冲突 '+m.result.conflicts+'）':''):'待拉取/未上报');
+    }).join(' | ');
+  }
+  function genderLabel(g){return ({auto:'自动',male:'男',female:'女',unknown:'不使用性别'})[g]||'自动';}
+  function saveSharedEditor(){
+    const x={uid:$('shared-uid').value.trim(),handle:normalHandle($('shared-handle').value),name:$('shared-name').value.trim(),gender:$('shared-gender').value,manualBig:$('shared-big').checked,modifiedAt:Date.now()};
+    if(!validSharedPack({schema:'didi-consumer-profiles-v1',savedAt:Date.now(),profiles:[x]}))throw Error('填入抖音号或真实UID，UID必须是数字字符串');
+    if(sharedEditing>=0&&sharedProfiles[sharedEditing]?.uid&&x.uid!==sharedProfiles[sharedEditing].uid)throw Error('不可修改已绑定UID');
+    const base=sharedProfiles.filter((_,i)=>i!==sharedEditing);
+    sharedProfiles=mergeSharedRows(base,[x]);if(!saveDataStore(SHARED_STORE,sharedProfiles))throw Error('本地保存失败');
+    const index=sharedProfiles.findIndex(y=>x.uid&&y.uid===x.uid||x.handle&&normalHandle(y.handle).toLowerCase()===x.handle.toLowerCase());editShared(sharedProfiles[index],index);renderSharedList();$('shared-status').textContent='已保存本机共享档案';
+  }
+  async function cloudShared(readOnly=false){
+    const j=await dataReq(dataPoll(DATA_SLOT)),p=j.config?.hybridConfigPackage;
+    if(p&&!validSharedPack(p))throw Error('共享云端包格式不符');
+    if(readOnly){
+      if(!p)throw Error('云端尚未发布共享档案');
+      sharedProfiles=mergeSharedRows(sharedProfiles,p.profiles);sharedPublishedRevision=p.savedAt;saveDataStore('didi_console_shared_revision_v1',sharedPublishedRevision);saveDataStore(SHARED_STORE,sharedProfiles);renderSharedList();return p.savedAt;
+    }
+    const rows=mergeSharedRows(p?.profiles||[],sharedProfiles),stamp=Math.max(Date.now(),(p?.savedAt||0)+1),pack={schema:'didi-consumer-profiles-v1',savedAt:stamp,profiles:rows};
+    if(!validSharedPack(pack))throw Error('共享档案格式错误');
+    await dataReq('/api/account/config','POST',{accountId:DATA_SLOT,hybridConfigPackage:pack});
+    // Read back to verify the actual existing Worker storage retained the package.
+    const check=await dataReq(dataPoll(DATA_SLOT));
+    if(check.config?.hybridConfigPackage?.savedAt!==stamp)throw Error('发布尚未读回确认，请稍后检查云端');
+    sharedProfiles=rows;sharedPublishedRevision=stamp;saveDataStore('didi_console_shared_revision_v1',stamp);saveDataStore(SHARED_STORE,sharedProfiles);renderSharedList();return stamp;
+  }
+  async function requestConsumerPull(){
+    const targets=app.accounts.filter(a=>a.selected);
+    if(!targets.length)throw Error('先勾选需要同步的账号');
+    for(const a of targets){try{await deliver(a,{type:'console_action',action:'consumer_pull'});}catch(e){log('['+a.label+'] 档案拉取指令失败：'+e.message,'t-err');}}
+    $('shared-status').textContent='拉取指令已尝试下发，等待各账号执行回执';
+  }
+  async function sharedAction(action){
+    if(sharedBusy)return;sharedBusy=true;
+    try{
+      if(action==='save'||action==='saveSync')saveSharedEditor();
+      if(action==='read'){await cloudShared(true);$('shared-status').textContent='从云端合并成功';}
+      if(action==='publish'||action==='saveSync'){await cloudShared(false);$('shared-status').textContent='共享档案已发布并读回确认';}
+      if(action==='pull'||action==='saveSync')await requestConsumerPull();
+    }catch(e){$('shared-status').textContent=e.message;log('共享档案：'+e.message,'t-err');}finally{sharedBusy=false;}
+  }
+  $('shared-new').onclick=()=>editShared();$('shared-save').onclick=()=>sharedAction('save');$('shared-save-sync').onclick=()=>sharedAction('saveSync');
+  $('shared-cloud-read').onclick=()=>sharedAction('read');$('shared-publish').onclick=()=>sharedAction('publish');$('shared-pull-selected').onclick=()=>sharedAction('pull');
+  function localDate(){const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+  $('obs-date').value=localDate();$('daily-month').value=localDate().slice(0,7);
+  function fillDataAccounts(){
+    for(const [id,all] of [['obs-account',false],['daily-account',true]]){
+      const el=$(id),old=el.value;
+      const opts=(all?'<option value="*">全部账号</option>':'')+app.accounts.map(a=>'<option value="'+esc(a.accountId)+'">'+esc(a.label)+' ('+esc(a.accountId)+')</option>').join('');
+      if(el.innerHTML!==opts){el.innerHTML=opts;if(Array.from(el.options).some(o=>o.value===old))el.value=old;}
+    }
+  }
+  function obsKey(aid,device,page){return JSON.stringify([aid,device,page]);}
+  async function refreshObservations(force=false){
+    if(obsBusy)return;obsBusy=true;
+    const aid=$('obs-account').value,r=workerStates[aid]||{},m=r.consumerObs;
+    try{
+      if(!m||!/^didi_obs_[0-9a-f]+_$/.test(m.prefix)||!m.pages||typeof m.pages!=='object'){obsError='该账号暂无Worker消费档案上报';return;}
+      const pages=Object.entries(m.pages).filter(([i,rev])=>/^\d{1,4}$/.test(i)&&Number.isSafeInteger(rev));
+      const needed=pages.filter(([i,v])=>force||obsCache.get(obsKey(aid,r.deviceId,i))?.savedAt<v||!obsCache.has(obsKey(aid,r.deviceId,i)));
+      // Limit requests per refresh, so browsing a large archive cannot block normal control.
+      for(const [i,rev] of needed.slice(0,8)){
+        const j=await dataReq(dataPoll(m.prefix+i)),p=j.config?.hybridConfigPackage;
+        if(p?.schema!=='didi-consumer-observation-v1'||p.accountId!==aid||p.deviceId!==r.deviceId||String(p.page)!==i||p.savedAt<rev||!Array.isArray(p.rows)||p.rows.length>200)throw Error('消费档案分片尚未一致或来源不符');
+        obsCache.set(obsKey(aid,r.deviceId,i),p);
+      }
+      obsError='';
+    }catch(e){obsError=e.message;}finally{obsBusy=false;renderObservations();}
+  }
+  function renderObservations(){
+    const aid=$('obs-account').value,r=workerStates[aid]||{},m=r.consumerObs,day=$('obs-date').value,session=$('obs-session').value,q=$('obs-search').value.trim().toLowerCase();
+    const all=[];
+    for(const [k,p] of obsCache)if(p.accountId===aid&&p.deviceId===r.deviceId)for(const x of p.rows){if(validUid(x.uid))all.push(x);}
+    const amount=x=>session==='lifetime'?Number(x.diamonds)||0:(x.sessions||[]).filter(a=>Array.isArray(a)&&String(a[0]).startsWith(day+'|')&&(session==='all'||String(a[0]).endsWith('|'+session))).reduce((sum,a)=>sum+(Number(a[1])||0),0);
+    const threshold=Math.max(1,Number($('obs-threshold').value)||10000),big=$('obs-big').checked;
+    const seenInSession=x=>Array.isArray(x.sessions)&&x.sessions.some(a=>Array.isArray(a)&&String(a[0]).startsWith(day+'|')&&(session==='all'||String(a[0]).endsWith('|'+session)));
+    const profiles=all.filter(x=>(session==='lifetime'||seenInSession(x)||q)&&(!big||x.manualBig||amount(x)>=threshold)&&(!q||[x.uid,x.name,x.handle,...sharedProfiles.filter(p=>p.uid===x.uid).flatMap(p=>[p.name,p.handle])].some(v=>String(v||'').toLowerCase().includes(q)))).sort((a,b)=>amount(b)-amount(a));
+    const body=$('obs-rows');body.innerHTML='';
+    for(const x of profiles.slice(0,500)){
+      const manual=sharedProfiles.find(p=>p.uid===x.uid);
+      const tr=document.createElement('tr');
+      for(const v of [manual?.name||x.name||'',(manual?.handle||x.handle||'—')+' / '+x.uid,amount(x).toLocaleString('zh-CN'),(Number(x.diamonds)||0).toLocaleString('zh-CN')+(x.incomplete?'（不完整）':''),genderLabel(manual?.gender||x.gender)+(x.platform&&x.gender==='auto'?' / 平台'+genderLabel(x.platform):'')]){const td=document.createElement('td');td.textContent=v;tr.appendChild(td);}
+      const td=document.createElement('td'),b=document.createElement('button');b.textContent='编辑/同步';b.onclick=()=>{const idx=sharedProfiles.findIndex(p=>p.uid===x.uid);editShared(idx>=0?sharedProfiles[idx]:{...x,manualBig:!!x.manualBig||amount(x)>=threshold},idx);$('shared-editor').scrollIntoView({block:'nearest'});};td.appendChild(b);tr.appendChild(td);body.appendChild(tr);
+    }
+    const expected=Object.keys(m?.pages||{}).length,received=Object.entries(m?.pages||{}).filter(([i,v])=>obsCache.get(obsKey(aid,r.deviceId,i))?.savedAt>=v).length;
+    $('obs-status').textContent=(obsError?obsError+' · ':'')+'分片更新 '+received+'/'+expected+' · 匹配 '+profiles.length+' 人'+(profiles.length>500?'（显示前500，其他请搜索）':'')+' · 待上传分片 '+(m?.pending??'未知')+(m?.at?' · 最近上报 '+new Date(m.at).toLocaleString():'')+(m?.error?' · '+m.error:'')+' · 场次明细从新版起算，最近31日；累计含原有已采集金额。';
+  }
+  $('obs-account').onchange=()=>{obsError='';renderObservations();refreshObservations();};
+  for(const id of ['obs-date','obs-session','obs-search','obs-big','obs-threshold'])$(id).addEventListener('input',renderObservations);
+  $('obs-refresh').onclick=()=>refreshObservations();
+  $('shared-consumer-panel').addEventListener('toggle',()=>{if($('shared-consumer-panel').open){fillDataAccounts();renderSharedList();renderObservations();refreshObservations();}});
+  function storeDaily(aid,r){
+    if(!Array.isArray(r.daily)||!r.deviceId||!Number.isFinite(r.updatedAt))return false;
+    const key=JSON.stringify([aid,r.deviceId]);
+    let a=dailyArchive[key];if(!a)a=dailyArchive[key]={accountId:aid,deviceId:r.deviceId,days:{},at:0};
+    if(r.updatedAt<a.at)return false;
+    let change=false;
+    for(const row of r.daily){
+      if(!Array.isArray(row)||row.length!==8||!/^\d{4}-\d{2}-\d{2}$/.test(row[0])||!row.slice(1).every(v=>Number.isSafeInteger(v)&&v>=0))continue;
+      const old=a.days[row[0]];
+      if(!old||JSON.stringify(old.row)!==JSON.stringify(row)){a.days[row[0]]={row:row.slice(),at:r.updatedAt,tz:r.tz||''};change=true;}
+    }
+    a.at=r.updatedAt;return change;
+  }
+  function dailyRows(){
+    const month=$('daily-month').value,aid=$('daily-account').value;
+    const rows=[];
+    for(const a of Object.values(dailyArchive)){
+      if(aid!=='*'&&a.accountId!==aid)continue;
+      for(const v of Object.values(a.days||{}))if(v.row[0].startsWith(month))rows.push({accountId:a.accountId,deviceId:a.deviceId,...v});
+    }
+    return rows.sort((a,b)=>b.row[0].localeCompare(a.row[0])||a.accountId.localeCompare(b.accountId));
+  }
+  function dailyCells(x){
+    const r=x.row, a=app.accounts.find(a=>a.accountId===x.accountId);
+    return [r[0],(a?.label||x.accountId)+' / '+x.deviceId,r[1]+r[2]+r[3],r[1],r[2],r[3],r[4],r[5],r[6],(r[7]?'历史混合':'提交')+' · '+(x.tz==='bj'?'北京时间':'设备本地时间')];
+  }
+  function renderDaily(){
+    const rows=dailyRows(),body=$('daily-rows');body.innerHTML='';
+    for(const x of rows){const tr=document.createElement('tr');for(const v of dailyCells(x)){const td=document.createElement('td');td.textContent=v;tr.appendChild(td);}body.appendChild(tr);}
+    const totals=new Map();for(const x of rows){const key=JSON.stringify([x.accountId,x.deviceId]);let v=totals.get(key);if(!v){v={name:(app.accounts.find(a=>a.accountId===x.accountId)?.label||x.accountId)+'/'+x.deviceId,n:0,sum:0,old:false};totals.set(key,v);}v.n++;v.sum+=x.row[1]+x.row[2]+x.row[3];v.old=v.old||!!x.row[7];}
+    $('daily-status').textContent=rows.length?'共 '+rows.length+' 条账号/日期记录。'+[...totals.values()].map(v=>v.name+'：'+v.sum+'条，'+v.n+'个记录日，日均 '+(v.sum/v.n).toFixed(1)+(v.old?'（含旧口径）':'')).join(' | ')+'；不同设备分别列示。':'暂无该月已上报记录';
+  }
+  $('daily-month').onchange=renderDaily;$('daily-account').onchange=renderDaily;
+  $('daily-panel').addEventListener('toggle',()=>{if($('daily-panel').open){fillDataAccounts();renderDaily();}});
+  $('daily-request').onclick=()=>runBatch('请求日期统计',a=>deliver(a,{type:'console_action',action:'stats_report'}));
+  $('daily-export').onclick=()=>{
+    const quote=v=>'"'+String(v).replace(/^[=+@-]/,"'$&").replace(/"/g,'""')+'"';
+    const list=[['日期','账号/设备','提交/旧计数','午','晚','其他','感谢','速加','测试','口径'],...dailyRows().map(dailyCells)];
+    const url=URL.createObjectURL(new Blob(['\uFEFF'+list.map(r=>r.map(quote).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='评论统计_'+$('daily-month').value+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  };
   function normalizeRuntime(accountId,rt,channel){
     const d=rt.hybridStatus||rt;
     if(d.stats||d.ack||d.chan){
       return {accountId,updatedAt:Number(d.at)||Number(rt.updatedAt)||0,channel,
-        sent1m:d.stats?.sent1m||0,sentTotal:d.stats?.total||0,status:d.running?"运行中":"已暂停",
+        sent1m:d.stats?.sent1m||0,sentTotal:d.stats?.total||0,status:d.running?"运行中":"已暂停",deviceId:d.id||'',daily:d.stats?.daily,tz:d.stats?.tz,consumerObs:d.consumerObs,consumerShare:d.consumerShare,
         lastText:d.ack?((d.ack.ok?"✔ ":"✘ ")+d.ack.msg):d.status||"",ack:d.ack,scope:d.scope,manual:d.manual,presetId:d.presetId,presetCancelled:d.presetCancelled,fallbackId:d.fallbackId,fallbackSince:d.fallbackSince,deletedPresetIds:d.deletedPresetIds,deletedPreGroups:d.deletedPreGroups,consoleOrder:d.consoleOrder||{}};
     }
     return {...rt,accountId,channel,updatedAt:Number(rt.updatedAt||rt.ts)||0};
@@ -2079,6 +2451,11 @@
         if(r.ack&&r.ack.t!==prev.ack?.t)log("[回执 "+id+"] "+(r.ack.ok?"✔ ":"✘ ")+r.ack.msg,r.ack.ok?"t-ok":"t-warn");
         if(!silent&&Array.isArray(r.syncLogs))r.syncLogs.slice(0,3).forEach(entry=>log("[回执 "+id+"] "+(typeof entry==="string"?entry:entry.text||JSON.stringify(entry)),"t-ok"));
       }
+      let dailyChanged=false;
+      for(const acc of app.accounts){for(const r of [workerStates[acc.accountId],backupStates[acc.accountId]].filter(Boolean)){if(storeDaily(acc.accountId,r))dailyChanged=true;}}
+      if(dailyChanged)saveDataStore(DAILY_STORE,dailyArchive);
+      if($('daily-panel').open)renderDaily();
+      if($('shared-consumer-panel').open){fillDataAccounts();renderSharedReceipts();refreshObservations();}
       await checkDelivery();
       $("conn-badge").textContent=healthy?"Worker 主通道正常":backupOK?"备用 Gist/ntfy":"连接异常 / 冷却中";
       $("conn-badge").className=healthy||backupOK?"badge ok":"badge";
@@ -2096,8 +2473,12 @@
   $("btn-clear-log").onclick = () => { $("console-log").innerHTML = ""; };
 
   loadState();
-  renderTopBar();
-  renderWorkspace();
+  try {
+    renderTopBar();
+    renderWorkspace();
+    $("boot-status").textContent="";$("boot-status").style.display="none";
+  } catch(e) { $("boot-status").textContent="工作区初始化出错："+e.message+"；请保留截图，不要清理缓存。"; }
+  try{fillDataAccounts();renderSharedList();renderDaily();}catch(e){log("新增统计模块初始化失败："+e.message,"t-err");}
   refreshOverview(true);
   // 870秒兜底由设备本地计时，控制台仅显示设备回执。
   setInterval(()=>{if($("auto-poll").checked&&!document.hidden)refreshOverview(true);},30000);

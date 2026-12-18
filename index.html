@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>迪迪0011 多账号同页控评与同步控制台 v7.9.7</title>
+<title>迪迪0011 多账号同页控评与同步控制台 v7.9.8</title>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -1175,7 +1175,7 @@
     if(acc.presets.length){
       scopeCatsHtml+='<div class="tm-tip" style="margin:4px 0 2px;font-weight:bold">方案按钮</div>';
       acc.presets.forEach(p=>{const n=mixedCatNames(acc,{presetIds:[p.id]}).reduce((sum,k)=>sum+acc.cats[k].phrases.length,0);
-        scopeCatsHtml+=`<label><input type="checkbox" data-scpreset="${esc(p.id)}" ${(acc.cfg.scope.presetIds||[]).includes(p.id)?"checked":""}> ${esc(p.name)}(${n})</label>`;});
+        scopeCatsHtml+=`<label><input type="checkbox" data-scpreset="${esc(p.id)}" ${(acc.cfg.scope.presetIds||[]).includes(p.id)?"checked":""}> <span data-scpreset-count>${esc(p.name)}(${n})</span></label>`;});
     }
     ["", ...acc.groupOrder].forEach(g => {
       const list = catNames.filter(n => (acc.cats[n].group || "") === g);
@@ -1266,6 +1266,13 @@
     }
 
     const ws = $("active-workspace");
+    // 同账号重绘时保留列表滚动；切换小方案不沿用其他方案的位置。
+    const sameAccount = ws.dataset.scrollAccount === String(acc.accountId);
+    const scrollBoxes = ["tm-prcats","tm-sccats"].map(id => {
+      const el = $(id);
+      const same = sameAccount && (id !== "tm-prcats" || ws.dataset.scrollPreset === String(acc.editPreId || ""));
+      return same && el ? {id,top:el.scrollTop,left:el.scrollLeft} : null;
+    }).filter(Boolean);
     ws.innerHTML = `
       <div class="ws-col">
         <div class="acc-top-card">
@@ -1534,6 +1541,12 @@
     `;
 
     bindWorkspaceEvents(acc);
+    ws.dataset.scrollAccount = String(acc.accountId);
+    ws.dataset.scrollPreset = String(acc.editPreId || "");
+    for (const saved of scrollBoxes) {
+      const el = $(saved.id);
+      if (el) { el.scrollTop = saved.top; el.scrollLeft = saved.left; }
+    }
   }
 
   function bindWorkspaceEvents(acc) {
@@ -1855,7 +1868,19 @@
         const cur = acc.presets.find(p => p.id === acc.editPreId);
         if (cur) {
           cur.cats = Array.from($("tm-prcats").querySelectorAll("input:checked")).map(x => x.dataset.prcat);
-          saveState(); renderWorkspace();
+          // 勾选原地保存，不替换正在操作的复选框、列表或工作区。
+          saveState();
+          const scopeBox = $("tm-sccats");
+          if (scopeBox) {
+            const count = mixedCatNames(acc,{presetIds:[cur.id]}).reduce((sum,k)=>sum+acc.cats[k].phrases.length,0);
+            for (const input of scopeBox.querySelectorAll("input[data-scpreset]")) {
+              if (input.dataset.scpreset !== cur.id) continue;
+              const label = input.closest("label"), text = label && label.querySelector("[data-scpreset-count]");
+              if (text) text.textContent = cur.name+"("+count+")";
+            }
+          }
+          const poolCount = $("tm-scpool-count");
+          if (poolCount) poolCount.textContent = String(getActivePhrases(acc).length);
         }
       };
     }

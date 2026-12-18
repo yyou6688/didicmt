@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>迪迪0011 多账号同页控评与同步控制台 v7.9.6</title>
+<title>迪迪0011 多账号同页控评与同步控制台 v7.9.7</title>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -370,8 +370,9 @@
   </div>
 <details class="panel" id="offline-panel">
  <summary style="font-weight:bold;font-size:15px">离线消费者管理 · 不依赖KV</summary>
- <p class="data-note">导入脚本导出的观察档案；分别查看每个账号的快照，不合并重复消费金额。平台性别为本机所收消息中的记录，并非实时主页查询；其他快照只供参考。新档案不会覆盖已有修改；草稿独立保存在当前浏览器（存储不可用时仅当前页暂存），完成后导出更新文件。不要将含用户信息的文件放在公开网盘。</p>
+ <p class="data-note">导入脚本导出的观察档案；分别查看每个账号的快照，不合并重复消费金额。平台性别为本机所收消息中的记录，并非实时主页查询；其他快照只供参考。导入的档案自动保存到当前浏览器的本机数据库，刷新后恢复。新档案不会覆盖已有修改；草稿独立保存，完成后导出更新文件。更换浏览器或清除网站数据前请保留原始文件和更新文件。不要将含用户信息的文件放在公开网盘。</p>
  <div class="row"><input type="file" id="off-source-file" accept=".json" multiple hidden><button class="go" id="off-source-add">导入本机消费档案</button><select id="off-source" aria-label="采集设备"></select><input type="file" id="off-update-file" accept=".json" hidden><button id="off-update-load">恢复未完成的修改文件</button><button id="off-draft-clear" class="danger">清空修改草稿</button><label><input type="checkbox" id="off-edited-only">仅已修改档案</label><span id="off-draft-status" role="status" class="data-note"></span></div>
+ <div class="row" style="margin-top:6px"><span id="off-source-storage" class="data-note" role="status" aria-live="polite">正在恢复本机档案…</span><button id="off-source-remove" class="danger" disabled>删除当前本机快照</button></div>
  <div class="row" style="margin-top:8px"><input id="off-search" type="text" placeholder="搜索昵称、抖音号、UID"><input id="off-date" type="date"><select id="off-period"><option value="lifetime">本机累计</option><option value="all">全天</option><option value="am">午场</option><option value="pm">晚场</option><option value="other">其他</option></select><label>最低钻石 <input id="off-min" type="number" min="0" value="0"></label><label><input id="off-only-big" type="checkbox">仅大消</label><label>性别筛选 <select id="off-gender-filter"><option value="all">全部</option><option value="missing">尚无可用性别</option><option value="other">仅其他快照有记录</option><option value="male">已知男</option><option value="female">已知女</option><option value="conflict">跨快照不一致</option><option value="disabled">手动不使用性别</option></select></label></div>
  <div class="row" style="margin:8px 0"><button id="off-new">提前录入档案</button><select id="off-batch-gender"><option value="auto">自动</option><option value="male">男</option><option value="female">女</option><option value="unknown">不使用性别</option></select><button id="off-batch">批量设置勾选者性别</button><button id="off-clear">清空勾选</button></div>
  <details id="off-editor"><summary>编辑 / 新增离线档案</summary><div id="off-edit-label" class="data-note" role="status"></div><div class="row"><label>UID <input id="off-e-uid" type="text" maxlength="20"></label><label>抖音号 <input id="off-e-handle" type="text" maxlength="100"></label><label>昵称 <input id="off-e-name" type="text" maxlength="100"></label><label>性别 <select id="off-e-gender"><option value="auto">自动</option><option value="male">男</option><option value="female">女</option><option value="unknown">不使用性别</option></select></label><label><input id="off-e-big" type="checkbox">手动大消</label><button class="go" id="off-e-save">保存修改</button></div></details>
@@ -2607,10 +2608,90 @@ function renderOffline(){
  }
  $('off-page').textContent='第 '+offlinePage+'/'+max+' 页 · '+rows.length+' 人';$('off-count').textContent='已勾选 '+offlineSelected.size+' · 待导出修改 '+offlineEdits.size;$('off-prev').disabled=offlinePage<=1;$('off-next').disabled=offlinePage>=max;$('off-select-page').checked=offlineVisible.length>0&&offlineVisible.every(r=>offlineSelected.has(offKey(r)));
 }
-$('off-source-add').onclick=()=>$('off-source-file').click();
-$('off-source-file').onchange=async()=>{const fs=Array.from($('off-source-file').files);$('off-source-file').value='';try{const incoming=[];for(const f of fs){if(f.size>100*1024*1024)throw Error('文件过大');const p=offSnapshot(JSON.parse(await f.text())),id=p.account+'|'+p.savedAt;incoming.push([id,p]);}for(const [id,p] of incoming){if(!offlineSources.has(id)){offlineSources.set(id,p);if(!offlineCurrent)offlineCurrent=id;}}
- const sel=$('off-source');sel.replaceChildren();for(const [id,p] of offlineSources){const o=document.createElement('option');o.value=id;o.textContent=(p.account||'未绑定')+' · '+new Date(p.savedAt).toLocaleString()+' · '+p.rows.length+' 人';sel.append(o);}sel.value=offlineCurrent;offlinePage=1;offlineSelected.clear();renderOffline();offStatus('快照已添加；保持原账号视图，现有 '+offlineEdits.size+' 条修改全部保留。可从上方切换账号。');}catch(e){offStatus('导入失败：'+e.message);}};
-$('off-source').onchange=()=>{offlineCurrent=$('off-source').value;offlineSelected.clear();offlinePage=1;renderOffline();};
+const OFF_SOURCE_DB='didi_offline_consumer_archive_v1', OFF_SOURCE_STORE='snapshots', OFF_SOURCE_CURRENT='didi_offline_last_snapshot_v1';
+let offDb=null,offArchiveBusy=false;
+const offStorageStatus=t=>{$('off-source-storage').textContent=t;};
+function offArchiveBusySet(v){offArchiveBusy=v;$('off-source-add').disabled=v;$('off-source').disabled=v;$('off-source-remove').disabled=v||!offlineCurrent;}
+function offSourceDisplay(){
+ const sel=$('off-source');sel.replaceChildren();
+ for(const [id,p] of offlineSources){const o=document.createElement('option');o.value=id;o.textContent=(p.account||'未绑定')+' · '+new Date(p.savedAt).toLocaleString()+' · '+p.rows.length+' 人';sel.append(o);}
+ if(!offlineSources.has(offlineCurrent))offlineCurrent=offlineSources.keys().next().value||'';
+ sel.value=offlineCurrent;$('off-source-remove').disabled=offArchiveBusy||!offlineCurrent;renderOffline();
+}
+function offSourceRemember(){try{localStorage.setItem(OFF_SOURCE_CURRENT,offlineCurrent);}catch(e){}}
+function offOpenArchive(){
+ return new Promise((resolve,reject)=>{
+  let req,finished=false;
+  const timer=setTimeout(()=>{finished=true;reject(Error('本机数据库打开超时'));},8000);
+  const fail=e=>{if(!finished){finished=true;clearTimeout(timer);reject(e);}};
+  try{req=indexedDB.open(OFF_SOURCE_DB,1);}catch(e){fail(e);return;}
+  req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(OFF_SOURCE_STORE))req.result.createObjectStore(OFF_SOURCE_STORE,{keyPath:'id'});};
+  req.onerror=()=>fail(req.error||Error('本机数据库不可用'));
+  req.onblocked=()=>fail(Error('数据库被其他页面占用'));
+  req.onsuccess=()=>{if(finished){req.result.close();return;}finished=true;clearTimeout(timer);const db=req.result;db.onversionchange=()=>{db.close();if(offDb===db)offDb=null;};resolve(db);};
+ });
+}
+function offArchiveRead(db){
+ return new Promise((resolve,reject)=>{try{
+  const tx=db.transaction(OFF_SOURCE_STORE,'readonly'),req=tx.objectStore(OFF_SOURCE_STORE).getAll();
+  tx.oncomplete=()=>resolve(req.result);tx.onabort=()=>reject(tx.error||Error('档案读取失败'));tx.onerror=()=>reject(tx.error||Error('档案读取失败'));
+ }catch(e){reject(e);}});
+}
+function offArchiveWrite(db,entries){
+ return new Promise((resolve,reject)=>{try{
+  const tx=db.transaction(OFF_SOURCE_STORE,'readwrite'),store=tx.objectStore(OFF_SOURCE_STORE);
+  tx.oncomplete=()=>resolve();tx.onabort=()=>reject(tx.error||Error('档案未保存'));tx.onerror=()=>reject(tx.error||Error('档案未保存'));
+  for(const [id,snapshot] of entries){const req=store.getKey(id);req.onsuccess=()=>{if(req.result===undefined)store.add({id,snapshot});};}
+ }catch(e){reject(e);}});
+}
+function offArchiveDelete(db,id){
+ return new Promise((resolve,reject)=>{try{
+  const tx=db.transaction(OFF_SOURCE_STORE,'readwrite');tx.oncomplete=()=>resolve();tx.onabort=()=>reject(tx.error||Error('删除失败'));tx.onerror=()=>reject(tx.error||Error('删除失败'));tx.objectStore(OFF_SOURCE_STORE).delete(id);
+ }catch(e){reject(e);}});
+}
+async function offRestoreSources(){
+ offArchiveBusySet(true);
+ try{
+  offDb=await offOpenArchive();const entries=await offArchiveRead(offDb);let skipped=0;
+  for(const entry of entries){try{
+   const p=offSnapshot({...entry.snapshot,schema:OFF_SCHEMA_SNAPSHOT}),id=p.account+'|'+p.savedAt;
+   if(entry.id!==id)throw Error('快照标识不一致');
+   if(!offlineSources.has(id))offlineSources.set(id,p);
+  }catch(e){skipped++;}}
+  try{offlineCurrent=localStorage.getItem(OFF_SOURCE_CURRENT)||'';}catch(e){}
+  offStorageStatus('本机已恢复 '+offlineSources.size+' 份档案'+(skipped?'；另有 '+skipped+' 份无效档案未载入，原数据未删除':'')+' · 不消耗 KV');
+ }catch(e){offStorageStatus('本机档案读取失败：'+e.message+'；请保留导出文件。');}
+ finally{offArchiveBusySet(false);offSourceDisplay();}
+}
+$('off-source-add').onclick=()=>{if(!offArchiveBusy)$('off-source-file').click();};
+$('off-source-file').onchange=async()=>{
+ const fs=Array.from($('off-source-file').files);$('off-source-file').value='';if(!fs.length||offArchiveBusy)return;
+ offArchiveBusySet(true);
+ try{
+  const incoming=[];for(const f of fs){if(f.size>100*1024*1024)throw Error('文件过大');const p=offSnapshot(JSON.parse(await f.text())),id=p.account+'|'+p.savedAt;incoming.push([id,p]);}
+  for(const [id,p] of incoming){if(!offlineSources.has(id)){offlineSources.set(id,p);if(!offlineCurrent)offlineCurrent=id;}}
+  offlinePage=1;offlineSelected.clear();offSourceDisplay();offSourceRemember();
+  try{
+   if(!offDb)offDb=await offOpenArchive();
+   await offArchiveWrite(offDb,[...offlineSources]);
+   offStorageStatus('已保存本机档案 '+offlineSources.size+' 份 · 刷新可恢复 · 不消耗 KV');
+   offStatus('快照已添加并保存；保持原账号视图，现有 '+offlineEdits.size+' 条修改全部保留。');
+  }catch(e){offStorageStatus('本机保存失败：'+e.message+'；当前页档案仍可使用，关闭前请保留原文件。');offStatus('档案已载入，但未确认持久保存。');}
+ }catch(e){offStatus('导入失败：'+e.message);}
+ finally{offArchiveBusySet(false);}
+};
+$('off-source').onchange=()=>{offlineCurrent=$('off-source').value;offSourceRemember();offlineSelected.clear();offlinePage=1;renderOffline();};
+$('off-source-remove').onclick=async()=>{
+ const id=offlineCurrent,p=offlineSources.get(id);if(!p||offArchiveBusy)return;
+ if(!confirm('删除当前本机快照（'+(p.account||'未绑定')+'，'+p.rows.length+' 人）？不会清空修改草稿，也不会修改脚本或其他快照。'))return;
+ offArchiveBusySet(true);
+ try{
+  if(!offDb)offDb=await offOpenArchive();await offArchiveDelete(offDb,id);
+  offlineSources.delete(id);offlineCurrent='';offlineSelected.clear();offlinePage=1;offSourceDisplay();offSourceRemember();
+  offStorageStatus('本机档案剩余 '+offlineSources.size+' 份 · 修改草稿仍保留');
+ }catch(e){offStorageStatus('删除未确认：'+e.message+'；当前档案仍保留。');}
+ finally{offArchiveBusySet(false);}
+};
 $('off-date').value=localDate();
 for(const id of ['off-search','off-date','off-period','off-min','off-only-big','off-gender-filter','off-edited-only'])$(id).oninput=()=>{offlinePage=1;renderOffline();};
 $('off-prev').onclick=()=>{offlinePage--;renderOffline()};$('off-next').onclick=()=>{offlinePage++;renderOffline()};
@@ -2638,6 +2719,7 @@ $('off-update-file').onchange=async()=>{const f=$('off-update-file').files[0];$(
     $("boot-status").textContent="";$("boot-status").style.display="none";
   } catch(e) { $("boot-status").textContent="工作区初始化出错："+e.message+"；请保留截图，不要清理缓存。"; }
   try{fillDataAccounts();renderSharedList();renderDaily();}catch(e){log("新增统计模块初始化失败："+e.message,"t-err");}
+  offRestoreSources();
   refreshOverview(true);
   // 870秒兜底由设备本地计时，控制台仅显示设备回执。
   setInterval(()=>{if($("auto-poll").checked&&!document.hidden)refreshOverview(true);},30000);
